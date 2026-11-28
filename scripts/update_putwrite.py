@@ -98,6 +98,12 @@ def main():
         put_idx = [[d.strftime("%Y-%m"), round(float(v), 2)] for d, v in pi.items()]
     except Exception as e:
         print("PUT index unavailable:", e)
+    old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
+    if not chains:
+        # no usable option quotes: keep the last file (the page shows its age and warns when it is stale)
+        raise SystemExit("no SPY put chains fetched; file left unchanged")
+    if not put_idx:
+        put_idx = old.get("put_index", [])
     data = {
         "updated": dt.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC"),
         "source": "Yahoo Finance via yfinance (S&P 500 index, VIX, 13-week T-bill, SPY options)",

@@ -67,6 +67,14 @@ def main():
         tail = s.iloc[-260:]
         daily[t] = [[d.strftime("%Y-%m-%d"), round(float(v), 4)] for d, v in tail.items()]
         last[t] = [s.index[-1].strftime("%Y-%m-%d"), round(float(s.iloc[-1]), 4)]
+    old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
+    for t in TICKERS:
+        # a cut-short download would change the trend signals: keep the last good file instead
+        n0 = len(old.get("monthly", {}).get(t, []))
+        if n0 and len(monthly[t]) < n0 * 0.9:
+            raise SystemExit(f"{t}: only {len(monthly[t])} months fetched (had {n0}); file left unchanged")
+        if t in old.get("last", {}) and last[t][0] < old["last"][t][0]:
+            raise SystemExit(f"{t}: latest close {last[t][0]} is older than the saved {old['last'][t][0]}; file left unchanged")
     data = {
         "updated": dt.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC"),
         "source": "Yahoo Finance via yfinance, adjusted for dividends and splits",
