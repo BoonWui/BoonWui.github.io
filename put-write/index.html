@@ -207,7 +207,7 @@
   }
   function targetDelta(c) { return D.spy.price >= D.spy.sma200 ? c.dUp : c.dDn; }
   function bestRow(ch, td) {
-    var b = null; ch.rows.forEach(function (x) { if (x.delta == null) return; if (!b || Math.abs(-x.delta - td) < Math.abs(-b.delta - td)) b = x; });
+    var b = null; ch.rows.forEach(function (x) { delete x.liqOf; if (x.delta == null) return; if (!b || Math.abs(-x.delta - td) < Math.abs(-b.delta - td)) b = x; });
     // prefer a far more traded strike (round strikes) when its delta is within 0.01 of the target: tighter spreads if you must buy it back in a sell-off
     if (b) { var e0 = Math.abs(-b.delta - td), liq = b; ch.rows.forEach(function (x) { if (x.delta != null && Math.abs(-x.delta - td) <= e0 + 0.01 && (x.oi || 0) >= Math.max(5 * (liq.oi || 0), 1000)) liq = x; }); if (liq !== b) { liq.liqOf = b.k; b = liq; } }
     return b;
