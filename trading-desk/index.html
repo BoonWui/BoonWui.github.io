@@ -214,11 +214,15 @@
       var S = d.spy.price, above = S >= d.spy.sma200, td = above ? dUp : dDn, r = d.hist.irx[d.hist.irx.length - 1] / 100;
       var open = (ps.pos || []).filter(function (p) { return new Date(p.exp + 'T21:00:00Z') > Date.now(); });
       var ch = d.chains.slice().sort(function (a, b) { return Math.abs(a.dte - 30) - Math.abs(b.dte - 30); })[0], best = null;
+      var rows = [];
       if (ch && td) ch.puts.forEach(function (x) {
         var mid = x[1] > 0 && x[2] > 0 ? (x[1] + x[2]) / 2 : 0; if (!mid) return;
         var T = ch.dte / 365, lo = 0.01, hi = 3; for (var i = 0; i < 50; i++) { var m = (lo + hi) / 2; if (bsPut(S, x[0], T, r, m).p > mid) hi = m; else lo = m; }
-        var g = bsPut(S, x[0], T, r, (lo + hi) / 2); if (!best || Math.abs(-g.d - td) < Math.abs(-best.d - td)) best = { k: x[0], mid: mid, d: g.d, pOTM: N(g.d2) };
+        var g = bsPut(S, x[0], T, r, (lo + hi) / 2), row = { k: x[0], mid: mid, d: g.d, pOTM: N(g.d2), oi: x[5] || 0 }; rows.push(row);
+        if (!best || Math.abs(-g.d - td) < Math.abs(-best.d - td)) best = row;
       });
+      // same rule as the Put-Write page: a far more traded strike within 0.01 delta of the best one wins
+      if (best) { var e0 = Math.abs(-best.d - td), liq = best; rows.forEach(function (x) { if (Math.abs(-x.d - td) <= e0 + 0.01 && x.oi >= Math.max(5 * liq.oi, 1000)) liq = x; }); best = liq; }
       STATE.put = { open: open, S: S };
       if (open.length) {
         var near = open.map(function (p) { return 'SPY ' + p.exp + ' ' + p.k + (p.k2 ? '/' + p.k2 : '') + ' (' + pc(S / p.k - 1) + ' above strike)'; }).join(' · ');

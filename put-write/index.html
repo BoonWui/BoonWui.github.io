@@ -207,7 +207,10 @@
   }
   function targetDelta(c) { return D.spy.price >= D.spy.sma200 ? c.dUp : c.dDn; }
   function bestRow(ch, td) {
-    var b = null; ch.rows.forEach(function (x) { if (x.delta == null) return; if (!b || Math.abs(-x.delta - td) < Math.abs(-b.delta - td)) b = x; }); return b;
+    var b = null; ch.rows.forEach(function (x) { if (x.delta == null) return; if (!b || Math.abs(-x.delta - td) < Math.abs(-b.delta - td)) b = x; });
+    // prefer a far more traded strike (round strikes) when its delta is within 0.01 of the target: tighter spreads if you must buy it back in a sell-off
+    if (b) { var e0 = Math.abs(-b.delta - td), liq = b; ch.rows.forEach(function (x) { if (x.delta != null && Math.abs(-x.delta - td) <= e0 + 0.01 && (x.oi || 0) >= Math.max(5 * (liq.oi || 0), 1000)) liq = x; }); if (liq !== b) { liq.liqOf = b.k; b = liq; } }
+    return b;
   }
   function spreadLeg(ch, k, w) { var tgt = k * (1 - w), b = null; ch.rows.forEach(function (x) { if (x.k < k && (!b || Math.abs(x.k - tgt) < Math.abs(b.k - tgt))) b = x; }); return b; }
   function defaultExp() { var b = 0; D.chains.forEach(function (c, i) { if (Math.abs(c.dte - 30) < Math.abs(D.chains[b].dte - 30)) b = i; }); return b; }
@@ -300,6 +303,7 @@
       })()) + '</li>' +
         '<li><span class="chip n">odds</span> Options price a ' + pc(s.pOTM, 0) + ' chance SPY stays above ' + s.k + ' (' + pc(1 - s.k / S) + ' below today); breakeven ' + t.be.toFixed(2) + '. Worst case: ' + (l ? 'lose ' + money((t.coll - t.credit) * Math.max(1, t.n)) + ' if SPY ends below ' + l.k + '.' : 'a 25% crash would cost about ' + money(Math.max(0, s.k - S * 0.75) * 100 * Math.max(1, t.n) - t.credit * Math.max(1, t.n)) + '.') + '</li>' + pts;
     }
+    if (t && t.s && t.s.liqOf && !(PICK && PICK.k === t.s.k)) pts += '<li><span class="chip b">liquid</span> Strike ' + t.s.k + ' chosen over ' + t.s.liqOf + ' (nearer the target delta): almost the same risk, but ' + t.s.oi.toLocaleString('en-US') + ' contracts open, so its spread stays tighter if you have to buy it back in a sell-off.</li>';
     if (stale) pts = '<li><span class="chip s">stale</span> These option quotes are from ' + D.updated + ', about ' + age + ' trading hours old. Check the live bid and ask in your broker before placing the order; the limit price here may be off.</li>' + pts;
     v.className = 'verdict ' + cls;
     v.innerHTML = '<div class="vh"><span class="badge-v">' + badge + '</span><h2>' + head + '</h2></div>' + (order ? '<div class="order">' + order + '</div>' : '') +
