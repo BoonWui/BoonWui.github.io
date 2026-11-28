@@ -99,6 +99,12 @@ def main():
     ice_last = min(m["hist"][-1][0] for m in cf["markets"] if m["source"] != "CFTC")
     check("ICE Brent / Gasoil positions", age_days(ice_last) <= 35, f"ICE file to {ice_last}; ICE updates its free history file only every few weeks (last 6 Nov 2026)")
 
+    # Trading plans used for live orders: SPY option chain (weekday job) and the ETF month-end plan (weekday job)
+    pw = load("data/putwrite.json")
+    check("Put-Write SPY options", age_days(pw["updated"]) <= 4, f"chain updated {pw['updated']}; the page warns when quotes are over 8 weekday hours old")
+    et = load("data/etf_trend.json")
+    check("ETF Trend prices", age_days(et["updated"]) <= 4, f"prices updated {et['updated']}")
+
     # Every page on the site answers (each folder with an index.html, linked from the home page or not)
     try:
         dirs = sorted(p.parent.relative_to(ROOT).as_posix() for p in ROOT.glob("*/index.html")
