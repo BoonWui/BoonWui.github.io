@@ -62,6 +62,7 @@
   <div class="card">
     <div class="ctl">
       <label>Total trading capital (USD)<input id="cap" type="number" value="100000" min="1000" step="1000"></label>
+      <span class="muted" id="myr" style="align-self:end;padding-bottom:8px"></span>
     </div>
   </div>
 
@@ -285,8 +286,14 @@
   }
 
   // ---------- capital split, stress, calendar ----------
+  var FX = null;
+  function myr() {
+    var cap = Math.max(0, +$('cap').value || 0);
+    $('myr').textContent = FX ? '≈ RM ' + Math.round(cap * FX.r).toLocaleString('en-US') + ' at USD/MYR ' + FX.r.toFixed(4) + ' (' + FX.d + '; your bank’s rate will differ)' : '';
+  }
+  J('https://open.er-api.com/v6/latest/USD').then(function (d) { if (d && d.rates && d.rates.MYR) { FX = { r: +d.rates.MYR, d: new Date(d.time_last_update_unix * 1000).toISOString().slice(0, 10) }; myr(); } }).catch(function () {});
   function split() {
-    var cap = Math.max(0, +$('cap').value || 0); store.cap = cap;
+    var cap = Math.max(0, +$('cap').value || 0); store.cap = cap; myr();
     store.w = store.w || {}; SLEEVES.forEach(function (s) { if (store.w[s.k] == null) store.w[s.k] = s.def; });
     save();
     var tot = SLEEVES.reduce(function (a, s) { return a + (+store.w[s.k] || 0); }, 0);
