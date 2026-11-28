@@ -124,7 +124,7 @@
   </div>
 
   <section class="block">
-  <div class="sh"><h2>Hold, stop or take profit?</h2><p>The same plan with each exit rule, checked on every day’s close since 1991 (cash-secured, your deltas). A stop caps the worst month but gives up return, because it often sells near the low before the market recovers.</p></div>
+  <div class="sh"><h2>Hold, stop or take profit?</h2><p>The same plan with each exit rule, checked on every day’s close since 1991, with your structure, deltas, costs and share of the account (the rest in T-bills), so the “yours” row matches the back-test above. A stop caps the worst month but gives up return, because it often sells near the low before the market recovers.</p></div>
   <div class="card"><div class="scroll"><table id="exits"></table></div></div>
   </section>
 
@@ -189,6 +189,7 @@
     return { cap: Math.max(0, +$('cap').value || 0), st: $('struct').value, dUp: +$('dUp').value, dDn: +$('dDn').value, risk: Math.min(1, Math.max(0.05, (+$('risk').value || 100) / 100)), cost: Math.max(0, +$('cost').value || 0), ex: +$('exit').value || 0 };
   }
   // share of the money used that goes into spread collateral under the ticket's sizing rule (1 for cash-secured puts)
+  function sized(o, c) { return o.map(function (x) { var y = Object.assign({}, x), f = c.risk * spFrac(c.st, x); y.r = f * x.r + (1 - f) * x.tb; return y; }); }
   function spFrac(st, x) { if (st === 'csp' || !x.K) return 1; return Math.min(1, Math.max(0, x.K - 0.75 * x.S0) / x.K / Math.max(0.05, 1 - (x.prem || 0))); }
   function width(st) { return st === 'sp5' ? 0.05 : st === 'sp10' ? 0.10 : 0; }
 
@@ -377,7 +378,7 @@
   }
   function backtestView(c) {
     var costPct = 0.03;
-    var o = backtest(c.dUp, c.dDn, c.st, costPct, c.ex).map(function (x) { var y = Object.assign({}, x), f = c.risk * spFrac(c.st, x); y.r = f * x.r + (1 - f) * x.tb; return y; }), S = stats(o);
+    var o = sized(backtest(c.dUp, c.dDn, c.st, costPct, c.ex), c), S = stats(o);
     var spx = [], tb = [], e1 = 1, e2 = 1;
     o.forEach(function (x) { e1 *= 1 + (x.S1 / x.S0 - 1) + 0.018 / 12; e2 *= 1 + x.tb; spx.push(e1); tb.push(e2); });
     var spxS = stats(o.map(function (x) { return { r: x.S1 / x.S0 - 1 + 0.018 / 12, tb: x.tb }; }));
@@ -413,7 +414,7 @@
     var L = [[0, 'Hold to expiry (tested default)'], [3, 'Stop at 3× the premium'], [2, 'Stop at 2× the premium'], [-0.75, 'Take profit at 75%'], [-0.5, 'Take profit at 50%']];
     var h = '<thead><tr><th class="l">Exit rule</th><th>Yearly</th><th>Worst fall</th><th>Worst month</th><th>Winning months</th><th>Sharpe</th><th>Closed early</th></tr></thead><tbody>';
     L.forEach(function (x) {
-      var o = backtest(c.dUp, c.dDn, 'csp', 0.03, x[0]), S2 = stats(o), sel = x[0] === c.ex;
+      var o = sized(backtest(c.dUp, c.dDn, c.st, 0.03, x[0]), c), S2 = stats(o), sel = x[0] === c.ex;
       h += '<tr' + (sel ? ' style="outline:2px solid var(--ink)"' : '') + '><td class="l">' + x[1] + (sel ? ' <span class="chip b">yours</span>' : '') + '</td><td class="n">' + pc(S2.cagr) + '</td><td class="n dn">' + pc(S2.mdd) + '</td><td class="n dn">' + pc(S2.worst) + '</td><td class="n">' + pc(S2.win, 0) + '</td><td class="n">' + S2.sharpe.toFixed(2) + '</td><td class="n">' + o.filter(function (y) { return y.closed; }).length + '</td></tr>';
     });
     $('exits').innerHTML = h + '</tbody>';
