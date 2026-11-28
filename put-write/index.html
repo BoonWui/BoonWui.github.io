@@ -188,6 +188,8 @@
   function cfg() {
     return { cap: Math.max(0, +$('cap').value || 0), st: $('struct').value, dUp: +$('dUp').value, dDn: +$('dDn').value, risk: Math.min(1, Math.max(0.05, (+$('risk').value || 100) / 100)), cost: Math.max(0, +$('cost').value || 0), ex: +$('exit').value || 0 };
   }
+  // share of the money used that goes into spread collateral under the ticket's sizing rule (1 for cash-secured puts)
+  function spFrac(st, x) { if (st === 'csp' || !x.K) return 1; return Math.min(1, Math.max(0, x.K - 0.75 * x.S0) / x.K / Math.max(0.05, 1 - (x.prem || 0))); }
   function width(st) { return st === 'sp5' ? 0.05 : st === 'sp10' ? 0.10 : 0; }
 
   // ---------- live chain ----------
@@ -229,7 +231,9 @@
     var w = width(c.st), l = w ? spreadLeg(ch, s.k, w) : null;
     var credit = (s.mid - (l ? l.mid : 0)) * 100 - c.cost * (l ? 2 : 1);
     var coll = l ? (s.k - l.k) * 100 : s.k * 100;
-    var n = Math.floor(c.cap * c.risk / coll);
+    // spreads: sell enough that the most they can lose is about what a cash-secured put on the same money loses in a 25% crash
+    var S0 = D.spy.price, net = l ? coll - Math.max(0, credit) : coll;
+    var n = l ? Math.floor(c.cap * c.risk * Math.max(0, s.k - 0.75 * S0) / s.k / Math.max(1, net)) : Math.floor(c.cap * c.risk / coll);
     return { ch: ch, s: s, l: l, credit: credit, coll: coll, n: n, td: td, be: s.k - (s.mid - (l ? l.mid : 0)), yld: credit / coll, ann: Math.pow(1 + credit / coll, 365 / ch.dte) - 1 };
   }
 
@@ -302,9 +306,10 @@
       pts = '<li><span class="chip ' + (nOK ? 'b' : 'a') + '">ticket</span> ' + (nOK ? 'Collect about <b>' + money(t.credit * t.n) + '</b>: ' + pc(t.yld, 2) + ' on the ' + money(t.coll * t.n) + ' ' + (l ? 'at risk' : 'cash set aside') + ' (' + pc(t.ann) + ' a year only if every month expired worthless' + (l ? '' : ', plus T-bill interest on that cash') + '; the test below shows what losing months take back).' : (function () {
         var budget = c.cap * c.risk, w5 = s.k * 0.05 * 100;
         if (!l) return 'One put needs ' + money(t.coll) + ' in cash; ' + money(budget) + ' is set aside. Choose a put spread instead.';
-        var msg = 'One spread risks ' + money(t.coll) + ', more than the ' + money(budget) + ' (' + Math.round(c.risk * 100) + '% of the account) you set as the limit. ';
-        if (c.st === 'sp10' && w5 <= budget) return msg + 'Choose “Put spread, 5% wide” (about ' + money(w5) + ' at risk).';
-        return msg + 'Raise “Account used” to ' + Math.ceil(t.coll / c.cap * 100) + '% if you accept that risk' + (c.st === 'sp10' ? ', or choose the 5%-wide spread (about ' + money(w5) + ', ' + Math.ceil(w5 / c.cap * 100) + '%)' : '') + '; otherwise keep this sleeve in T-bills until the account is bigger.';
+        var cf = Math.max(0.01, (s.k - 0.75 * S) / s.k), lim = budget * cf, net = t.coll - Math.max(0, t.credit), w5n = w5 * (1 - (t.credit / t.coll || 0));
+        var msg = 'One spread can lose ' + money(net) + ', more than the ' + money(lim) + ' a cash-secured put on your ' + money(budget) + ' would lose in a 25% crash (the sizing limit). ';
+        if (c.st === 'sp10' && w5n <= lim) return msg + 'Choose “Put spread, 5% wide” (about ' + money(w5n) + ' at risk).';
+        return msg + 'Raise “Account used” to ' + Math.min(100, Math.ceil(net / cf / c.cap * 100)) + '% if you accept that risk' + (c.st === 'sp10' ? ', or choose the 5%-wide spread' : '') + '; otherwise keep this money in T-bills until the account is bigger.';
       })()) + '</li>' +
         '<li><span class="chip n">odds</span> Options price a ' + pc(s.pOTM, 0) + ' chance SPY stays above ' + s.k + ' (' + pc(1 - s.k / S) + ' below today); breakeven ' + t.be.toFixed(2) + '. Worst case: ' + (l ? 'lose ' + money((t.coll - t.credit) * Math.max(1, t.n)) + ' if SPY ends below ' + l.k + '.' : 'a 25% crash would cost about ' + money(Math.max(0, s.k - S * 0.75) * 100 * Math.max(1, t.n) - t.credit * Math.max(1, t.n)) + '.') + '</li>' + pts;
     }
@@ -372,11 +377,11 @@
   }
   function backtestView(c) {
     var costPct = 0.03;
-    var o = backtest(c.dUp, c.dDn, c.st, costPct, c.ex).map(function (x) { var y = Object.assign({}, x); y.r = c.risk * x.r + (1 - c.risk) * x.tb; return y; }), S = stats(o);
+    var o = backtest(c.dUp, c.dDn, c.st, costPct, c.ex).map(function (x) { var y = Object.assign({}, x), f = c.risk * spFrac(c.st, x); y.r = f * x.r + (1 - f) * x.tb; return y; }), S = stats(o);
     var spx = [], tb = [], e1 = 1, e2 = 1;
     o.forEach(function (x) { e1 *= 1 + (x.S1 / x.S0 - 1) + 0.018 / 12; e2 *= 1 + x.tb; spx.push(e1); tb.push(e2); });
     var spxS = stats(o.map(function (x) { return { r: x.S1 / x.S0 - 1 + 0.018 / 12, tb: x.tb }; }));
-    $('btSub').textContent = o.length + ' monthly trades, ' + o[0].d + ' to ' + o[o.length - 1].d + '. ' + (c.st === 'csp' ? 'Cash-secured' : 'Put spread ' + (width(c.st) * 100) + '% wide') + ', ' + Math.round(c.risk * 100) + '% of the account ' + (c.st === 'csp' ? 'set aside as cash for the puts' : 'at risk each month') + ', the rest in T-bills.' + ' Option prices are modelled from the VIX (see the notes).' + (c.ex ? ' Exit rule checked on each day’s close: ' + o.filter(function (x) { return x.closed; }).length + ' trades closed early.' : '');
+    $('btSub').textContent = o.length + ' monthly trades, ' + o[0].d + ' to ' + o[o.length - 1].d + '. ' + (c.st === 'csp' ? 'Cash-secured' : 'Put spread ' + (width(c.st) * 100) + '% wide') + ', ' + Math.round(c.risk * 100) + '% of the account ' + (c.st === 'csp' ? 'set aside as cash for the puts' : 'sized so the spreads’ maximum loss matches a cash-secured put’s loss in a 25% crash') + ', the rest in T-bills.' + ' Option prices are modelled from the VIX (see the notes).' + (c.ex ? ' Exit rule checked on each day’s close: ' + o.filter(function (x) { return x.closed; }).length + ' trades closed early.' : '');
     var K = [
       ['Yearly return', pc(S.cagr), 'S&P 500: ' + pc(spxS.cagr) + ', T-bills: ' + pc(Math.pow(e2, 12 / o.length) - 1)],
       ['Months that made money', pc(S.win, 0), S.traded + ' puts sold, ' + (o.length - S.traded) + ' months skipped'],
