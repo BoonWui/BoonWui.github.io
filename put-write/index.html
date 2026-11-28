@@ -212,7 +212,12 @@
     if (b) { var e0 = Math.abs(-b.delta - td), liq = b; ch.rows.forEach(function (x) { if (x.delta != null && Math.abs(-x.delta - td) <= e0 + 0.01 && (x.oi || 0) >= Math.max(5 * (liq.oi || 0), 1000)) liq = x; }); if (liq !== b) { liq.liqOf = b.k; b = liq; } }
     return b;
   }
-  function spreadLeg(ch, k, w) { var tgt = k * (1 - w), b = null; ch.rows.forEach(function (x) { if (x.k < k && (!b || Math.abs(x.k - tgt) < Math.abs(b.k - tgt))) b = x; }); return b; }
+  function spreadLeg(ch, k, w) {
+    var tgt = k * (1 - w), b = null; ch.rows.forEach(function (x) { if (x.k < k && (!b || Math.abs(x.k - tgt) < Math.abs(b.k - tgt))) b = x; });
+    // a far more traded strike within 1% of the target width wins (617 with nothing open → 620 with thousands)
+    if (b) { var liq = b; ch.rows.forEach(function (x) { if (x.k < k && Math.abs(x.k - tgt) <= tgt * 0.01 && (x.oi || 0) >= Math.max(5 * (liq.oi || 0), 1000)) liq = x; }); b = liq; }
+    return b;
+  }
   function defaultExp() { var b = 0; D.chains.forEach(function (c, i) { if (Math.abs(c.dte - 30) < Math.abs(D.chains[b].dte - 30)) b = i; }); return b; }
 
   function trade(c) {
