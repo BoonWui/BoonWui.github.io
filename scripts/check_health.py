@@ -96,7 +96,7 @@ def main():
     # CFTC / ICE managed money (weekly job): Tuesday data, out Friday; allow for US holiday delays
     cf = load("data/cftc_managed_money.json")
     check("CFTC fund positions", age_days(cf["latest"]) <= 13, f"report of {cf['latest']} (checked {cf['updated']})")
-    ice_last = min(m["hist"][-1][0] for m in cf["markets"] if m["source"] != "CFTC")
+    ice_last = min((m["hist"][-1][0] if m["hist"] else "2000-01-01") for m in cf["markets"] if m["source"] != "CFTC")
     check("ICE Brent / Gasoil positions", age_days(ice_last) <= 35, f"ICE file to {ice_last}; ICE updates its free history file only every few weeks (last 6 Nov 2026)")
 
     # Trading plans used for live orders: SPY option chain (weekday job) and the ETF month-end plan (weekday job)

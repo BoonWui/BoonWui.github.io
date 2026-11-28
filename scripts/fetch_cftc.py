@@ -143,6 +143,13 @@ def num(x):
 def main():
     start = (date.today() - timedelta(days=365 * YEARS + 14)).isoformat()
     hist = {m[0]: {} for m in MARKETS}
+    old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
+    # start from the weeks already saved, so a failed download (ICE often times out) can't wipe a market's history
+    for m in old.get("markets", []):
+        if m["id"] in hist:
+            for r in m["hist"]:
+                if r[0] >= start:
+                    hist[m["id"]][r[0]] = list(r[1:4])
     by_code = {m[4]: m[0] for m in MARKETS if m[3] == "cftc"}
     for r in cftc_rows(start):
         mid = by_code.get(r.get("cftc_contract_market_code"))
@@ -153,7 +160,6 @@ def main():
         for m in ice:
             if name.startswith(m[4]):
                 hist[m[0]][d] = [num(lg), num(sh), num(oi)]
-    old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
     old_px = {m["id"]: {r[0]: (r[4] if len(r) > 4 else None) for r in m["hist"]} for m in old.get("markets", [])}
     px = fetch_prices(start)
     print(f"  prices for {len(px)} futures symbols")
