@@ -191,7 +191,7 @@
   // share of the money used that goes into spread collateral under the ticket's sizing rule (1 for cash-secured puts)
   function sized(o, c) { return o.map(function (x) { var y = Object.assign({}, x), f = c.risk * spFrac(c.st, x); y.r = f * x.r + (1 - f) * x.tb; return y; }); }
   // US releases that move SPY (ET dates, verified 29 Nov 2026 on federalreserve.gov and bls.gov/schedule; add the next month before each roll)
-  var EVENTS = [['2026-12-04', 'jobs report'], ['2026-12-09', 'Fed decision'], ['2026-12-10', 'CPI']];
+  var EVENTS = [['2026-12-04', 'jobs report'], ['2026-12-09', 'Fed decision'], ['2026-12-10', 'CPI'], ['2027-01-08', 'jobs report'], ['2027-01-13', 'CPI'], ['2027-01-27', 'Fed decision'], ['2027-02-05', 'jobs report'], ['2027-02-11', 'CPI']];
   function spFrac(st, x) { if (st === 'csp' || !x.K) return 1; return Math.min(1, Math.max(0, x.K - 0.75 * x.S0) / x.K / Math.max(0.05, 1 - (x.prem || 0))); }
   function width(st) { return st === 'sp5' ? 0.05 : st === 'sp10' ? 0.10 : 0; }
 

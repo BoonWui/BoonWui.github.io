@@ -391,7 +391,7 @@
     if (STATE.put && STATE.put.open && STATE.put.open.length) STATE.put.open.forEach(function (p) { items.push([fmt(new Date(p.exp + 'T12:00:00')), 'Put-Write: SPY ' + p.k + ' put expires. Next trading day, sell the next month’s put.']); });
     else if (STATE.put && STATE.put.ticket) items.splice(1, 0, [now.getDay() === 0 || now.getDay() === 6 ? fmt(bizAfter(now)) : 'Today', 'Put-Write: sell the SPY ' + STATE.put.exp + ' ' + STATE.put.ticket.k + ' put in the US session (from 22:30 Malaysia time; 21:30 in US summer).']);
     // US releases that move SPY (verified 29 Nov 2026 on federalreserve.gov / bls.gov; same list as the Put-Write page)
-    [['2026-12-04', 'US jobs report (21:30 Malaysia time)'], ['2026-12-09', 'Fed rate decision (03:00 Malaysia time on 10 Dec)'], ['2026-12-10', 'US CPI inflation (21:30 Malaysia time)']].forEach(function (e) {
+    [['2026-12-04', 'US jobs report (21:30 Malaysia time)'], ['2026-12-09', 'Fed rate decision (03:00 Malaysia time on 10 Dec)'], ['2026-12-10', 'US CPI inflation (21:30 Malaysia time)'], ['2027-01-08', 'US jobs report (21:30 Malaysia time)'], ['2027-01-13', 'US CPI inflation (21:30 Malaysia time)'], ['2027-01-27', 'Fed rate decision (03:00 Malaysia time on 28 Jan)'], ['2027-02-05', 'US jobs report (21:30 Malaysia time)'], ['2027-02-11', 'US CPI inflation (21:30 Malaysia time)']].forEach(function (e) {
       var d = new Date(e[0] + 'T12:00:00'); if (d >= new Date(now.toDateString()) && d - now < 21 * 864e5) items.push([fmt(d), e[1] + ': SPY often moves 1–2%. Keep the plans as they are; expect a sharp day.', d]);
     });
     var key = function (x) { if (x[2]) return +x[2]; var t = Date.parse(x[0] + ' ' + now.getFullYear()); return x[0] === 'Today' ? +now : isNaN(t) ? Infinity : t; };
