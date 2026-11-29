@@ -368,14 +368,16 @@
     all.forEach(function (t) { val += (+hold[t] || 0) * LAST[t][1]; });
     var basis = c.cap;
     var rows = all.filter(function (t) { return cur.w[t] || +hold[t]; });
-    var tradeUsd = 0;
+    var tradeUsd = 0, skipped = 0;
     rows.forEach(function (t) {
       var p = LAST[t][1], have = +hold[t] || 0, tgt = Math.floor((cur.w[t] || 0) * basis / p), d = tgt - have;
+      // still held and off target by under 1% of the account: not worth a commission
+      var small = d !== 0 && have > 0 && tgt > 0 && Math.abs(d) * p < 0.01 * basis; if (small) { skipped++; d = 0; }
       tradeUsd += Math.abs(d) * p;
-      o += '<tr><td><b>' + t + '</b></td><td class="n">' + p.toFixed(2) + '</td><td><input type="number" min="0" step="1" data-t="' + t + '" value="' + (have || '') + '" placeholder="0" aria-label="Shares of ' + t + ' you hold"></td><td class="n">' + tgt + '</td><td class="n ' + (d > 0 ? 'buy' : d < 0 ? 'sell' : '') + '">' + (d > 0 ? 'Buy ' + d : d < 0 ? 'Sell ' + (-d) : '—') + '</td></tr>';
+      o += '<tr><td><b>' + t + '</b></td><td class="n">' + p.toFixed(2) + '</td><td><input type="number" min="0" step="1" data-t="' + t + '" value="' + (have || '') + '" placeholder="0" aria-label="Shares of ' + t + ' you hold"></td><td class="n">' + tgt + '</td><td class="n ' + (d > 0 ? 'buy' : d < 0 ? 'sell' : '') + '">' + (d > 0 ? 'Buy ' + d : d < 0 ? 'Sell ' + (-d) : small ? '<span class="muted" title="Off target by less than 1% of the account">close enough</span>' : '—') + '</td></tr>';
     });
     $('orders').innerHTML = o + '</tbody>';
-    $('oSub').textContent = 'Targets use your account size (' + money(basis) + ') and the latest close (' + LAST.SPY[0] + '), rounded down to whole shares. Your holdings are worth ' + money(val) + ' now; the orders trade about ' + money(tradeUsd) + ', costing roughly ' + money(tradeUsd * c.cost) + '. Leftover cash from rounding can sit in SHY or cash.';
+    $('oSub').textContent = 'Targets use your account size (' + money(basis) + ') and the latest close (' + LAST.SPY[0] + '), rounded down to whole shares. Your holdings are worth ' + money(val) + ' now; the orders trade about ' + money(tradeUsd) + ', costing roughly ' + money(tradeUsd * c.cost) + '. Leftover cash from rounding can sit in SHY or cash.' + (skipped ? ' ' + skipped + ' small top-up' + (skipped > 1 ? 's' : '') + ' skipped: an ETF you keep holding that is off target by under 1% of the account isn’t worth the commission.' : '');
     $('orders').querySelectorAll('input').forEach(function (inp) {
       inp.addEventListener('change', function () { store.hold = store.hold || {}; store.hold[inp.dataset.t] = Math.max(0, +inp.value || 0); save(); render(); });
     });
