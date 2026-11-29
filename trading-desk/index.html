@@ -382,8 +382,17 @@
     var o = { app: 'boonwui-trading-desk', saved: new Date().toISOString(), data: {} };
     KEYS.forEach(function (k) { try { var v = localStorage.getItem(k); if (v != null) o.data[k] = v; } catch (e) {} });
     dl('trading-desk-backup-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(o), 'application/json');
+    try { localStorage.setItem('deskBackupAt', o.saved); } catch (e) {}
     $('bkMsg').textContent = 'Saved ' + Object.keys(o.data).length + ' records.';
   };
+  (function bkAge() {
+    var at = null, has = false; try { at = localStorage.getItem('deskBackupAt'); } catch (e) {}
+    var e = readLS('etfTrend') || {}, p = readLS('putWrite') || {}, f = readLS('fundCarry') || {}, cv = readLS('cvdTrades') || [];
+    has = Object.keys(e.hold || {}).some(function (t) { return +e.hold[t] > 0; }) || (p.pos || []).length > 0 || (f.pos || []).length > 0 || cv.length > 0;
+    if (!has) return;
+    var d = at ? Math.floor((Date.now() - Date.parse(at)) / 864e5) : null;
+    $('bkMsg').innerHTML = d == null ? '<span class="chip a">no backup yet</span> You have records in this browser only. Download a backup.' : d > 7 ? '<span class="chip a">backup ' + d + ' days old</span> Download a fresh one.' : 'Last backup ' + (d ? d + ' day' + (d > 1 ? 's' : '') + ' ago' : 'today') + '.';
+  })();
   $('bkLoad').onchange = function () {
     var f = this.files && this.files[0]; if (!f) return;
     f.text().then(function (t) {
