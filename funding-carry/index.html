@@ -528,17 +528,21 @@
       var days = (Date.now() - p.t) / 864e5;
       var earned = r && r.h ? r.h.filter(function (x) { return x[0] >= p.t; }).reduce(function (s, x) { return s + x[1] * p.qty * (now || p.px); }, 0) : null;
       var marginLeft = p.margin != null && mv != null ? p.margin - p.qty * p.px * mv : null;
-      var warn = mv != null && mv > 0.25;
-      h += '<tr><td class="l"><b>' + p.coin + '</b></td><td class="l">' + p.exName + '</td><td class="n">' + num(p.qty) + '</td><td class="n">' + num(p.px) + '</td><td class="n">' + new Date(p.t).toISOString().slice(0, 10) + ' (' + days.toFixed(0) + ' d)</td><td class="n">' + (now ? num(now) : '—') + '</td><td class="n ' + (warn ? 'dn' : '') + '">' + (mv == null ? '—' : pc(mv)) + (warn ? ' ⚠ add margin' : '') + '</td><td class="n">' + (r ? pc(r.y3) : 'not in list') + '</td><td class="n">' + (earned == null ? '—' : money(earned) + (days > 30 ? ' (last 30 d)' : '')) + '</td><td class="n">' + (marginLeft == null ? '—' : money(marginLeft)) + '</td><td>' + (j ? sigHtml(j.s) : '—') + '</td><td><button class="btn sm" data-del="' + i + '" type="button">Closed</button></td></tr>';
+      // separate accounts: the short's own margin is what stands between you and liquidation, so warn when half of it is gone
+      var sep = p.mode === 'separate' && p.margin > 0 && marginLeft != null, left = sep ? marginLeft / p.margin : null;
+      var warn = sep ? left < 0.5 : mv != null && mv > 0.25, urgent = sep && left < 0.3;
+      var liqPx = sep ? p.px * (1 + p.margin * 0.9 / (p.qty * p.px)) : null;
+      h += '<tr><td class="l"><b>' + p.coin + '</b></td><td class="l">' + p.exName + '</td><td class="n">' + num(p.qty) + '</td><td class="n">' + num(p.px) + '</td><td class="n">' + new Date(p.t).toISOString().slice(0, 10) + ' (' + days.toFixed(0) + ' d)</td><td class="n">' + (now ? num(now) : '—') + '</td><td class="n ' + (warn ? 'dn' : '') + '">' + (mv == null ? '—' : pc(mv)) + (warn ? (urgent ? ' ⚠ <b>add margin now</b>' : ' ⚠ add margin') : '') + '</td><td class="n">' + (r ? pc(r.y3) : 'not in list') + '</td><td class="n">' + (earned == null ? '—' : money(earned) + (days > 30 ? ' (last 30 d)' : '')) + '</td><td class="n">' + (marginLeft == null ? '—' : money(marginLeft) + (liqPx ? '<br><small class="muted" title="Rough: exchanges liquidate a little before the margin is fully gone">liq. near ' + num(liqPx) + '</small>' : '')) + '</td><td>' + (j ? sigHtml(j.s) : '—') + '</td><td><button class="btn sm" data-del="' + i + '" type="button">Closed</button></td></tr>';
     });
     el.innerHTML = h + '</tbody>';
     el.querySelectorAll('button[data-del]').forEach(function (b) { b.onclick = function () { store.pos.splice(+b.dataset.del, 1); save(); render(); }; });
   }
   $('addPos').onclick = function () {
     var r = SEL && rowBy(SEL); if (!r) { alert('Pick a market in the table first.'); return; }
-    var c = cfg(), N = c.cap * c.eff;
+    // same sizing as the ticket: a cross-venue pair (Hyperliquid short) always needs separate margin
+    var c = cfg(), uni = c.mode === 'unified' && !r.cross, N = c.cap * effOf(r, c);
     store.pos = store.pos || [];
-    store.pos.push({ ex: r.ex, exName: r.exName, sym: r.sym, coin: r.coin, qty: N / r.spot, px: r.spot, t: Date.now(), margin: c.mode === 'unified' ? c.cap - N : N / c.lev });
+    store.pos.push({ ex: r.ex, exName: r.exName, sym: r.sym, coin: r.coin, qty: N / r.spot, px: r.spot, t: Date.now(), mode: uni ? 'unified' : 'separate', lev: c.lev, margin: uni ? c.cap - N : N / c.lev });
     save(); render();
   };
 
