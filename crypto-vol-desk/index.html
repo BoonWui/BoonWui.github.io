@@ -152,6 +152,8 @@
       <label class="ck"><input type="checkbox" id="auto"> Auto paper-trade</label>
       <button class="btn pri" id="refit" disabled>REFIT MODEL</button>
       <button class="btn" id="csv">CSV</button>
+      <button class="btn" id="bak" title="Save the go-live record (scores and paper trades) to a file">BACKUP</button>
+      <button class="btn" id="rst" title="Load a backup file; records already here are kept">RESTORE</button><input type="file" id="rstF" accept=".json,application/json" hidden>
       <button class="btn" id="reset">RESET ACCOUNT</button>
     </div>
     <div class="prog"><i id="pg"></i></div>
@@ -1037,6 +1039,25 @@
     var h = 'time,market,window_start,tag,side,price,shares,fee,fair,edge,result,proxy,pnl\n';
     var body = BOOK.map(function (b) { return [new Date(b.t).toISOString(), b.k, new Date(b.ts).toISOString(), b.tag || '', b.side, b.px, b.sh, b.fee.toFixed(4), b.fair.toFixed(4), b.edge.toFixed(4), b.res || '', b.proxy ? 1 : 0, pnl(b) == null ? '' : pnl(b).toFixed(4)].join(','); }).join('\n');
     var u = URL.createObjectURL(new Blob([h + body], { type: 'text/csv' })), l = document.createElement('a'); l.href = u; l.download = 'vol-desk-trades.csv'; l.click(); setTimeout(function () { URL.revokeObjectURL(u); }, 2000);
+  };
+  $('bak').onclick = function () {
+    var j = JSON.stringify({ app: 'crypto-vol-desk', v: 1, saved: new Date().toISOString(), score: SCORE, trades: BOOK });
+    var u = URL.createObjectURL(new Blob([j], { type: 'application/json' })), l = document.createElement('a'); l.href = u; l.download = 'vol-desk-backup-' + new Date().toISOString().slice(0, 10) + '.json'; l.click(); setTimeout(function () { URL.revokeObjectURL(u); }, 2000);
+    log('Backup saved: ' + SCORE.length + ' scored points, ' + BOOK.length + ' paper trades', 's');
+  };
+  $('rst').onclick = function () { $('rstF').click(); };
+  $('rstF').onchange = function () {
+    var f = this.files && this.files[0]; if (!f) return; var rd = new FileReader();
+    rd.onload = function () {
+      try {
+        var j = JSON.parse(rd.result); if (j.app !== 'crypto-vol-desk' || !Array.isArray(j.score) || !Array.isArray(j.trades)) throw new Error('not a Vol Desk backup');
+        var merge = function (old, add, key) { var seen = {}; old.forEach(function (x) { seen[key(x)] = x; }); var n = 0; add.forEach(function (x) { if (!x) return; var o = seen[key(x)]; if (!o) { seen[key(x)] = x; old.push(x); n++; } else if (o.res == null && x.res != null) { o.res = x.res; o.proxy = x.proxy; } }); old.sort(function (x, y) { return (x.t || x.ts || 0) - (y.t || y.ts || 0); }); return n; };
+        var ns = merge(SCORE, j.score, function (x) { return [x.k, x.ts, x.m].join('|'); }), nt = merge(BOOK, j.trades, function (x) { return [x.t, x.k, x.ts, x.side, x.px, x.sh].join('|'); });
+        saveScore(); save(); blotter(); gateView();
+        log('Restored ' + ns + ' scored points and ' + nt + ' paper trades from ' + f.name, 's');
+      } catch (e) { log('Restore failed: ' + e.message, 'w'); }
+    };
+    rd.readAsText(f); this.value = '';
   };
   ['feeRate', 'rebate'].forEach(function (id) { $(id).addEventListener('input', function () { feeTouched = true; }); });
   $('auto').addEventListener('change', function () { log('Auto paper-trading ' + (this.checked ? 'ON' : 'OFF'), 'w'); });
