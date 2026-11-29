@@ -102,6 +102,11 @@ def main():
     # Trading plans used for live orders: SPY option chain (weekday job) and the ETF month-end plan (weekday job)
     pw = load("data/putwrite.json")
     check("Put-Write SPY options", age_days(pw["updated"]) <= 4, f"chain updated {pw['updated']}; the page warns when quotes are over 8 weekday hours old")
+    # The pages list US jobs / Fed / CPI dates by hand; warn a week before the list runs out
+    import re
+    ev = re.findall(r"\['(\d{4}-\d{2}-\d{2})', '[^']+'\]", (ROOT / "put-write/index.html").read_text(encoding="utf-8").split("var EVENTS", 1)[-1].split(";", 1)[0])
+    ev_last = max(ev) if ev else "2000-01-01"
+    check("US event dates (Put-Write, Trading Desk)", -age_days(ev_last) >= 7, f"last listed release {ev_last}; add the next month's jobs report, Fed decision and CPI dates (bls.gov/schedule, federalreserve.gov) to put-write and trading-desk")
     et = load("data/etf_trend.json")
     check("ETF Trend prices", age_days(et["updated"]) <= 4, f"prices updated {et['updated']}")
 
