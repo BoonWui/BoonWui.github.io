@@ -190,6 +190,8 @@
   }
   // share of the money used that goes into spread collateral under the ticket's sizing rule (1 for cash-secured puts)
   function sized(o, c) { return o.map(function (x) { var y = Object.assign({}, x), f = c.risk * spFrac(c.st, x); y.r = f * x.r + (1 - f) * x.tb; return y; }); }
+  // US releases that move SPY (ET dates, verified 29 Nov 2026 on federalreserve.gov and bls.gov/schedule; add the next month before each roll)
+  var EVENTS = [['2026-12-04', 'jobs report'], ['2026-12-09', 'Fed decision'], ['2026-12-10', 'CPI']];
   function spFrac(st, x) { if (st === 'csp' || !x.K) return 1; return Math.min(1, Math.max(0, x.K - 0.75 * x.S0) / x.K / Math.max(0.05, 1 - (x.prem || 0))); }
   function width(st) { return st === 'sp5' ? 0.05 : st === 'sp10' ? 0.10 : 0; }
 
@@ -315,6 +317,8 @@
         '<li><span class="chip n">odds</span> Options price a ' + pc(s.pOTM, 0) + ' chance SPY stays above ' + s.k + ' (' + pc(1 - s.k / S) + ' below today); breakeven ' + t.be.toFixed(2) + '. Worst case: ' + (l ? 'lose ' + money((t.coll - t.credit) * Math.max(1, t.n)) + ' if SPY ends below ' + l.k + '.' : 'a 25% crash would cost about ' + money(Math.max(0, s.k - S * 0.75) * 100 * Math.max(1, t.n) - t.credit * Math.max(1, t.n)) + '.') + '</li>' + pts;
     }
     if (t && t.s && t.s.liqOf && !(PICK && PICK.k === t.s.k)) pts += '<li><span class="chip b">liquid</span> Strike ' + t.s.k + ' chosen over ' + t.s.liqOf + ' (nearer the target delta): almost the same risk, but ' + t.s.oi.toLocaleString('en-US') + ' contracts open, so its spread stays tighter if you have to buy it back in a sell-off.</li>';
+    var evs = EVENTS.filter(function (e) { return t && !t.skip && e[0] >= new Date().toISOString().slice(0, 10) && e[0] <= ch.exp; });
+    if (evs.length) pts += '<li><span class="chip a">events</span> Before this expiry: ' + evs.map(function (e) { return e[1] + ' ' + new Date(e[0] + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); }).join(', ') + '. SPY can move 1–2% on these days. The test sold through every one of them, so don’t skip or resize for them; just don’t be surprised by a sharp day.</li>';
     if (stale) pts = '<li><span class="chip s">stale</span> These option quotes are from ' + D.updated + ', about ' + age + ' trading hours old. Check the live bid and ask in your broker before placing the order; the limit price here may be off.</li>' + pts;
     v.className = 'verdict ' + cls;
     v.innerHTML = '<div class="vh"><span class="badge-v">' + badge + '</span><h2>' + head + '</h2></div>' + (order ? '<div class="order">' + order + '</div>' : '') +
