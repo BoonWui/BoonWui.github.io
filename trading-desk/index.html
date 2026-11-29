@@ -353,7 +353,7 @@
       var L5 = leg(0.05), L10 = leg(0.10); STATE.put.sp5 = n >= 1 ? null : L5;
       var spTxt = function (L, name) { return L ? name + ' (sell ' + t.k + ' / buy ' + L.k + ', about ' + money(L.cr) + ' credit) risks ' + money(L.risk - L.cr) + ' net each: <b>' + (L.n >= 1 ? L.n + ' spread' + (L.n > 1 ? 's' : '') : 'too big for this sleeve') + '</b>' + (L.n >= 1 ? ' (max loss ' + money((L.risk - L.cr) * L.n) + ', about what a cash-secured put loses in a 25% crash; using the whole sleeve, ' + L.max + ', could lose nearly all of it in a 10–15% fall)' : '') : ''; };
       ps.innerHTML = n >= 1 ? '<b>Size: ' + n + ' put' + (n > 1 ? 's' : '') + '</b> (your ' + money(sl) + ' sleeve; each needs ' + money(need) + ' in cash).' :
-        '<b>Size: your ' + money(sl) + ' sleeve is less than the ' + money(need) + ' one cash-secured put needs.</b> On the Put-Write page, choose a put spread. ' + [spTxt(L5, 'The 5%-wide spread'), spTxt(L10, 'the 10%-wide one')].filter(Boolean).join('; ') + '. Or raise this sleeve’s share.';
+        '<b>Size: your ' + money(sl) + ' sleeve is less than the ' + money(need) + ' one cash-secured put needs.</b> On the Put-Write page, choose a put spread. ' + [spTxt(L5, 'The 5%-wide spread'), spTxt(L10, 'the 10%-wide one')].filter(Boolean).join('; ') + '. Place each spread as one order (both legs together), never the sold put alone. Or raise this sleeve’s share.';
     }
     $('split').querySelectorAll('input').forEach(function (inp) { inp.onchange = function () { store.w[inp.dataset.k] = Math.max(0, Math.min(100, +inp.value || 0)); split(); }; });
     // stress
