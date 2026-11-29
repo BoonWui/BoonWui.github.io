@@ -225,9 +225,9 @@
       if (best) { var e0 = Math.abs(-best.d - td), liq = best; rows.forEach(function (x) { if (Math.abs(-x.d - td) <= e0 + 0.01 && x.oi >= Math.max(5 * liq.oi, 1000)) liq = x; }); best = liq; }
       STATE.put = { open: open, S: S };
       if (open.length) {
-        var near = open.map(function (p) { return 'SPY ' + p.exp + ' ' + p.k + (p.k2 ? '/' + p.k2 : '') + ' (' + pc(S / p.k - 1) + ' above strike)'; }).join(' · ');
+        var near = open.map(function (p) { return 'SPY ' + p.exp + ' ' + p.k + (p.k2 ? '/' + p.k2 : '') + ' (SPY ' + (S >= p.k ? pc(S / p.k - 1) + ' above' : pc(1 - S / p.k) + ' below') + ' the strike)'; }).join(' · ');
         var risky = open.some(function (p) { return S < p.k * 1.02; });
-        card(1, 'Put-Write', '../put-write/', risky ? 'stop' : 'hold', risky ? 'NEAR STRIKE' : 'HOLD', near, (risky ? 'SPY is within 2% of a strike: hold to expiry as tested, and make sure the cash for assignment is there.' : 'Open puts are safely above their strikes: hold to expiry.') + ' Sell the next one after the current one expires.', 'SPY ' + S + ' · VIX ' + d.vix.last);
+        card(1, 'Put-Write', '../put-write/', risky ? 'stop' : 'hold', risky ? 'NEAR STRIKE' : 'HOLD', near, (open.some(function (p) { return p.k2 && S < p.k * 1.01 && (new Date(p.exp + 'T21:00:00Z') - Date.now()) < 2.5 * 864e5; }) ? 'A put spread expires within 2 days with SPY near or below the sold strike: close the whole spread now (one order), because assignment would mean buying 100 SPY per spread.' : risky ? 'SPY is within 2% of a strike: hold to expiry as tested' + (open.some(function (p) { return !p.k2; }) ? ', and make sure the cash for assignment is there.' : '; close any spread 2 days before expiry if SPY is still below its sold strike.') : 'Open puts are safely above their strikes: hold to expiry.') + ' Sell the next one after the current one expires.', 'SPY ' + S + ' · VIX ' + d.vix.last);
       } else if (!td) {
         card(1, 'Put-Write', '../put-write/', 'wait', 'SKIP', '', 'SPY is below its 200-day average and your setting skips those months. Keep the cash in T-bills.', 'SPY ' + S + ' · 200-day ' + d.spy.sma200);
       } else if (best) {
