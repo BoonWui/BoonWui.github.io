@@ -248,6 +248,23 @@
     else return Promise.resolve(null);
     return q.then(function (v) { return v.length ? v.reduce(function (a, b) { return a + b; }, 0) / 3 * 365 : null; }).catch(function () { return null; });
   }
+  // current mark price of a held carry position's perp on its own venue (null if unreachable)
+  function venuePx(p) {
+    var q;
+    if (p.ex === 'binance') q = J('https://fapi.binance.com/fapi/v1/premiumIndex?symbol=' + p.sym).then(function (a) { return +a.markPrice; });
+    else if (p.ex === 'bybit') q = J('https://api.bybit.com/v5/market/tickers?category=linear&symbol=' + p.sym).then(function (a) { return +a.result.list[0].markPrice; });
+    else if (p.ex === 'okx') q = J('https://www.okx.com/api/v5/public/mark-price?instType=SWAP&instId=' + p.sym).then(function (a) { return +a.data[0].markPx; });
+    else if (p.ex === 'hyper') q = fetch('https://api.hyperliquid.xyz/info', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'allMids' }) }).then(function (r) { return r.json(); }).then(function (m) { return +m[p.sym]; });
+    else return Promise.resolve(null);
+    return q.then(function (v) { return v > 0 ? v : null; }).catch(function () { return null; });
+  }
+  // same margin rule as the Funding Carry page: 'add' when half the short's margin is gone, 'now' under 30%
+  function marginState(p, px) {
+    if (px == null || !p.px) return null;
+    var mv = px / p.px - 1;
+    if (p.mode === 'separate' && p.margin > 0) { var left = (p.margin - p.qty * p.px * mv) / p.margin; return left < 0.3 ? 'now' : left < 0.5 ? 'add' : null; }
+    return mv > 0.25 ? 'add' : null;
+  }
   function carry() {
     var fs = readLS('fundCarry') || {}, s = fs.s || {}, ent = (s.ent == null ? 12 : s.ent) / 100, ext = (s.ext == null ? 3 : s.ext) / 100, cash = (s.cash == null ? 4 : s.cash) / 100;
     var eff = s.mode === 'unified' ? 1 / 1.1 : 1 / (1 + 1 / (s.lev || 2));
@@ -263,12 +280,15 @@
       var best = rs[0], go = best.y7 >= ent && best.y7 * eff > cash + 0.02;
       STATE.carry = { open: open, best: best };
       var meta = rs.map(function (r) { return r.sym + ' ' + pc(r.y7) + ' (7d)'; }).join(' · ') + ' · Binance majors';
-      if (open.length) return Promise.all(open.map(venue3)).then(function (v3) {
+      if (open.length) return Promise.all([Promise.all(open.map(venue3)), Promise.all(open.map(venuePx))]).then(function (vv) {
+        var v3 = vv[0], ms = open.map(function (p, i) { return marginState(p, vv[1][i]); });
+        var mNow = open.filter(function (p, i) { return ms[i] === 'now'; }), mAdd = open.filter(function (p, i) { return ms[i] === 'add'; });
+        var mTxt = mNow.length ? 'ADD MARGIN NOW to the ' + mNow.map(function (p) { return p.coin + ' short on ' + p.exName; }).join(', ') + ': under 30% of its margin is left and liquidation is close. ' : mAdd.length ? 'Add margin to the ' + mAdd.map(function (p) { return p.coin + ' short on ' + p.exName; }).join(', ') + ': half its margin is used up. ' : '';
         // judge each position on its own venue's funding; fall back to Binance only if that venue can't be reached
         var y3s = open.map(function (p, i) { if (v3[i] != null) return v3[i]; var r = rs.filter(function (x) { return x.sym === p.coin; })[0]; return r ? r.y3 : null; });
         var exits = open.filter(function (p, i) { return y3s[i] != null && y3s[i] < ext; });
         meta = open.map(function (p, i) { return p.coin + ' on ' + p.exName + ' ' + (y3s[i] == null ? 'n/a' : pc(y3s[i])) + ' (3d)'; }).join(' · ') + ' · exit below ' + pc(ext);
-        card(2, 'Funding Carry', '../funding-carry/', exits.length ? 'stop' : 'hold', exits.length ? 'EXIT' : 'HOLD', open.map(function (p) { return p.coin + ' on ' + p.exName; }).join(' · '), exits.length ? 'Funding on ' + exits.map(function (p) { return p.coin; }).join(', ') + ' has fallen below your exit level: close both legs together.' : 'Funding is still above your exit level: keep both legs on and check the margin buffer on the page.', meta);
+        card(2, 'Funding Carry', '../funding-carry/', exits.length || mNow.length || mAdd.length ? 'stop' : 'hold', mNow.length ? 'ADD MARGIN' : exits.length ? 'EXIT' : mAdd.length ? 'ADD MARGIN' : 'HOLD', open.map(function (p) { return p.coin + ' on ' + p.exName; }).join(' · '), mTxt + (exits.length ? 'Funding on ' + exits.map(function (p) { return p.coin; }).join(', ') + ' has fallen below your exit level: close both legs together.' : 'Funding is still above your exit level: keep both legs on' + (mTxt ? '.' : ' (margin buffer fine).')), meta);
       });
       else if (go) card(2, 'Funding Carry', '../funding-carry/', 'go', 'ENTER', 'BUY ' + best.sym + ' SPOT + SHORT ' + best.sym + ' PERP', best.sym + ' funding is ' + pc(best.y7) + ' a year over 7 days, ' + pc(best.y7 * eff) + ' on your capital, above the entry rule. The page sizes both legs and checks Bybit and OKX too.', meta);
       else card(2, 'Funding Carry', '../funding-carry/', 'wait', 'WAIT', '', 'Funding on the majors pays ' + pc(best.y7 * eff) + ' a year on your capital at best, against ' + pc(cash) + ' in cash. Not worth the fees and exchange risk yet; keep this sleeve in cash.', meta);
