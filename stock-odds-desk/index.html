@@ -133,6 +133,23 @@
       <p class="note">Every 20 minutes of the US session the job writes down the model’s chance of Up and the order book’s bid and ask for each market, then scores the model and the book middle against the result once Polymarket settles (Brier score: lower is better). The gate opens at 100 settled paper bets with profit t ≥ 2 and the model beating the book with t ≥ 2. Trade real money only when it opens.</p>
     </section>
 
+    <section class="pn c12">
+      <div class="ph"><b>Calibration test</b><i>585 past markets · fitted on oct · tested on nov 2026</i></div>
+      <div class="grid" style="gap:10px">
+        <div class="c7"><div class="scroll" style="max-height:none"><table><thead><tr><th class="l">Model setting</th><th>Brier Oct</th><th>Brier Nov</th><th>Log-loss Nov</th><th>t vs market Oct</th><th>t vs market Nov</th></tr></thead><tbody>
+          <tr><td class="l">Old: Student-t 4, vol × 1.00</td><td>.0789</td><td>.0769</td><td>.2555</td><td>1.5</td><td class="dn">−0.7</td></tr>
+          <tr><td class="l wh">Live now: Student-t 3, vol × 0.75</td><td class="up">.0748</td><td class="up">.0750</td><td class="up">.2498</td><td class="up">4.8</td><td>0.8</td></tr>
+          <tr><td class="l">Over-fit: Student-t 6, vol × 0.50</td><td>.0747</td><td>.0757</td><td>.2597</td><td>4.1</td><td>0.1</td></tr>
+          <tr><td class="l">Polymarket price</td><td>.0811</td><td>.0758</td><td>.2529</td><td>–</td><td>–</td></tr>
+        </tbody></table></div>
+          <p class="note">Settings were chosen on October’s 300 markets only and then checked on November’s 285, which the fit never saw. October’s t (in-sample) is flattering; November’s is the honest one: the live setting was slightly better than the market (t 0.8) but nowhere near proof (t ≥ 2). The daily volatility estimate overstated how far stocks move in the rest of the day, so it is scaled by 0.75. Lower Brier and log-loss are better; t counts each market once.</p>
+          <div class="scroll" style="max-height:none;margin-top:8px"><table><thead><tr><th>Model said</th><th>Markets×times</th><th>Model avg</th><th>Up happened</th><th>Market avg</th></tr></thead><tbody id="relT"></tbody></table></div></div>
+        <div class="c5"><svg class="ch" id="rel" viewBox="0 0 320 266" role="img" aria-label="Reliability: model chance of Up against how often Up happened, with the market's average price"></svg>
+          <div class="legend"><span><i style="background:var(--t-wh)"></i>model (history)</span><span><i style="background:var(--t-am)"></i>market (history)</span><span><i style="background:var(--t-up)"></i>model (live record)</span><span>diagonal = perfectly calibrated</span></div>
+          <p class="note" id="relNote">Points below the diagonal: Up happened less often than predicted. Oct–Nov 2026 was a falling market for many of these stocks, so both the model and the market leaned too far to Up in the middle range.</p></div>
+      </div>
+    </section>
+
     <section class="pn c8">
       <div class="ph"><b>Paper bets</b><i>one 10-share bet per market per day · at the ask · after fee</i></div>
       <div class="scroll"><table><thead><tr><th>Day</th><th>Time NY</th><th class="l">Mkt</th><th class="l">Side</th><th>Ask</th><th>Fee</th><th>Fair</th><th>Edge</th><th>Result</th><th>P&amp;L</th></tr></thead><tbody id="blot"></tbody></table></div>
@@ -141,7 +158,7 @@
     <section class="pn c4">
       <div class="ph"><b>History test</b><i>585 markets · 5 oct – 27 nov 2026</i></div>
       <div class="scroll" style="max-height:none"><table><thead><tr><th class="l">Test</th><th>n</th><th>Result</th><th>t</th></tr></thead><tbody>
-        <tr><td class="l">Brier, all times</td><td>585</td><td>.0779 v .0785</td><td>0.6</td></tr>
+        <tr><td class="l" colspan="4" style="color:var(--t-mu)">Old setting (Student-t 4, vol × 1):</td></tr><tr><td class="l">Brier, all times</td><td>585</td><td>.0779 v .0785</td><td>0.6</td></tr>
         <tr><td class="l">Brier at 15:30 NY</td><td>585</td><td class="up">.0315 v .0372</td><td class="up">3.2</td></tr>
         <tr><td class="l">Bet gap ≥10¢, 1¢ cost</td><td>275</td><td class="up">+6.0¢/sh</td><td class="up">2.5</td></tr>
         <tr><td class="l">Same, 3¢ cost</td><td>275</td><td>+4.0¢/sh</td><td>1.7</td></tr>
@@ -166,7 +183,7 @@
         <li><b>Market:</b> Up wins if the official close beats the previous close (Pyth’s last regular-session minute).</li>
         <li><b>Volatility:</b> EWMA (λ 0.94) of daily log returns, split- and dividend-adjusted.</li>
         <li><b>Time left:</b> share of the day’s variance still to come, U-shaped (heavier at the open and close).</li>
-        <li><b>Fair odds:</b> <code>P(Up) = T₄( ln(price ÷ prev close) ÷ (σ·√left) )</code>, Student-t with 4 degrees of freedom.</li>
+        <li><b>Fair odds:</b> <code>P(Up) = T₃( ln(price ÷ prev close) ÷ (0.75·σ·√left) )</code>, Student-t with 3 degrees of freedom; 3 and 0.75 fitted on October’s markets, checked on November’s.</li>
         <li><b>Trade:</b> buy a side when fair − ask − fee ≥ 10¢, ask between 3¢ and 97¢, 10 shares on the book; one bet per market per day.</li>
       </ol>
       <p class="note">Fee = 5% × p × (1 − p) per share (taker). Prices from Hyperliquid’s xyz stock contracts; settlement uses Pyth, which can differ slightly. SPY follows the S&amp;P 500’s move, which differs on SPY’s dividend days. The model knows nothing about news or earnings. Paper only, no wallet; Polymarket is not available in every country. Not trading advice.</p>
@@ -194,7 +211,7 @@
   }
   function inSession() { var n = nyNow(), m = n.getHours() * 60 + n.getMinutes(); return n.getDay() > 0 && n.getDay() < 6 && m >= 570 && m < 960; }
   function varLeft(d) { var m = d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60 - 570; if (m <= 0) return 1; var b = m / 30, i = Math.floor(b); if (i >= PROF.length) return 0; var s = PROF[i] * (1 - (b - i)); for (var k = i + 1; k < PROF.length; k++) s += PROF[k]; return s; }
-  function pUp(px, ref, sig, left) { if (left <= 1e-6) return px > ref ? 1 : px < ref ? 0 : 0.5; return tunit(Math.log(px / ref) / (sig * Math.sqrt(left)), D.rules.nu); }
+  function pUp(px, ref, sig, left) { if (left <= 1e-6) return px > ref ? 1 : px < ref ? 0 : 0.5; return tunit(Math.log(px / ref) / (sig * (D.rules.volScale || 1) * Math.sqrt(left)), D.rules.nu); }
   function fee(p) { return D.rules.feeRate * p * (1 - p); }
   function pc(x, d) { return x == null || !isFinite(x) ? '–' : (x > 0 ? '+' : '') + (x * 100).toFixed(d == null ? 2 : d) + '%'; }
   function c(x) { return x == null || !isFinite(x) ? '–' : Math.round(x * 100) + '¢'; }
@@ -243,6 +260,21 @@
     }).join('') : '<tr><td colspan="10" class="l mu">No paper bets yet. The job bets during the US session when the model beats the ask by 10¢ after fee.</td></tr>';
 
     $('volT').innerHTML = Object.keys(D.markets).map(function (k) { var R = D.refs[k]; return R ? '<tr><td class="l wh">' + nm(k) + '</td><td>' + R.ref.toFixed(2) + '</td><td>' + R.refDate.slice(5) + '</td><td>' + (R.sigma * 100).toFixed(2) + '%</td></tr>' : ''; }).join('');
+  }
+
+  var REL = [[1486, .025, .020, .049], [279, .143, .079, .178], [190, .249, .174, .279], [168, .346, .315, .368], [113, .448, .372, .459], [125, .552, .480, .541], [143, .644, .594, .612], [130, .750, .662, .709], [212, .856, .778, .821], [1249, .974, .974, .955]];
+  function relView() {
+    var live = Array.from({ length: 10 }, function () { return { n: 0, p: 0, y: 0 }; });
+    D.snaps.forEach(function (s) { var y = D.results[s.d + '|' + s.k]; if (y == null) return; var b = Math.min(9, Math.floor(s.p * 10)); live[b].n++; live[b].p += s.p; live[b].y += y; });
+    $('relT').innerHTML = REL.map(function (r, i) { return '<tr><td>' + (i * 10) + '–' + (i * 10 + 10) + '%</td><td>' + r[0] + '</td><td>' + Math.round(r[1] * 100) + '%</td><td class="' + (Math.abs(r[2] - r[1]) > 0.05 ? 'am' : '') + '">' + Math.round(r[2] * 100) + '%</td><td>' + Math.round(r[3] * 100) + '%</td></tr>'; }).join('');
+    var W = 320, H = 266, L = 30, R = 8, T = 8, B = 40, x = function (v) { return L + (W - L - R) * v; }, y = function (v) { return T + (H - T - B) * (1 - v); }, g = '';
+    [0, .25, .5, .75, 1].forEach(function (v) { g += '<line x1="' + x(0) + '" x2="' + x(1) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#15233a"/><text class="ax" x="' + (L - 4) + '" y="' + (y(v) + 3) + '" text-anchor="end">' + v * 100 + '</text><text class="ax" x="' + x(v) + '" y="' + (H - 26) + '" text-anchor="middle">' + v * 100 + '</text>'; });
+    g += '<line x1="' + x(0) + '" y1="' + y(0) + '" x2="' + x(1) + '" y2="' + y(1) + '" stroke="#3d506b" stroke-dasharray="4 3"/>';
+    REL.forEach(function (r) { var rr = 2 + Math.sqrt(r[0]) / 6; g += '<circle cx="' + x(r[3]) + '" cy="' + y(r[2]) + '" r="' + rr + '" fill="none" stroke="#f2a93b" stroke-width="1.5"/><circle cx="' + x(r[1]) + '" cy="' + y(r[2]) + '" r="' + rr + '" fill="#f2f7ff" stroke="#04070c" stroke-width="1.5"/>'; });
+    var nl = 0; live.forEach(function (b) { if (b.n >= 5) { nl += b.n; g += '<circle cx="' + x(b.p / b.n) + '" cy="' + y(b.y / b.n) + '" r="' + (2 + Math.sqrt(b.n) / 4) + '" fill="#3fb8ff" stroke="#04070c" stroke-width="1.5"/>'; } });
+    g += '<text class="ax" x="' + x(.5) + '" y="' + (H - 6) + '" text-anchor="middle">predicted chance of Up (%)</text>';
+    $('rel').innerHTML = g;
+    if (nl) $('relNote').textContent = 'Blue dots: the live record so far (' + nl + ' settled snapshots). Points below the diagonal mean Up happened less often than predicted.';
   }
 
   /* ---------- live ---------- */
@@ -323,7 +355,7 @@
   setInterval(function () { $('hClk').textContent = nyNow().toTimeString().slice(0, 8); }, 1000);
 
   J('../data/stock_odds.json', { cache: 'no-cache' }).then(function (d) {
-    D = d; PROF = d.rules.profile; record(); status();
+    D = d; PROF = d.rules.profile; record(); relView(); status();
     loadMarkets(nyDate()).then(function () { poll(); setInterval(function () { if (!document.hidden) poll(); }, 20000); });
   }).catch(function (e) { feed('Could not load the desk’s record (' + e.message + ').'); });
 })();

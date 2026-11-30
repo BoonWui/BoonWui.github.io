@@ -4,7 +4,7 @@ Polymarket lists daily "<stock> Up or Down on <date>?" markets: Up wins if the r
 previous close. During the US session this job (every ~20 minutes) takes a snapshot of each market:
   - live price: Hyperliquid's xyz stock contract oracle (free, follows the stock during US hours)
   - reference: the previous official close (Yahoo, same as Pyth's close in 99.7% of the 585 markets checked)
-  - model: Student-t (4 df) chance the close ends above the reference, using EWMA daily volatility and the
+  - model: Student-t (3 df, volatility x 0.75, both fitted on Oct 2026 markets) chance the close ends above the reference, using EWMA daily volatility and the
     share of the day's variance still to come (U-shaped through the session)
   - market: best bid/ask for Up and Down on Polymarket's order book
 and places one 10-share PAPER bet per market per day when the model beats the ask by 10 cents after the taker fee.
@@ -29,7 +29,8 @@ MARKETS = {
     "mu": ("MU", "MU", "Micron"), "coin": ("COIN", "COIN", "Coinbase"), "hood": ("HOOD", "HOOD", "Robinhood"),
     "rklb": ("RKLB", "RKLB", "Rocket Lab"), "spcx": ("SPCX", "SPCX", "SpaceX"), "ewy": ("EWY", "EWY", "South Korea ETF"),
 }
-NU = 4
+NU = 3              # Student-t degrees of freedom, fitted on Oct 2026 markets (585-market study)
+VOL_SCALE = 0.75    # daily EWMA vol overstates the rest-of-day move; fitted on Oct, checked on Nov 2026
 EDGE = 0.10        # paper bet when model - ask - fee >= 10 cents
 SHARES = 10
 FEE_RATE = 0.05    # Polymarket taker fee = rate * p * (1 - p) per share on these markets
@@ -82,7 +83,7 @@ def var_left(now):
 
 def p_up(px, ref, sigma, left):
     if left <= 1e-6: return 1.0 if px > ref else 0.0 if px < ref else 0.5
-    return t_unit_cdf(math.log(px / ref) / (sigma * math.sqrt(left)))
+    return t_unit_cdf(math.log(px / ref) / (sigma * VOL_SCALE * math.sqrt(left)))
 
 
 def fee(p):
@@ -221,7 +222,7 @@ def main():
     data["snaps"] = [s for s in data["snaps"] if s["d"] >= cut]
     data["updated"] = dt.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
     data["markets"] = {k: {"name": v[2], "hl": v[1], "yahoo": v[0]} for k, v in MARKETS.items()}
-    data["rules"] = {"nu": NU, "edge": EDGE, "shares": SHARES, "feeRate": FEE_RATE, "profile": PROFILE}
+    data["rules"] = {"nu": NU, "volScale": VOL_SCALE, "edge": EDGE, "shares": SHARES, "feeRate": FEE_RATE, "profile": PROFILE}
     OUT.write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
     print("wrote", OUT, "in session" if in_session else "settle only", len(data["snaps"]), "snaps", len(data["bets"]), "bets")
 
