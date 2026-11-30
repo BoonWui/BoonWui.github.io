@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Palm Daily Notes</title>
+<meta name="description" content="A daily palm oil market sheet built from free data and refreshed every weekday evening: BMD FCPO contract table and forward curve, MPOB balance, fund positions, global futures and currencies, spread statistics, technical levels, Dalian palm olein and import margins.">
+<link rel="canonical" href="https://boonwui.github.io/palm-daily-notes/">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#334155">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/site.js"></script>
+<style>
+  .app { max-width: 1240px; }
+  .wrap { display: grid; gap: 20px; }
+  .sheet { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+  .s4 { grid-column: span 4; } .s5 { grid-column: span 5; } .s6 { grid-column: span 6; } .s7 { grid-column: span 7; } .s8 { grid-column: span 8; } .s12 { grid-column: span 12; }
+  @media (max-width: 980px) { .sheet > * { grid-column: span 12 !important; } }
+  .box { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 12px 14px; min-width: 0; }
+  .bh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; border-bottom: 2px solid var(--accent, #334155); padding-bottom: 5px; margin-bottom: 8px; }
+  .bh h2 { margin: 0; font: italic 800 15px var(--display); color: var(--accent, #334155); }
+  .bh span { font: 500 11px var(--mono); color: var(--muted); white-space: nowrap; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 0 !important; }
+  th, td { padding: 4px 6px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
+  th:first-child, td:first-child, th.l, td.l { text-align: left; }
+  th { font: 600 11px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .03em; vertical-align: bottom; }
+  td.n { font-family: var(--mono); font-size: 12.5px; }
+  tr.grp td { font-weight: 700; padding-top: 8px; border-bottom: 0; }
+  tr.tot td { font-weight: 700; border-top: 2px solid var(--line); }
+  .up { color: var(--gain); } .dn { color: var(--loss); } .muted { color: var(--muted); }
+  .ch svg { display: block; width: 100%; height: auto; }
+  .ch text { font: 10.5px var(--mono); fill: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink-2); margin: 2px 0 6px; }
+  .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+  .notes p { margin: 0 0 8px; font-size: 14px; line-height: 1.55; }
+  .meter { display: flex; height: 18px; border-radius: 4px; overflow: hidden; margin: 4px 0 10px; }
+  .meter i { display: block; height: 100%; }
+  .src { font-size: 12px; color: var(--muted); }
+  .news ul { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 7px; }
+  .news li { font-size: 13.5px; line-height: 1.4; padding-left: 12px; border-left: 3px solid var(--line); }
+  .news li a { color: var(--ink); text-decoration: none; } .news li a:hover { color: var(--accent); text-decoration: underline; }
+  .news li span { display: block; font: 500 11px var(--mono); color: var(--muted); margin-top: 1px; }
+  .news h3 { font: 700 12px var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 8px 0 6px; }
+  @media (max-width: 600px) { .bh { flex-wrap: wrap; } .bh span { white-space: normal; } }
+  .movers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 760px) { .movers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .mv { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  .mv b { display: block; font: 600 11.5px var(--mono); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mv strong { display: block; font: 800 20px var(--mono); margin: 2px 0; }
+  .mv span { font: 500 11px var(--mono); color: var(--muted); }
+  .printbtn { justify-self: start; font: 600 12.5px var(--mono); padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); cursor: pointer; }
+  .printbtn:hover { border-color: var(--accent); }
+  /* Print / PDF: keep the desktop grid on A4, scaled down, so the sheet fits in about 4 pages */
+  @page { size: A4; margin: 8mm; }
+  @media print {
+    .top, .printbtn, nav, header.site, .site-nav, .tip, #bwNav, .bw-nav, .bw-fab, .lede, details { display: none !important; }
+    html, body { background: #fff !important; }
+    .app { zoom: .58; max-width: none !important; margin: 0 !important; padding: 0 !important; }
+    .wrap { gap: 10px !important; }
+    .sheet { gap: 10px !important; }
+    .sheet > .s4.box, .sheet > .s4 { grid-column: span 4 !important; } .sheet > .s5 { grid-column: span 5 !important; }
+    .sheet > .s6 { grid-column: span 6 !important; } .sheet > .s7 { grid-column: span 7 !important; }
+    .sheet > .s8 { grid-column: span 8 !important; } .sheet > .s12 { grid-column: span 12 !important; }
+    .movers { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+    .box { padding: 8px 10px; border-radius: 6px; box-shadow: none !important; break-inside: avoid; }
+    .verdict, .mv { break-inside: avoid; }
+    .disclaimer { padding: 6px 10px !important; font-size: 12px !important; }
+    header h1 { font-size: 30px !important; margin: 0 !important; }
+    th, td { padding: 2px 5px; }
+    .news li:nth-child(n+5) { display: none; }
+    .news li a::after { content: ""; }
+    .notes p { margin-bottom: 5px; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    #candles svg { max-height: 330px; }
+    .ch svg { max-height: 260px; }
+  }
+  .tip { position: fixed; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; font: 12px var(--mono); color: var(--ink); box-shadow: 0 4px 14px rgba(0,0,0,.12); display: none; z-index: 9; }
+</style>
+<link rel="stylesheet" href="../assets/desk.css">
+<link rel="stylesheet" href="../assets/palm-neutral.css">
+</head>
+<body>
+<div class="app"><div class="wrap">
+  <div class="top"><a href="../">← BoonWui portfolio</a><span><a href="../bmd-fcpo/">BMD FCPO Monitor</a></span></div>
+  <p class="disclaimer" role="note"><b>Disclaimer:</b> Built automatically from free public data (Sina Finance, Yahoo Finance, MPOB, CFTC/ICE, SEA of India) and news headlines linked from the publishers’ RSS feeds. Prices are last trades, which can differ slightly from exchange settlement. The commentary is generated from the numbers by fixed rules. For education and research only. <b>Not financial advice.</b></p>
+  <header style="display:grid;gap:8px">
+    <span class="asof" id="asof">Loading…</span>
+    <h1>Palm Daily Notes</h1>
+    <p class="lede" id="lede">A one-page daily palm oil market sheet, refreshed every weekday evening after Bursa closes.</p>
+    <button class="printbtn" type="button" onclick="window.print()">Print or save as PDF</button>
+  </header>
+
+  <section class="verdict" id="verdict" aria-live="polite">Loading…</section>
+
+  <section class="box"><div class="bh"><h2>What changed since yesterday</h2><span>biggest moves against their usual daily size</span></div><div class="movers" id="movers"></div></section>
+
+  <div class="sheet">
+    <div class="box s8"><div class="bh"><h2 id="ctT">BMD FCPO contract table</h2><span>Sina Finance</span></div>
+      <div class="scroll"><table id="ct"></table></div></div>
+    <div class="s4" style="display:grid;gap:16px;align-content:start">
+      <div class="box"><div class="bh"><h2>FCPO volume, all months</h2><span>lots</span></div><div class="scroll"><table id="vol"></table></div></div>
+      <div class="box news"><div class="bh"><h2>Palm and edible oil news</h2><span>last 3 days</span></div><div id="nPalm"></div></div>
+    </div>
+
+    <div class="box s6"><div class="bh"><h2>Malaysian Palm Oil Board data</h2><span>MPOB · tonnes</span></div><div class="scroll"><table id="mpob"></table></div></div>
+    <div class="box s6"><div class="bh"><h2>Commitment of Traders, managed money</h2><span id="cftcAsof">CFTC, ICE</span></div><div class="scroll"><table id="cftc"></table></div></div>
+
+    <div class="box s6"><div class="bh"><h2>Cargo surveyors: exports and production</h2><span>month to date vs same days last month</span></div><div class="scroll"><table id="surv"></table></div>
+      <p class="src" id="survNote"></p></div>
+    <div class="box s6"><div class="bh"><h2>Indonesia CPO export levy and duty</h2><span>US$/t</span></div><div class="scroll"><table id="indo"></table></div>
+      <p class="src">Monthly CPO reference price from Indonesia’s Ministry of Trade; levy <span id="indoLevy">12.5</span>% of the reference price plus a fixed duty for its price bracket. A lower total makes Indonesian oil cheaper abroad and takes demand from Malaysia. Estimate next month on the <a href="../indonesia-export-tax/">export tax calculator</a>.</p></div>
+
+    <div class="box s12"><div class="bh"><h2>Indonesia reference price forecast</h2><span>CPO · US$/t · next two months</span></div><div id="rfNotes"></div></div>
+
+    <div class="box s6 notes"><div class="bh"><h2>World commodity recap</h2><span id="recapAsof">from the closing numbers</span></div><div id="recap"></div>
+      <div class="bh" style="margin-top:10px"><h2>Fundamental and technical outlook</h2><span>automated</span></div><div id="notes"></div></div>
+    <div class="box s6 news"><div class="bh"><h2>Crude oil, commodities and markets news</h2><span>last 36 hours</span></div><div id="nWorld"></div></div>
+
+    <div class="box s5"><div class="bh"><h2>Global futures, indices and currencies</h2><span>Yahoo Finance</span></div><div class="scroll"><table id="glob"></table></div></div>
+    <div class="box s7"><div class="bh"><h2>Statistics: FCPO third month and spreads</h2><span>US$/t unless shown</span></div><div class="scroll"><table id="stats"></table></div>
+      <div class="sheet" style="margin-top:10px;gap:10px">
+        <div class="s6"><div class="legend"><b>POBO</b>&nbsp;palm minus soybean oil<span><i style="background:var(--blue)"></i>spread</span><span><i style="background:var(--gold)"></i>mean ±2 SD</span></div><div class="ch" id="pobo"></div></div>
+        <div class="s6"><div class="legend"><b>POGO</b>&nbsp;palm minus gasoil*<span><i style="background:var(--blue)"></i>spread</span><span><i style="background:var(--gold)"></i>mean ±2 SD</span></div><div class="ch" id="pogo"></div></div>
+      </div>
+      <p class="src">*Gasoil uses NYMEX heating oil (US$/gal × 312.6 gal/t) as a free stand-in for ICE gasoil. Correlation = daily price changes over the same window.</p>
+    </div>
+
+    <div class="box s12"><div class="bh"><h2>Technical: FCPO third-month continuous daily chart</h2><span>Sina Finance · last 6 months</span></div>
+      <div class="legend"><span><i style="background:var(--blue)"></i>up day</span><span><i style="background:var(--loss)"></i>down day</span><span><i style="background:var(--gold)"></i>50-day average</span><span><i style="background:#64748b"></i>200-day average</span></div>
+      <div class="ch" id="candles"></div></div>
+
+    <div class="box s6"><div class="bh"><h2>Indicators (daily)</h2><span id="indAsof"></span></div><div class="scroll"><table id="ind"></table></div>
+      <div class="bh" style="margin-top:12px"><h2>Pivot point support and resistance</h2><span>FCPO</span></div><div class="scroll"><table id="piv"></table></div></div>
+    <div class="box s6 notes"><div class="bh"><h2>Today’s strength</h2><span>trend score</span></div><div class="meter" id="meter"></div><div id="tech"></div></div>
+
+    <div class="box s6"><div class="bh"><h2>FCPO forward curve</h2><span>last price by contract month</span></div>
+      <div class="legend"><span><i style="background:var(--blue)"></i>latest</span><span><i style="background:var(--gold)"></i><span id="agoLbl">a month ago</span></span></div><div class="ch" id="curve"></div></div>
+    <div class="box s6"><div class="bh"><h2>Ringgit (USD/MYR)</h2><span>Yahoo Finance</span></div><div class="scroll"><table id="myr"></table></div>
+      <div class="bh" style="margin-top:12px"><h2>Pivot point support and resistance</h2><span>USD/MYR</span></div><div class="scroll"><table id="mpiv"></table></div></div>
+
+    <div class="box s8"><div class="bh"><h2 id="dceT">DCE palm olein futures</h2><span>Sina Finance · CNY/t</span></div><div class="scroll"><table id="dce"></table></div></div>
+    <div class="box s4"><div class="bh"><h2>Spread: DCE olein minus FCPO</h2><span>CNY/t</span></div><div class="scroll"><table id="dsp"></table></div>
+      <p class="src">FCPO converted to yuan at the day’s USD/CNY ÷ USD/MYR. Same delivery month on both exchanges.</p></div>
+
+    <div class="box s6"><div class="bh"><h2>Physical prices</h2><span id="seaAsof">SEA of India · US$/t</span></div><div class="scroll"><table id="sea"></table></div></div>
+    <div class="box s6"><div class="bh"><h2>Monthly palm oil end stocks</h2><span>MPOB · ’000 t</span></div><div class="ch" id="stocks"></div></div>
+
+    <div class="box s6"><div class="bh"><h2>India CPO import margin</h2><span>US$/t · this site’s model</span></div><div class="ch" id="mIn"></div></div>
+    <div class="box s6"><div class="bh"><h2>China RBD olein import margin</h2><span>US$/t · this site’s model</span></div><div class="ch" id="mCn"></div></div>
+
+    <div class="box s8"><div class="bh"><h2>Weather in the oil palm belt</h2><span>rain, mm</span></div><div class="scroll"><table id="wx"></table></div>
+      <p class="src">Last 30 days against the 2001–2020 normal for the same days, and the next 16-day forecast against normal. Dry spells cut yields 6–12 months later; floods disrupt harvesting now. More on the <a href="../weather-monitor/">weather monitor</a>.</p></div>
+    <div class="box s4"><div class="bh"><h2>El Niño / La Niña</h2><span>NOAA Oceanic Niño Index</span></div><div id="oniTxt" class="notes"></div><div class="ch" id="oni"></div></div>
+    <p class="src s12" id="srcs" style="margin:0"></p>
+  </div>
+</div></div>
+<div class="tip" id="tip"></div>
+<script src="../assets/ref-forecast.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var D;
+  function f(x, d) { return x == null || !isFinite(x) ? '–' : (+x).toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+  function sg(x, d) { return x == null || !isFinite(x) ? '–' : (x > 0 ? '+' : x < 0 ? '−' : '') + f(Math.abs(x), d); }
+  function pc(x, d) { return x == null || !isFinite(x) ? '–' : (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x * 100).toFixed(d == null ? 2 : d) + '%'; }
+  function cl(x) { return x > 0 ? 'up' : x < 0 ? 'dn' : ''; }
+  function dt(s) { var d = new Date(s + 'T12:00:00Z'); return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); }
+  function tbl(id, head, rows) { $(id).innerHTML = '<tr>' + head.map(function (h, i) { return '<th' + (i === 0 ? ' class="l"' : '') + '>' + h + '</th>'; }).join('') + '</tr>' + rows.join(''); }
+
+  /* simple SVG line chart: series = [{v:[...], color, dash, w}], labels = x labels */
+  function lines(el, series, labels, opt) {
+    opt = opt || {};
+    var W = Math.max(300, el.clientWidth || 560), H = opt.h || 200, L = 48, R = 10, T = 8, B = 22;
+    var all = []; series.forEach(function (s) { s.v.forEach(function (v) { if (v != null && isFinite(v)) all.push(v); }); });
+    if (!all.length) { el.innerHTML = '<p class="src">No data yet.</p>'; return; }
+    var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all), pad = (hi - lo) * 0.06 || 1; lo -= pad; hi += pad;
+    if (series.some(function (s) { return s.bars; }) && lo > 0) lo = 0;
+    var n = Math.max.apply(null, series.map(function (s) { return s.v.length; }));
+    var x = function (i) { return L + (W - L - R) * (n > 1 ? i / (n - 1) : 0.5); }, y = function (v) { return T + (H - T - B) * (hi - v) / (hi - lo); };
+    var g = '';
+    for (var k = 0; k <= 4; k++) { var v = lo + (hi - lo) * k / 4; g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--grid)"/><text x="' + (L - 5) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + f(v, opt.dp || 0) + '</text>'; }
+    if (opt.zero && lo < 0 && hi > 0) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="var(--muted)"/>';
+    if (labels) { var step = Math.max(1, Math.ceil(labels.length / 6)); labels.forEach(function (lb, i) { if (i % step === 0 || i === labels.length - 1) g += '<text x="' + x(i) + '" y="' + (H - 6) + '" text-anchor="' + (i === 0 ? 'start' : i === labels.length - 1 ? 'end' : 'middle') + '">' + lb + '</text>'; }); }
+    series.forEach(function (s) {
+      var pts = []; s.v.forEach(function (v, i) { if (v != null && isFinite(v)) pts.push(x(i) + ',' + y(v)); });
+      if (s.bars) s.v.forEach(function (v, i) { var bw = (W - L - R) / n * 0.7; g += '<rect x="' + (x(i) - bw / 2) + '" y="' + Math.min(y(v), y(Math.max(lo, 0))) + '" width="' + bw + '" height="' + Math.abs(y(v) - y(Math.max(lo, 0))) + '" rx="2" fill="' + s.color + '"/>'; });
+      else g += '<polyline fill="none" stroke="' + s.color + '" stroke-width="' + (s.w || 2) + '"' + (s.dash ? ' stroke-dasharray="' + s.dash + '"' : '') + ' points="' + pts.join(' ') + '"/>';
+      if (s.dots) s.v.forEach(function (v, i) { if (v != null) g += '<circle cx="' + x(i) + '" cy="' + y(v) + '" r="3" fill="' + s.color + '"/>'; });
+    });
+    el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + (opt.label || 'chart') + '">' + g + '</svg>';
+  }
+
+  function render() {
+    var F = D.fcpo, T = D.tech, Sx = D.spreads;
+    $('asof').textContent = 'Session ' + dt(F.date) + ' · updated ' + D.updated;
+    $('ctT').textContent = 'BMD FCPO contract table, ' + dt(F.date);
+    // verdict
+    var bull = T.close > T.sma50 && T.sarUp, bear = T.close < T.sma50 && !T.sarUp;
+    var v = $('verdict'); v.className = 'verdict ' + (bull ? 'bull' : bear ? 'bear' : 'amber');
+    v.innerHTML = '<div class="vh"><span class="badge-v">' + (bull ? 'UPSIDE BIAS' : bear ? 'DOWNSIDE BIAS' : 'MIXED') + '</span><h2>FCPO third month ' + f(T.close) + ' (' + sg(T.chg) + ')</h2></div>' +
+      '<ul><li><span class="chip ' + (T.close > T.sma50 ? 'b' : 's') + '">trend</span> ' + (T.close > T.sma50 ? 'above' : 'below') + ' the 50-day average ' + f(T.sma50) + ', ' + (T.close > T.sma200 ? 'above' : 'below') + ' the 200-day ' + f(T.sma200) + '</li>' +
+      '<li><span class="chip n">levels</span> pivot ' + f(T.piv.p) + ' · S1 ' + f(T.piv.s1) + ' · R1 ' + f(T.piv.r1) + ' · 20-day range ' + f(T.lo20) + '–' + f(T.hi20) + '</li>' +
+      (Sx.pobo ? '<li><span class="chip n">POBO</span> palm ' + (Sx.pobo.now < 0 ? 'US$' + f(-Sx.pobo.now) + '/t below' : 'US$' + f(Sx.pobo.now) + '/t above') + ' soybean oil (1000-day mean ' + sg(Sx.pobo.mean) + ')</li>' : '') + '</ul>';
+    // contract table
+    var tv = 0; F.rows.forEach(function (r) { tv += r.v; });
+    tbl('ct', ['Month', 'Open', 'High', 'Low', 'Last', 'Chg', 'Volume'], F.rows.map(function (r) {
+      return '<tr><td>' + r.m + '</td><td class="n">' + f(r.o) + '</td><td class="n">' + f(r.h) + '</td><td class="n">' + f(r.l) + '</td><td class="n"><b>' + f(r.c) + '</b></td><td class="n ' + cl(r.chg) + '">' + sg(r.chg) + '</td><td class="n">' + f(r.v) + '</td></tr>';
+    }).concat(['<tr class="tot"><td>Total</td><td colspan="5"></td><td class="n">' + f(tv) + '</td></tr>']));
+    var vh = F.vol.slice(-6), vm = F.vol.slice(-20).reduce(function (s, x) { return s + x[1]; }, 0) / Math.min(20, F.vol.length);
+    tbl('vol', ['Date', 'Lots', 'Change'], vh.map(function (x, i) { var p = i ? vh[i - 1][1] : null; return '<tr><td>' + dt(x[0]) + '</td><td class="n">' + f(x[1]) + '</td><td class="n ' + cl(p == null ? 0 : x[1] - p) + '">' + (p == null ? '' : sg(x[1] - p)) + '</td></tr>'; }).slice(1)
+      .concat(['<tr><td colspan="3" class="l muted">Mean for the past 20 sessions: ' + f(vm) + '</td></tr>']));
+    $('notes').innerHTML = D.notes.map(function (p) { return '<p>' + p + '</p>'; }).join('');
+    $('recap').innerHTML = (D.recap || []).map(function (p) { return '<p>' + p + '</p>'; }).join('');
+    var g0 = D.globals.find(function (g) { return g.k === 'spx'; }); if (g0) $('recapAsof').textContent = 'US session ' + dt(g0.d);
+    function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function ago(at) { var h = (Date.now() - new Date(at)) / 36e5; return h < 1 ? 'just now' : h < 24 ? Math.round(h) + 'h ago' : Math.round(h / 24) + 'd ago'; }
+    function list(items) { return items.length ? '<ul>' + items.map(function (i) { return '<li><a href="' + esc(i.url) + '" target="_blank" rel="noopener">' + esc(i.t) + '</a><span>' + esc(i.src) + ' · ' + ago(i.at) + '</span></li>'; }).join('') + '</ul>' : '<p class="src">No headlines in this window.</p>'; }
+    var NT = {}; ((D.news || {}).topics || []).forEach(function (t) { NT[t.k] = t; });
+    $('nPalm').innerHTML = NT.palm ? list(NT.palm.items) : '<p class="src">No news data.</p>';
+    $('nWorld').innerHTML = ['energy', 'comm', 'macro'].map(function (k) { return NT[k] ? '<h3>' + NT[k].name + '</h3>' + list(NT[k].items.slice(0, 6)) : ''; }).join('') + '<p class="src">Headlines and links from the publishers’ own RSS feeds: ' + esc(((D.news || {}).feeds || []).join(', ')) + '.</p>';
+    // MPOB
+    var M = D.mpob, mm = function (k) { return function (o) { return o ? o[k] : null; }; }, mon = function (s) { var p = s.split('-'); return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+p[1] - 1] + ' ' + p[0]; };
+    var cols = [M.yago, M.prev, M.last];
+    tbl('mpob', ['', cols[0] ? mon(cols[0].month) : '', mon(cols[1].month), mon(cols[2].month), 'MoM'], [['Production', 'production_t'], ['Imports', 'imports_t'], ['Exports', 'exports_t'], ['Domestic use', 'domestic_t'], ['End stocks', 'end_stocks_t']].map(function (r) {
+      var a = cols.map(mm(r[1])), ch = a[1] ? a[2] / a[1] - 1 : null;
+      return '<tr><td>' + r[0] + '</td>' + a.map(function (x) { return '<td class="n">' + f(x) + '</td>'; }).join('') + '<td class="n ' + cl(ch) + '">' + pc(ch) + '</td></tr>';
+    }).concat(['<tr><td>Stock / usage (months)</td>' + cols.map(function (o) { return '<td class="n">' + (o && o.sur ? o.sur.toFixed(2) : '–') + '</td>'; }).join('') + '<td></td></tr>']));
+    // CFTC
+    $('cftcAsof').textContent = 'CFTC, ICE · as of ' + dt(D.cftc.asof);
+    tbl('cftc', ['Market', 'Open interest', 'Net % of OI', 'Long/short', 'Net position', 'Net change'], D.cftc.rows.map(function (r) {
+      return '<tr><td>' + r.name.replace(/ \(.*\)/, '') + '</td><td class="n">' + f(r.oi) + '</td><td class="n ' + cl(r.netPctOi) + '">' + pc(r.netPctOi) + '</td><td class="n">' + (r.ls ? r.ls.toFixed(2) : '–') + '</td><td class="n ' + cl(r.net) + '">' + sg(r.net) + '</td><td class="n ' + cl(r.chg) + '">' + sg(r.chg) + '</td></tr>';
+    }));
+    // globals
+    var fc = F.rows.find(function (r) { return r.ym === (D.tech && null); }), bench = F.rows[2] || F.rows[0], dmain = D.dce.slice().sort(function (a, b) { return b.v - a.v; })[0];
+    var rows = ['<tr class="grp"><td colspan="4">Palm</td></tr>', '<tr><td>BMD FCPO ' + bench.m + ' (RM/t)</td><td class="n">' + f(bench.c) + '</td><td class="n ' + cl(bench.chg) + '">' + sg(bench.chg) + '</td><td></td></tr>'];
+    if (dmain) rows.push('<tr><td>DCE palm olein ' + dmain.m + ' (CNY/t)</td><td class="n">' + f(dmain.s) + '</td><td class="n ' + cl(dmain.chg) + '">' + sg(dmain.chg) + '</td><td></td></tr>');
+    var grp = '';
+    D.globals.forEach(function (g) {
+      if (g.grp !== grp) { grp = g.grp; rows.push('<tr class="grp"><td colspan="4">' + grp + '</td></tr>'); }
+      var dp = g.c < 20 ? 4 : g.c < 200 ? 2 : g.c < 5000 ? 2 : 0;
+      rows.push('<tr><td>' + g.name + '</td><td class="n">' + f(g.c, dp) + '</td><td class="n ' + cl(g.chg) + '">' + sg(g.chg, dp) + '</td><td class="n ' + cl(g.ytd) + '">' + pc(g.ytd) + '</td></tr>');
+    });
+    tbl('glob', ['', 'Price', 'Daily chg', 'YTD'], rows);
+    // stats
+    var st = [['FCPO 30d (RM)', Sx.fcpo30, null], ['vs soyoil 1000d', Sx.pobo, Sx.pobo && Sx.pobo.corr], ['vs gasoil* 1000d', Sx.pogo, null]].filter(function (r) { return r[1]; });
+    var dsn = Sx.dceSpreadNow;
+    tbl('stats', [''].concat(st.map(function (r) { return r[0]; })).concat(dsn ? ['Olein ' + dsn.m + ' (CNY)'] : []), [
+      ['Current reading', 'now'], ['Mean', 'mean'], ['Period high', 'hi'], ['Period low', 'lo'], ['Standard deviation', 'sd'], ['+2 SD', 'up2'], ['−2 SD', 'dn2']].map(function (k) {
+        return '<tr><td>' + k[0] + '</td>' + st.map(function (r) { return '<td class="n">' + f(r[1][k[1]], r === st[0] ? 0 : 1) + '</td>'; }).join('') + (dsn ? '<td class="n">' + (k[1] === 'now' ? f(dsn.spread, 1) : '') + '</td>' : '') + '</tr>';
+      }).concat(['<tr><td>Correlation</td>' + st.map(function (r) { return '<td class="n">' + (r[2] != null ? r[2].toFixed(2) : 'n/a') + '</td>'; }).join('') + (dsn ? '<td></td>' : '') + '</tr>']));
+    function band(id, s, ser) { if (!ser) return; var n = ser.length; lines($(id), [{ v: ser, color: 'var(--blue)', w: 1.5 }, { v: Array(n).fill(s.mean), color: 'var(--gold)', dash: '4 3', w: 1.2 }, { v: Array(n).fill(s.up2), color: 'var(--gold)', dash: '2 3', w: 1 }, { v: Array(n).fill(s.dn2), color: 'var(--gold)', dash: '2 3', w: 1 }], null, { h: 170, zero: true, label: id }); }
+    band('pobo', Sx.pobo, Sx.poboSeries); band('pogo', Sx.pogo, Sx.pogoSeries);
+    // candles
+    candles();
+    // indicators
+    $('indAsof').textContent = dt(T.date);
+    tbl('ind', ['Indicator', 'Reading', 'Remark'], [
+      ['SMA50', f(T.sma50), T.close > T.sma50 ? 'BULLISH' : 'BEARISH'], ['SMA200', f(T.sma200), T.close > T.sma200 ? 'BULLISH' : 'BEARISH'],
+      ['RSI (14)', T.rsi.toFixed(2), T.rsi > 70 ? 'OVERBOUGHT' : T.rsi < 30 ? 'OVERSOLD' : 'NEUTRAL'], ['Parabolic SAR', f(T.sar), T.sarUp ? 'BULLISH' : 'BEARISH'],
+      ['ADX (14)', T.adx.toFixed(2), (T.adx > 25 ? 'TRENDING' : 'NO TREND') + ' · +DI ' + T.pdi.toFixed(0) + ' / −DI ' + T.ndi.toFixed(0)]
+    ].map(function (r) { return '<tr><td>' + r[0] + '</td><td class="n">' + r[1] + '</td><td class="n ' + (/BULL|OVERSOLD/.test(r[2]) ? 'up' : /BEAR|OVERBOUGHT/.test(r[2]) ? 'dn' : 'muted') + '">' + r[2] + '</td></tr>'; }));
+    var pv = function (P, d) { return ['<tr><td>S1</td><td class="n">' + f(P.s1, d) + '</td><td>R1</td><td class="n">' + f(P.r1, d) + '</td></tr>', '<tr><td>S2</td><td class="n">' + f(P.s2, d) + '</td><td>R2</td><td class="n">' + f(P.r2, d) + '</td></tr>', '<tr><td>S3</td><td class="n">' + f(P.s3, d) + '</td><td>R3</td><td class="n">' + f(P.r3, d) + '</td></tr>']; };
+    tbl('piv', ['Support', '', 'Resistance', ''], pv(T.piv, 0));
+    // strength meter: share of bullish signals
+    var sigs = [T.close > T.sma50, T.close > T.sma200, T.sarUp, T.rsi > 50, T.pdi > T.ndi, T.chg > 0], b = sigs.filter(Boolean).length;
+    $('meter').innerHTML = '<i style="width:' + (b / sigs.length * 100) + '%;background:var(--blue)"></i><i style="width:' + ((1 - b / sigs.length) * 100) + '%;background:var(--loss)"></i>';
+    $('tech').innerHTML = '<p class="src">' + b + ' of 6 signals bullish (price vs 50- and 200-day averages, Parabolic SAR, RSI above 50, +DI vs −DI, day’s change).</p>' + D.notes.slice(0, 2).map(function (p) { return '<p>' + p + '</p>'; }).join('') + '<p><b>Levels to watch:</b> a close above R1 ' + f(D.tech.piv.r1) + ' turns the day positive; a close below S1 ' + f(D.tech.piv.s1) + ' opens S2 ' + f(D.tech.piv.s2) + '. Rule-based read, not a trade recommendation.</p>';
+    // forward curve
+    $('agoLbl').textContent = F.curveAgo ? dt(F.curveAgo) : 'a month ago';
+    lines($('curve'), [{ v: F.curve.map(function (r) { return r.now; }), color: 'var(--blue)', dots: true }, { v: F.curve.map(function (r) { return r.ago; }), color: 'var(--gold)', dots: true }], F.curve.map(function (r) { return r.m; }), { h: 220, label: 'FCPO forward curve' });
+    // ringgit
+    var mg = D.globals.find(function (g) { return g.k === 'myr'; });
+    if (D.ringgit && mg) {
+      tbl('myr', ['', 'Last', 'High', 'Low', 'Daily chg', 'YTD'], ['<tr><td>USD/MYR</td><td class="n">' + mg.c.toFixed(4) + '</td><td class="n">' + D.ringgit.bar[0].toFixed(4) + '</td><td class="n">' + D.ringgit.bar[1].toFixed(4) + '</td><td class="n">' + sg(mg.chg, 4) + '</td><td class="n">' + pc(mg.ytd) + '</td></tr>']);
+      tbl('mpiv', ['Support', '', 'Resistance', ''], pv(D.ringgit.piv, 4));
+    }
+    // DCE
+    if (D.dce.length) {
+      $('dceT').textContent = 'DCE palm olein futures, ' + dt(D.dce[0].d);
+      var tv2 = 0, to2 = 0; D.dce.forEach(function (r) { tv2 += r.v; to2 += r.oi; });
+      tbl('dce', ['Month', 'Open', 'High', 'Low', 'Settle', 'Chg', 'Volume', 'Open int.', 'OI chg'], D.dce.map(function (r) {
+        return '<tr><td>' + r.m + '</td><td class="n">' + f(r.o) + '</td><td class="n">' + f(r.h) + '</td><td class="n">' + f(r.l) + '</td><td class="n"><b>' + f(r.s) + '</b></td><td class="n ' + cl(r.chg) + '">' + sg(r.chg) + '</td><td class="n">' + f(r.v) + '</td><td class="n">' + f(r.oi) + '</td><td class="n ' + cl(r.oichg) + '">' + sg(r.oichg) + '</td></tr>';
+      }).concat(['<tr class="tot"><td>Total</td><td colspan="5"></td><td class="n">' + f(tv2) + '</td><td class="n">' + f(to2) + '</td><td></td></tr>']));
+      tbl('dsp', ['Month', 'Olein − FCPO'], D.dce.filter(function (r) { return r.spreadCny != null; }).slice(0, 6).map(function (r) { return '<tr><td>' + r.m + '</td><td class="n">' + f(r.spreadCny, 1) + '</td></tr>'; }));
+    }
+    // SEA physical
+    var sl = D.sea.last, sp = D.sea.prev || {};
+    $('seaAsof').textContent = 'SEA of India · ' + dt(sl.date);
+    tbl('sea', ['', 'Price', 'Chg'], [['RBD palmolein FOB', 'rbd_fob_usd'], ['CPO FOB Indonesia', 'cpo_fob_id_usd'], ['CPO C&F Mumbai', 'cpo_cf_mumbai_usd'], ['RBD palmolein C&F Mumbai (MY)', 'rbd_cf_mumbai_my_usd'], ['RBD palmolein C&F Mumbai (ID)', 'rbd_cf_mumbai_id_usd'], ['Soybean oil C&F Mumbai', 'soy_cif_mumbai_usd'], ['Sunflower oil C&F Mumbai', 'sun_cif_mumbai_usd']].map(function (r) {
+      var a = +sl[r[1]], p = +sp[r[1]]; return '<tr><td>' + r[0] + '</td><td class="n">' + f(a) + '</td><td class="n ' + cl(a - p) + '">' + (p ? sg(a - p) : '') + '</td></tr>';
+    }).concat(['<tr><td>Soybean oil minus palm C&amp;F Mumbai</td><td class="n">' + f(sl.soy_cif_mumbai_usd - sl.cpo_cf_mumbai_usd) + '</td><td></td></tr>']));
+    lines($('stocks'), [{ v: D.mpob.stocks.map(function (x) { return x[1] / 1000; }), color: 'var(--blue)', bars: true }], D.mpob.stocks.map(function (x) { return mon(x[0]).replace(' 20', ' '); }), { h: 220, label: 'MPOB end stocks' });
+    var mi = D.margins, iM = mi.fi.indexOf('margin_usd'), cM = mi.fc.indexOf('margin_usd');
+    lines($('mIn'), [{ v: mi.india.map(function (r) { return r[iM]; }), color: 'var(--blue)' }], mi.india.map(function (r) { return r[0].slice(2, 7); }), { h: 200, zero: true, label: 'India CPO import margin' });
+    lines($('mCn'), [{ v: mi.china.map(function (r) { return r[cM]; }), color: 'var(--blue)' }], mi.china.map(function (r) { return r[0].slice(2, 7); }), { h: 200, zero: true, label: 'China olein import margin' });
+
+    // what changed
+    var MV = D.movers || [];
+    $('movers').innerHTML = MV.map(function (m) { return '<div class="mv"><b title="' + m.name + '">' + m.name + '</b><strong class="' + cl(m.pct) + '">' + pc(m.pct) + '</strong><span>' + (m.name.indexOf('FCPO') === 0 || m.name.indexOf('Dalian') === 0 ? sg(m.chg) + ' · ' : '') + Math.abs(m.z).toFixed(1) + '× a usual day</span></div>'; }).join('') || '<p class="src">No moves yet.</p>';
+    // cargo surveyors
+    var SV = (D.surveys || []).slice().reverse(), mn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    tbl('surv', ['Period', 'Surveyor', 'What', 'Tonnes', 'Change', 'Reported'], SV.slice(0, 10).map(function (r) {
+      var pm = mn[+r.ym.slice(5) - 1];
+      return '<tr><td>' + r.d0 + '–' + r.d1 + ' ' + pm + '</td><td class="l">' + r.who + '</td><td class="l">' + (r.kind === 'exports' ? 'Exports' : 'Production') + '</td><td class="n">' + (r.t ? f(r.t) : '–') + '</td><td class="n ' + cl(r.chg) + '">' + pc(r.chg, 1) + '</td><td class="l"><a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + dt(r.pub) + '</a></td></tr>';
+    }));
+    $('survNote').textContent = SV.length ? 'AmSpec, ITS (Intertek) and SGS estimate Malaysian exports on the 5th, 10th, 15th, 20th, 25th and month-end; SPPOMA and MPOA estimate production mid-month. Change is against the same days of the previous month. The log grows each evening from public news flashes.' : 'No surveyor figures found yet; the log fills as they are published.';
+    // Indonesia levy
+    var ID = D.indonesia;
+    if (ID) { $('indoLevy').textContent = ID.levyPct; tbl('indo', ['Month', 'Reference price', 'Bracket', 'Levy', 'Duty', 'Total', 'Chg'], ID.rows.slice().reverse().map(function (r, i, a) { var p = a[i + 1]; return '<tr><td>' + mon(r.m) + '</td><td class="n">' + f(r.ref, 1) + '</td><td class="n">' + r.bracket + '</td><td class="n">' + f(r.levy, 1) + '</td><td class="n">' + f(r.duty) + '</td><td class="n"><b>' + f(r.total, 1) + '</b></td><td class="n ' + cl(p ? -(r.total - p.total) : 0) + '">' + (p ? sg(r.total - p.total, 1) : '') + '</td></tr>'; })); }
+    // weather
+    var WX = D.weather;
+    if (WX) {
+      tbl('wx', ['Region', 'Last 30 days', 'Normal', 'vs normal', 'Next 16 days', 'Normal', 'Outlook'], WX.rows.map(function (r) {
+        var a = r.pct30, b = r.fcNorm ? r.fc / r.fcNorm : null, tag = function (x) { return x == null ? '' : x < 0.6 ? '<span class="dn">dry</span>' : x > 1.5 ? '<span class="dn">wet</span>' : '<span class="muted">near normal</span>'; };
+        return '<tr><td>' + r.name + ' <span class="muted">' + (r.country === 'Malaysia' ? 'MY' : 'ID') + '</span></td><td class="n">' + f(r.rain30) + '</td><td class="n">' + f(r.norm30) + '</td><td class="n">' + (a == null ? '–' : Math.round(a * 100) + '%') + ' ' + tag(a) + '</td><td class="n">' + f(r.fc) + '</td><td class="n">' + f(r.fcNorm) + '</td><td class="n">' + tag(b) + '</td></tr>';
+      }));
+      var O = WX.oni;
+      $('oniTxt').innerHTML = '<p><b>' + O.phase + '</b>, ONI ' + (O.anom > 0 ? '+' : '') + O.anom.toFixed(2) + ' °C (' + O.season + ' ' + O.year + '). ' + (O.phase === 'El Niño' ? (O.anom >= 1.5 ? 'A strong El Niño usually brings a drier Southeast Asia and lower palm output 6–12 months later — supportive for prices next year.' : 'El Niño tends to dry Southeast Asia and trim palm output 6–12 months later.') : O.phase === 'La Niña' ? 'La Niña usually brings more rain: good for yields later, but floods can slow harvesting now.' : 'Neutral: no strong weather tilt from the Pacific.') + '</p>';
+      lines($('oni'), [{ v: O.hist.map(function (h) { return h[1]; }), color: 'var(--blue)', bars: true }], O.hist.map(function (h, i, A) { return (A.length - 1 - i) % 3 === 0 ? h[0].split(' ')[0] + ' ' + h[0].split(' ')[1].slice(2) : ''; }), { h: 160, zero: true, label: 'Oceanic Niño Index' });
+    }
+    if (window.renderRefForecast && D.refForecast) renderRefForecast($('rfNotes'), D.refForecast);
+    $('srcs').textContent = 'Sources: ' + Object.keys(D.sources).map(function (k) { return D.sources[k]; }).join(' · ') + '.';
+  }
+
+  function candles() {
+    var el = $('candles'), c = D.tech.chart, n = c.length, W = Math.max(320, el.clientWidth || 1000), H = 300, L = 50, R = 12, T = 10, B = 22;
+    var hi = Math.max.apply(null, c.map(function (b) { return b[2]; }).concat(D.tech.sma50s.filter(Boolean), D.tech.sma200s.filter(Boolean))), lo = Math.min.apply(null, c.map(function (b) { return b[3]; }).concat(D.tech.sma50s.filter(Boolean), D.tech.sma200s.filter(Boolean)));
+    var pad = (hi - lo) * 0.05; hi += pad; lo -= pad;
+    var x = function (i) { return L + (W - L - R) * (i + 0.5) / n; }, y = function (v) { return T + (H - T - B) * (hi - v) / (hi - lo); }, bw = Math.max(1.5, (W - L - R) / n * 0.6), g = '';
+    for (var k = 0; k <= 5; k++) { var v = lo + (hi - lo) * k / 5; g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--grid)"/><text x="' + (L - 5) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + f(v) + '</text>'; }
+    c.forEach(function (b, i) {
+      var col = b[4] >= b[1] ? 'var(--blue)' : 'var(--loss)';
+      g += '<line x1="' + x(i) + '" x2="' + x(i) + '" y1="' + y(b[2]) + '" y2="' + y(b[3]) + '" stroke="' + col + '"/><rect x="' + (x(i) - bw / 2) + '" y="' + y(Math.max(b[1], b[4])) + '" width="' + bw + '" height="' + Math.max(1, Math.abs(y(b[1]) - y(b[4]))) + '" fill="' + col + '"/>';
+      if (i % 21 === 0) g += '<text x="' + x(i) + '" y="' + (H - 6) + '" text-anchor="middle">' + b[0].slice(5) + '</text>';
+    });
+    [['sma50s', 'var(--gold)'], ['sma200s', '#64748b']].forEach(function (s) { var p = []; D.tech[s[0]].forEach(function (v, i) { if (v) p.push(x(i) + ',' + y(v)); }); g += '<polyline fill="none" stroke="' + s[1] + '" stroke-width="1.6" points="' + p.join(' ') + '"/>'; });
+    g += '<rect class="hit" x="' + L + '" y="0" width="' + (W - L - R) + '" height="' + H + '" fill="transparent"/>';
+    el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="FCPO third-month daily candles">' + g + '</svg>';
+    var svg = el.querySelector('svg'), tip = $('tip');
+    el.querySelector('.hit').addEventListener('mousemove', function (e) { var r = svg.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.floor(((e.clientX - r.left) * W / r.width - L) / ((W - L - R) / n)))), b = c[i]; tip.innerHTML = dt(b[0]) + '<br>O ' + f(b[1]) + ' H ' + f(b[2]) + '<br>L ' + f(b[3]) + ' C ' + f(b[4]); tip.style.display = 'block'; tip.style.left = Math.min(e.clientX + 14, innerWidth - 170) + 'px'; tip.style.top = (e.clientY + 14) + 'px'; });
+    el.querySelector('.hit').addEventListener('mouseleave', function () { tip.style.display = 'none'; });
+  }
+
+  function go(d) { D = d; render(); var t; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(render, 200); }); }
+  if (window.PALM_NOTES) go(window.PALM_NOTES);
+  else fetch('../data/palm_notes.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(go)
+    .catch(function (e) { $('verdict').textContent = 'Could not load the data (' + e.message + ').'; });
+})();
+</script>
+</body>
+</html>

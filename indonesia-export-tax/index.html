@@ -249,6 +249,12 @@
       </section>
 
       <section class="card">
+        <h3>Forecast: the next two months</h3>
+        <p>Updated every weekday evening from FCPO and the ringgit. December's price window is complete; January's fills in day by day until 19 December.</p>
+        <div id="rfBox">Loading…</div>
+      </section>
+
+      <section class="card">
         <h3>Reference prices this year</h3>
         <div class="tw"><table class="tbl"><thead><tr><th class="l">Month</th><th>Reference price</th><th>Bracket</th><th>CPO levy</th><th>CPO duty</th><th>CPO total</th></tr></thead><tbody id="hRows"></tbody></table></div>
         <p class="foot">Official monthly reference prices set by Indonesia's Ministry of Trade, as reported in the press. February is missing.</p>
@@ -257,7 +263,7 @@
       <section class="card">
         <h3>How it works</h3>
         <ul style="margin:0;padding-left:18px;font-size:14.5px;color:var(--ink-2);display:grid;gap:6px">
-          <li><b>Reference price.</b> Each month Indonesia's Ministry of Trade sets one CPO reference price from three markets: Indonesia (KPBN), Malaysia and Rotterdam. If all three are within US$40 of each other, it takes a weighted average: Indonesia 60%, Malaysia 20%, Rotterdam 20%. If any two are more than US$40 apart, it drops the outlier and averages the two closest prices.</li>
+          <li><b>Reference price.</b> Each month Indonesia's Ministry of Trade sets one CPO reference price from three markets: Indonesia (KPBN), Malaysia and Rotterdam, averaged over a window from about the 20th of two months before to the 19th of the month before (December uses 20 Oct – 19 Nov). If all three are within US$40 of each other, it takes a weighted average: Indonesia 60%, Malaysia 20%, Rotterdam 20% (960 / 990 / 995 → 973). If any two are more than US$40 apart, it drops the outlier and averages the two closest prices (960 / 990 / 1,080 → drop 1,080 → 975).</li>
           <li><b>Bracket.</b> The reference price falls into a US$50 bracket (bracket 1 is up to US$680; bracket 7 is US$931–980). Duty is a fixed US$ amount per bracket and product (PMK 38/2024, amended by PMK 68/2025; same amounts as PMK 123/2022).</li>
           <li><b>Levy.</b> A percentage of the reference price that funds the plantation fund (biodiesel). Since 1 March 2026: CPO 12.5%, crude olein and PFAD 12%, refined oil, olein and stearin 10%, packed olein up to 25 kg 7.25%.</li>
           <li><b>Why it matters.</b> A lower levy plus duty makes Indonesian oil cheaper abroad, which tends to take export demand from Malaysia.</li>
@@ -386,6 +392,8 @@
   fillFx();
 })();
 </script>
+<script src="../assets/ref-forecast.js"></script>
+<script>loadRefForecast(document.getElementById('rfBox'), '../data/indonesia_ref_forecast.json');</script>
 <script src="../assets/share.js"></script>
 </body>
 </html>
