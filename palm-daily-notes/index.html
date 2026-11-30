@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Palm Daily Notes</title>
-<meta name="description" content="A daily palm oil market sheet built from free data and refreshed every weekday evening: BMD FCPO contract table and forward curve, MPOB balance, fund positions, global futures and currencies, spread statistics, technical levels, Dalian palm olein and import margins.">
+<title>Private</title>
+<meta name="description" content="Private page.">
 <link rel="canonical" href="https://boonwui.github.io/palm-daily-notes/">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#334155">
@@ -45,7 +45,7 @@
   .news li span { display: block; font: 500 11px var(--mono); color: var(--muted); margin-top: 1px; }
   .news h3 { font: 700 12px var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 8px 0 6px; }
   @media (max-width: 600px) { .bh { flex-wrap: wrap; } .bh span { white-space: normal; } }
-  body.locked .sheet, body.locked #moversBox, body.locked .printbtn { display: none !important; }
+  body.locked .sheet, body.locked #moversBox, body.locked .printbtn, body.locked .disclaimer, body.locked #asof { display: none !important; }
   .pwf { display: grid; gap: 10px; max-width: 420px; } .pwf h2 { margin: 0; } .pwf p { margin: 0; }
   .pwf input[type=password] { font: 15px var(--mono); padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
   .pwf button { justify-self: start; font: 600 14px var(--mono); padding: 8px 16px; border-radius: 8px; border: 1px solid var(--accent, #334155); background: var(--accent, #334155); color: #fff; cursor: pointer; }
@@ -93,8 +93,8 @@
   <p class="disclaimer" role="note"><b>Disclaimer:</b> Built automatically from free public data (Sina Finance, Yahoo Finance, MPOB, CFTC/ICE, SEA of India) and news headlines linked from the publishers’ RSS feeds. Prices are last trades, which can differ slightly from exchange settlement. The commentary is generated from the numbers by fixed rules. For education and research only. <b>Not financial advice.</b></p>
   <header style="display:grid;gap:8px">
     <span class="asof" id="asof">Loading…</span>
-    <h1>Palm Daily Notes</h1>
-    <p class="lede" id="lede">A one-page daily palm oil market sheet, refreshed every weekday evening after Bursa closes.</p>
+    <h1 id="pgTitle">Private</h1>
+    <p class="lede" id="lede"></p>
     <button class="printbtn" type="button" onclick="window.print()">Print or save as PDF</button>
   </header>
 
@@ -349,7 +349,7 @@
     el.querySelector('.hit').addEventListener('mouseleave', function () { tip.style.display = 'none'; });
   }
 
-  function go(d) { D = d; render(); var t; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(render, 200); }); }
+  function go(d) { document.title = d.title || 'Notes'; $('pgTitle').textContent = d.title || 'Notes'; $('lede').textContent = d.lede || ''; D = d; render(); var t; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(render, 200); }); }
   // Private: the data file is AES-256-GCM encrypted; the key comes from the password (PBKDF2-SHA256), decrypted here in the browser.
   var KEY = 'palmNotesPw';
   function b64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }

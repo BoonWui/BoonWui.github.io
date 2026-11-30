@@ -822,6 +822,8 @@ def main():
             r["spreadCny"] = round(r["s"] - byM[r["ym"]] * fx_c, 1) if r["ym"] in byM else None
     mp = mpob()
     data = {
+        "title": "Palm Daily Notes",   # shown only after the password unlocks the data
+        "lede": "A one-page daily palm oil market sheet, refreshed every weekday evening after Bursa closes.",
         "updated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "fcpo": fcpo, "dce": dce, "globals": glob, "tech": ind, "spreads": spreads, "ringgit": ringgit,
         "mpob": mp, "cftc": cftc(), "margins": margins(), "sea": sea(),
