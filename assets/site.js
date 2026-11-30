@@ -156,6 +156,8 @@
     'energy-monitor/': ['biodiesel/', 'bmd-fcpo/', 'cftc-positions/', 'oil-price-map/'],
     'india-imports/': ['world-demand/', 'oil-price-map/', 'bmd-fcpo/', 'indonesia-export-tax/']
   };
+  // Private pages: listed only on a device that has unlocked them with "remember" (the list lives in that browser, not in this file)
+  try { var PV = JSON.parse(localStorage.getItem('bwPrivatePages') || '[]'); if (PV.length) G.push(['Private', PV]); } catch (e) {}
   var ALL = [], BY = {};
   G.forEach(function (g) { g[1].forEach(function (p) { var o = { path: p[0], title: p[1], desc: p[2], group: g[0] }; ALL.push(o); BY[p[0]] = o; }); });
   var rp = ''; try { rp = new URL(root, location.href).pathname; } catch (e) { rp = '/'; }
