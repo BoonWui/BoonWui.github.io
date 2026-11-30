@@ -72,6 +72,7 @@
   .pill.u { color: var(--t-up); border-color: var(--t-up); } .pill.d { color: var(--t-dn); border-color: var(--t-dn); } .pill.a { color: var(--t-bg); background: var(--t-am); border-color: var(--t-am); } .pill.m { color: var(--t-mu); border-color: var(--t-ln2); }
   .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 10px; color: var(--t-mu); }
   .legend i { display: inline-block; width: 12px; height: 2px; vertical-align: 3px; margin-right: 4px; }
+  .lh table { min-width: 0 !important; } .lh th, .lh td { padding: 3px 4px; }
   canvas#sph { width: 100%; height: 480px; display: block; cursor: grab; touch-action: none; }
   @media (max-width: 700px) { canvas#sph { height: 340px; } }
   .note { font-size: 10.5px; color: var(--t-mu); margin: 6px 0 0; line-height: 1.5; }
@@ -156,6 +157,19 @@
           <div class="legend"><span><i style="background:var(--t-wh)"></i>model (history)</span><span><i style="background:var(--t-am)"></i>market (history)</span><span><i style="background:var(--t-up)"></i>model (live record)</span><span>diagonal = perfectly calibrated</span></div>
           <p class="note" id="relNote">Points below the diagonal: Up happened less often than predicted. Oct–Nov 2026 was a falling market for many of these stocks, so both the model and the market leaned too far to Up in the middle range.</p></div>
       </div>
+    </section>
+
+    <section class="pn c12 lh">
+      <div class="ph"><b>Long history test</b><i id="lhSub">prices only · 2016 onward</i></div>
+      <div class="grid" style="gap:10px">
+        <div class="c4"><div class="scroll" style="max-height:none"><table><thead><tr><th>Year</th><th>Days</th><th>Up</th><th>Live</th><th>Old</th><th>×1.25</th></tr></thead><tbody id="lhY"></tbody></table></div>
+          <p class="note">At the 09:30 open: the model’s chance of Up from the overnight gap, scored against a close above the previous close. Brier score; a coin flip scores .2500, lower is better. Best in each row is bold. ×1.25 = Student-t 3, vol × 1.25.</p></div>
+        <div class="c4"><div class="scroll" style="max-height:none"><table><thead><tr><th>NY</th><th>Checks</th><th>Live</th><th>Old</th><th>×1.00</th><th>×1.25</th></tr></thead><tbody id="lhH"></tbody></table></div>
+          <p class="note">During the session, last two years of hourly prices: the chance of Up after each hour, scored the same way. This is when the desk places its bets. Live = Student-t 3, vol × 0.75; Old = Student-t 4, vol × 1.00; ×1.00 = Student-t 3, vol × 1.00.</p></div>
+        <div class="c4"><svg class="ch" id="lhRel" style="max-width:380px;margin:0 auto;display:block" viewBox="0 0 320 266" role="img" aria-label="Reliability of the live setting at the open and during the session"></svg>
+          <div class="legend"><span><i style="background:var(--t-wh)"></i>during the session</span><span><i style="background:var(--t-am)"></i>at the 09:30 open</span><span>diagonal = perfectly calibrated</span></div></div>
+      </div>
+      <p class="note" id="lhNote">Loading…</p>
     </section>
 
     <section class="pn c8">
@@ -362,6 +376,32 @@
     if (h) $('tape').innerHTML = h + h;
   }
 
+
+  /* ---------- long history test ---------- */
+  function longView(L) {
+    var f = function (v) { return v.toFixed(4).replace(/^0/, ''); };
+    var ys = Object.keys(L.years), wins = 0;
+    $('lhY').innerHTML = ys.map(function (y) {
+      var a = L.years[y], v = [a.brier_live, a.brier_old, a.brier_t3x125], b = Math.min.apply(null, v); if (v[0] === b) wins++;
+      return '<tr><td>' + y + '</td><td>' + a.n.toLocaleString() + '</td><td>' + Math.round(a.upRate * 100) + '%</td>' + v.map(function (x) { return '<td class="' + (x === b ? 'up wh' : '') + '"' + (x === b ? ' style="font-weight:800"' : '') + '>' + f(x) + '</td>'; }).join('') + '</tr>';
+    }).join('');
+    var hs = Object.keys(L.hours), hw = 0, agg = Array.from({ length: 10 }, function () { return [0, 0, 0]; }), nh = 0;
+    $('lhH').innerHTML = hs.map(function (h) {
+      var a = L.hours[h], v = [a.brier_live, a.brier_old, a.brier_t3x100, a.brier_t3x125], b = Math.min.apply(null, v); if (v[0] === b) hw++;
+      nh += a.n; a.rel.forEach(function (r, i) { if (r[0]) { agg[i][0] += r[0]; agg[i][1] += r[0] * r[1]; agg[i][2] += r[0] * r[2]; } });
+      return '<tr><td>' + h + '</td><td>' + a.n.toLocaleString() + '</td>' + v.map(function (x) { return '<td class="' + (x === b ? 'up wh' : '') + '"' + (x === b ? ' style="font-weight:800"' : '') + '>' + f(x) + '</td>'; }).join('') + '</tr>';
+    }).join('');
+    var W = 320, H = 266, Lm = 30, R = 8, T = 8, B = 40, x = function (v) { return Lm + (W - Lm - R) * v; }, y = function (v) { return T + (H - T - B) * (1 - v); }, g = '';
+    [0, .25, .5, .75, 1].forEach(function (v) { g += '<line x1="' + x(0) + '" x2="' + x(1) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#15233a"/><text class="ax" x="' + (Lm - 4) + '" y="' + (y(v) + 3) + '" text-anchor="end">' + v * 100 + '</text><text class="ax" x="' + x(v) + '" y="' + (H - 26) + '" text-anchor="middle">' + v * 100 + '</text>'; });
+    g += '<line x1="' + x(0) + '" y1="' + y(0) + '" x2="' + x(1) + '" y2="' + y(1) + '" stroke="#3d506b" stroke-dasharray="4 3"/>';
+    L.all.rel.forEach(function (r) { if (r[0] < 50) return; g += '<circle cx="' + x(r[1]) + '" cy="' + y(r[2]) + '" r="' + (2 + Math.sqrt(r[0]) / 14) + '" fill="none" stroke="#f2a93b" stroke-width="1.5"><title>Open: said ' + Math.round(r[1] * 100) + '%, Up ' + Math.round(r[2] * 100) + '% (' + r[0] + ')</title></circle>'; });
+    agg.forEach(function (r) { if (r[0] < 50) return; var px = r[1] / r[0], py = r[2] / r[0]; g += '<circle cx="' + x(px) + '" cy="' + y(py) + '" r="' + (2 + Math.sqrt(r[0]) / 14) + '" fill="#f2f7ff" stroke="#04070c" stroke-width="1.5"><title>Session: said ' + Math.round(px * 100) + '%, Up ' + Math.round(py * 100) + '% (' + r[0] + ')</title></circle>'; });
+    g += '<text class="ax" x="' + x(.5) + '" y="' + (H - 6) + '" text-anchor="middle">predicted chance of Up (%)</text>';
+    $('lhRel').innerHTML = g;
+    $('lhSub').textContent = L.all.n.toLocaleString() + ' stock-days ' + ys[0] + '–' + ys[ys.length - 1] + ' · ' + nh.toLocaleString() + ' in-session checks · updated ' + L.updated;
+    $('lhNote').innerHTML = '<b class="wh">What it shows:</b> during the session the live setting was the best of the four at ' + hw + ' of ' + hs.length + ' hours, on two years of prices the October fit mostly never saw. At the open it was best in only ' + wins + ' of ' + ys.length + ' years: vol × 0.75 is too sure of the overnight gap, because gaps partly fade during the day (when it said 5% Up, Up happened about 12% of the time). This is a test of the model’s odds only. Polymarket’s daily stock markets began in late 2026, so no test can show years of profit against its prices; the go-live gate above does that from now on.';
+  }
+
   /* ---------- fair-P sphere ---------- */
   var SPH = { paths: [], rot: 0, tilt: 0.38, drag: null }, LH = {};
   function sphPt(frac, pr, off, r) { var lon = off + frac * Math.PI * 1.6, lat = (pr - 0.5) * Math.PI * 0.98; return [r * Math.cos(lat) * Math.cos(lon), r * Math.sin(lat), r * Math.cos(lat) * Math.sin(lon)]; }
@@ -437,6 +477,7 @@
 
   J('../data/stock_odds.json', { cache: 'no-cache' }).then(function (d) {
     D = d; PROF = d.rules.profile; record(); relView(); status(); sphereData(); sphereLoop();
+    J('../data/stock_odds_long.json', { cache: 'no-cache' }).then(longView).catch(function (e) { $('lhNote').textContent = 'Long history test unavailable (' + e.message + ').'; });
     loadMarkets(nyDate()).then(function () { poll(); setInterval(function () { if (!document.hidden) poll(); }, 20000); });
   }).catch(function (e) { feed('Could not load the desk’s record (' + e.message + ').'); });
 })();
