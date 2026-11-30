@@ -1,0 +1,34 @@
+name: Update palm daily notes
+
+on:
+  schedule:
+    - cron: "30 11 * * 1-5"   # 19:30 Malaysia time, after Bursa's close and the 18:50 FCPO job
+    - cron: "10 15 * * 1-5"   # 23:10 Malaysia time, second try
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: palm-notes-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install yfinance pandas requests
+      - run: python scripts/build_palm_notes.py
+      - name: Commit if anything changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/palm_notes.json data/palm_surveys_log.json data/indonesia_ref_forecast.json data/indonesia_ref_log.json
+          if git diff --cached --quiet; then echo "No change."; exit 0; fi
+          git commit -m "Update palm daily notes"
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 10; done

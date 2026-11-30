@@ -107,6 +107,7 @@
         <h3>All products at this reference price</h3>
         <div class="table-wrap"><table><thead><tr><th>Product</th><th>Levy %</th><th>Levy</th><th>Duty</th><th>Total USD/t</th></tr></thead><tbody id="lRows"></tbody></table></div>
       </section>
+      <section class="card"><h3>Reference price forecast: next two months</h3><div id="rfTools">Loading…</div></section>
       <p class="foot">Based on the duty schedule and levy rates in force in late 2026. Indonesia changes these often, so check the latest Ministry of Finance regulation before relying on them.</p>
     </div>
   </div>
@@ -181,5 +182,7 @@
   conv(); levy();
 })();
 </script>
+<script src="../assets/ref-forecast.js"></script>
+<script>loadRefForecast(document.getElementById('rfTools'), '../data/indonesia_ref_forecast.json');</script>
 </body>
 </html>
