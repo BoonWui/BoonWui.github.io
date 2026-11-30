@@ -45,6 +45,11 @@
   .news li span { display: block; font: 500 11px var(--mono); color: var(--muted); margin-top: 1px; }
   .news h3 { font: 700 12px var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 8px 0 6px; }
   @media (max-width: 600px) { .bh { flex-wrap: wrap; } .bh span { white-space: normal; } }
+  body.locked .sheet, body.locked #moversBox, body.locked .printbtn { display: none !important; }
+  .pwf { display: grid; gap: 10px; max-width: 420px; } .pwf h2 { margin: 0; } .pwf p { margin: 0; }
+  .pwf input[type=password] { font: 15px var(--mono); padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
+  .pwf button { justify-self: start; font: 600 14px var(--mono); padding: 8px 16px; border-radius: 8px; border: 1px solid var(--accent, #334155); background: var(--accent, #334155); color: #fff; cursor: pointer; }
+  .pwf label { font-size: 13px; color: var(--muted); } .pwf .pwerr { color: var(--loss); font-weight: 600; }
   .movers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
   @media (max-width: 760px) { .movers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .mv { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
@@ -82,7 +87,7 @@
 <link rel="stylesheet" href="../assets/desk.css">
 <link rel="stylesheet" href="../assets/palm-neutral.css">
 </head>
-<body>
+<body class="locked">
 <div class="app"><div class="wrap">
   <div class="top"><a href="../">← BoonWui portfolio</a><span><a href="../bmd-fcpo/">BMD FCPO Monitor</a></span></div>
   <p class="disclaimer" role="note"><b>Disclaimer:</b> Built automatically from free public data (Sina Finance, Yahoo Finance, MPOB, CFTC/ICE, SEA of India) and news headlines linked from the publishers’ RSS feeds. Prices are last trades, which can differ slightly from exchange settlement. The commentary is generated from the numbers by fixed rules. For education and research only. <b>Not financial advice.</b></p>
@@ -95,7 +100,7 @@
 
   <section class="verdict" id="verdict" aria-live="polite">Loading…</section>
 
-  <section class="box"><div class="bh"><h2>What changed since yesterday</h2><span>biggest moves against their usual daily size</span></div><div class="movers" id="movers"></div></section>
+  <section class="box" id="moversBox"><div class="bh"><h2>What changed since yesterday</h2><span>biggest moves against their usual daily size</span></div><div class="movers" id="movers"></div></section>
 
   <div class="sheet">
     <div class="box s8"><div class="bh"><h2 id="ctT">BMD FCPO contract table</h2><span>Sina Finance</span></div>
@@ -345,9 +350,39 @@
   }
 
   function go(d) { D = d; render(); var t; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(render, 200); }); }
-  if (window.PALM_NOTES) go(window.PALM_NOTES);
-  else fetch('../data/palm_notes.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(go)
-    .catch(function (e) { $('verdict').textContent = 'Could not load the data (' + e.message + ').'; });
+  // Private: the data file is AES-256-GCM encrypted; the key comes from the password (PBKDF2-SHA256), decrypted here in the browser.
+  var KEY = 'palmNotesPw';
+  function b64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function unlock(enc, pw) {
+    var te = new TextEncoder();
+    return crypto.subtle.importKey('raw', te.encode(pw), 'PBKDF2', false, ['deriveKey'])
+      .then(function (k) { return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(enc.salt), iterations: enc.iter, hash: 'SHA-256' }, k, { name: 'AES-GCM', length: 256 }, false, ['decrypt']); })
+      .then(function (key) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(enc.iv) }, key, b64(enc.ct)); })
+      .then(function (buf) { return JSON.parse(new TextDecoder().decode(buf)); });
+  }
+  function lockForm(enc, msg) {
+    document.body.classList.add('locked');
+    $('verdict').innerHTML = '<form id="pwForm" class="pwf"><h2>Private notes</h2><p>Enter the password to open today’s notes.</p>' +
+      '<input id="pw" type="password" autocomplete="current-password" aria-label="Password" placeholder="Password" required> <button type="submit">Open</button>' +
+      '<label><input id="pwKeep" type="checkbox"> Remember on this device</label>' + (msg ? '<p class="pwerr">' + msg + '</p>' : '') + '</form>';
+    $('pw').focus();
+    $('pwForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var pw = $('pw').value, keep = $('pwKeep').checked;
+      $('verdict').querySelector('button').disabled = true;
+      unlock(enc, pw).then(function (d) { try { if (keep) localStorage.setItem(KEY, pw); } catch (x) {} document.body.classList.remove('locked'); go(d); })
+        .catch(function () { lockForm(enc, 'Wrong password.'); });
+    });
+  }
+  if (window.PALM_NOTES) { document.body.classList.remove('locked'); go(window.PALM_NOTES); }
+  else fetch('../data/palm_notes.enc.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (enc) {
+      var saved = null; try { saved = localStorage.getItem(KEY); } catch (x) {}
+      if (!saved) return lockForm(enc);
+      unlock(enc, saved).then(function (d) { document.body.classList.remove('locked'); go(d); })
+        .catch(function () { try { localStorage.removeItem(KEY); } catch (x) {} lockForm(enc, 'The saved password no longer works.'); });
+    })
+    .catch(function (e) { document.body.classList.add('locked'); $('verdict').textContent = 'The notes are not available right now (' + e.message + ').'; });
 })();
 </script>
 </body>

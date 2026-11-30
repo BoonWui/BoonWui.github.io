@@ -22,7 +22,23 @@ from pathlib import Path
 import requests
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "data" / "palm_notes.json"
+OUT = ROOT / "data" / "palm_notes.json"          # plain copy: local only (git-ignored), never published
+ENC = ROOT / "data" / "palm_notes.enc.json"      # what the website gets: AES-256-GCM, key from the password (PBKDF2-SHA256)
+KDF_ITER = 310000
+
+
+def encrypt(plain: bytes, password: str) -> dict:
+    """Password-encrypt the notes for the page; the browser decrypts with WebCrypto using the same parameters."""
+    import base64
+    import os
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+    salt, iv = os.urandom(16), os.urandom(12)
+    key = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=KDF_ITER).derive(password.encode("utf-8"))
+    ct = AESGCM(key).encrypt(iv, plain, None)
+    b = lambda x: base64.b64encode(x).decode()
+    return {"v": 1, "kdf": "PBKDF2-SHA256", "iter": KDF_ITER, "salt": b(salt), "iv": b(iv), "ct": b(ct)}
 H = {"Referer": "https://finance.sina.com.cn/", "User-Agent": "Mozilla/5.0 (compatible; boonwui-research/1.0)"}
 GLOBAL = "https://stock2.finance.sina.com.cn/futures/api/jsonp.php/var%20x=/GlobalFuturesService.getGlobalFuturesDailyKLine"
 INNER = "https://stock2.finance.sina.com.cn/futures/api/jsonp.php/var%20x=/InnerFuturesNewService.getDailyKLine"
@@ -821,7 +837,15 @@ def main():
                     "weather": "Open-Meteo (ERA5 and forecast, CC BY 4.0); NOAA CPC Oceanic Niño Index",
                     "indonesia": "Indonesia Ministry of Trade reference prices as reported; levy and duty per PMK 38/2024 and 68/2025"},
     }
-    OUT.write_text(json.dumps(data, separators=(",", ":"), default=lambda x: round(x, 4) if isinstance(x, float) else x), encoding="utf-8")
+    plain = json.dumps(data, separators=(",", ":"), default=lambda x: round(x, 4) if isinstance(x, float) else x)
+    OUT.write_text(plain, encoding="utf-8")
+    import os
+    pw = os.environ.get("PALM_NOTES_PASSWORD", "")
+    if pw:
+        ENC.write_text(json.dumps(encrypt(plain.encode("utf-8"), pw)), encoding="utf-8")
+        print("wrote encrypted", ENC)
+    else:
+        print("PALM_NOTES_PASSWORD not set: encrypted copy not written (the page stays on its last version)")
     print("wrote", OUT, fcpo["date"], len(fcpo["rows"]), "FCPO months,", len(dce), "DCE months,", len(glob), "global rows")
 
 
