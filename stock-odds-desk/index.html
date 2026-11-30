@@ -123,6 +123,14 @@
     </section>
 
     <section class="pn c12">
+      <div class="ph"><b>Equity line</b><i id="eqSub">paper profit · 10 shares a bet · after fee</i></div>
+      <svg class="ch" id="eq" viewBox="0 0 900 220" role="img" aria-label="Cumulative paper profit: history test on October and November 2026 markets, then the live paper record"></svg>
+      <div class="legend"><span><i style="background:var(--t-am)"></i>history test, Oct = fitted (in-sample)</span><span><i style="background:var(--t-wh)"></i>history test, Nov = unseen</span><span><i style="background:var(--t-up)"></i>live paper bets</span></div>
+      <div class="kv" id="eqKv"></div>
+      <p class="note">The history line replays the desk’s rule on 585 past markets: first time a day the model beats the price by 10¢ after fee, buy 10 shares; one bet per market per day. Prices are Polymarket’s last trades plus 3¢ for the spread, because past order books aren’t kept. Last trades can be stale in thin books, so this line is <span class="am">likely too rosy</span>; the blue live line, filled at the real ask, is the one that counts.</p>
+    </section>
+
+    <section class="pn c12">
       <div class="ph"><b>Fair-P sphere</b><i id="sSub">–</i></div>
       <canvas id="sph" aria-label="Rotating sphere: each line is one past US session's model chance of Up for one stock, from 50% at the equator to Up at the north pole or Down at the south pole"></canvas>
       <div class="legend"><span><i style="background:var(--t-up)"></i>day closed Up</span><span><i style="background:var(--t-dn)"></i>closed Down</span><span><i style="background:var(--t-am)"></i>today, live</span><span>around = time of day 09:30 → 16:00 NY · height = model chance of Up · drag to turn</span></div>
@@ -377,6 +385,37 @@
   }
 
 
+
+  /* ---------- equity line ---------- */
+  var EQH = [["2026-10-05",0.72],["2026-10-09",9.69],["2026-10-13",12.48],["2026-10-14",14.32],["2026-10-15",33.76],["2026-10-16",43.74],["2026-10-19",50.11],["2026-10-20",62.45],["2026-10-21",72.58],["2026-10-22",89.21],["2026-10-23",83.69],["2026-10-26",85.58],["2026-10-27",89.35],["2026-10-28",112.96],["2026-10-29",138.13],["2026-10-30",140.1],["2026-11-02",156.06],["2026-11-03",169.68],["2026-11-05",176.45],["2026-11-06",185.8],["2026-11-10",169.79],["2026-11-11",172.63],["2026-11-12",173.13],["2026-11-13",180.1],["2026-11-16",178.41],["2026-11-17",188.77],["2026-11-18",185.06],["2026-11-19",197.49],["2026-11-20",199.16],["2026-11-24",204.31],["2026-11-25",210.89],["2026-11-27",213.11]], EQN = 128;
+  function equity() {
+    var live = [], c = 0, byDay = {};
+    D.bets.filter(function (b) { return b.res != null; }).forEach(function (b) { byDay[b.d] = (byDay[b.d] || 0) + b.pl; });
+    Object.keys(byDay).sort().forEach(function (d) { c += byDay[d]; live.push([d, c]); });
+    var days = EQH.map(function (r) { return r[0]; }).concat(live.map(function (r) { return r[0]; })).filter(function (d, i, a) { return a.indexOf(d) === i; }).sort();
+    days.unshift('start');
+    var ix = {}; days.forEach(function (d, i) { ix[d] = i; });
+    var vals = [0].concat(EQH.map(function (r) { return r[1]; }), live.map(function (r) { return r[1]; }));
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals); if (hi - lo < 10) hi = lo + 10;
+    var W = 900, H = 220, L = 46, R = 12, T = 10, B = 26, x = function (i) { return L + (W - L - R) * i / Math.max(1, days.length - 1); }, y = function (v) { return T + (H - T - B) * (hi - v) / (hi - lo); }, g = '';
+    var step = (hi - lo) > 200 ? 50 : (hi - lo) > 80 ? 25 : 10;
+    for (var v = Math.ceil(lo / step) * step; v <= hi; v += step) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + (v === 0 ? '#3d506b' : '#15233a') + '"/><text class="ax" x="' + (L - 5) + '" y="' + (y(v) + 3) + '" text-anchor="end">' + (v < 0 ? '−$' : '$') + Math.abs(v) + '</text>';
+    days.forEach(function (d, i) { if (d !== 'start' && (i === 1 || d.slice(8) === '01' || i === days.length - 1 || (i % 6 === 0 && i < days.length - 3))) g += '<text class="ax" x="' + x(i) + '" y="' + (H - 8) + '" text-anchor="middle">' + d.slice(5) + '</text>'; });
+    var split = days.findIndex(function (d) { return d !== 'start' && d >= '2026-11-01'; });
+    if (split > 0) g += '<line x1="' + x(split - 0.5) + '" x2="' + x(split - 0.5) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="#3d506b" stroke-dasharray="3 3"/><text class="ax" x="' + (x(split - 0.5) - 6) + '" y="' + (T + 10) + '" text-anchor="end">fitted ←</text><text class="ax" x="' + (x(split - 0.5) + 6) + '" y="' + (T + 10) + '">→ unseen</text>';
+    function line(pts, col, w) { return '<polyline fill="none" stroke="' + col + '" stroke-width="' + w + '" stroke-linejoin="round" points="' + pts.map(function (p) { return x(p[0]).toFixed(1) + ',' + y(p[1]).toFixed(1); }).join(' ') + '"/>'; }
+    var hp = [[0, 0]].concat(EQH.map(function (r) { return [ix[r[0]], r[1]]; }));
+    var oct = hp.filter(function (p) { return p[0] < split; }), nov = hp.filter(function (p) { return p[0] >= split - 1; });
+    g += line(oct, '#f2a93b', 2) + line(nov, '#f2f7ff', 2);
+    if (live.length) { var lp = [[ix[live[0][0]] - 1, 0]].concat(live.map(function (r) { return [ix[r[0]], r[1]]; })); g += line(lp, '#3fb8ff', 2.4); var e = lp[lp.length - 1]; g += '<circle cx="' + x(e[0]) + '" cy="' + y(e[1]) + '" r="4" fill="#3fb8ff" stroke="#04070c" stroke-width="2"/>'; }
+    var he = hp[hp.length - 1]; g += '<circle cx="' + x(he[0]) + '" cy="' + y(he[1]) + '" r="4" fill="#f2f7ff" stroke="#04070c" stroke-width="2"><title>History test total $' + he[1].toFixed(2) + '</title></circle>';
+    $('eq').innerHTML = g;
+    var pk = 0, dd = 0; EQH.forEach(function (r) { pk = Math.max(pk, r[1]); dd = Math.min(dd, r[1] - pk); });
+    var octEnd = EQH.filter(function (r) { return r[0] < '2026-11-01'; }).pop()[1], tot = EQH[EQH.length - 1][1];
+    $('eqKv').innerHTML = [['History bets', EQN], ['History total', money(tot)], ['Oct (fitted)', money(octEnd)], ['Nov (unseen)', money(tot - octEnd)], ['History worst dip', money(dd)], ['Live total', live.length ? money(live[live.length - 1][1]) : 'none settled yet']]
+      .map(function (k) { return '<div><span>' + k[0] + '</span><b>' + k[1] + '</b></div>'; }).join('');
+  }
+
   /* ---------- long history test ---------- */
   function longView(L) {
     var f = function (v) { return v.toFixed(4).replace(/^0/, ''); };
@@ -476,7 +515,7 @@
   setInterval(function () { $('hClk').textContent = nyNow().toTimeString().slice(0, 8); }, 1000);
 
   J('../data/stock_odds.json', { cache: 'no-cache' }).then(function (d) {
-    D = d; PROF = d.rules.profile; record(); relView(); status(); sphereData(); sphereLoop();
+    D = d; PROF = d.rules.profile; record(); relView(); status(); equity(); sphereData(); sphereLoop();
     J('../data/stock_odds_long.json', { cache: 'no-cache' }).then(longView).catch(function (e) { $('lhNote').textContent = 'Long history test unavailable (' + e.message + ').'; });
     loadMarkets(nyDate()).then(function () { poll(); setInterval(function () { if (!document.hidden) poll(); }, 20000); });
   }).catch(function (e) { feed('Could not load the desk’s record (' + e.message + ').'); });
