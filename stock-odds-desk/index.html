@@ -4,154 +4,248 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>US Stock Odds Desk</title>
-<meta name="description" content="Paper-trading desk for Polymarket's daily US stock Up-or-Down markets (S&P 500, NVDA, AAPL, MSFT, TSLA and more): live price from Hyperliquid, a volatility model's odds against the order book, paper bets recorded every 20 minutes by a GitHub job, and a go-live test.">
+<meta name="description" content="Paper-trading terminal for Polymarket's daily US stock Up-or-Down markets (S&P 500, NVDA, AAPL, MSFT, TSLA and more): live price from Hyperliquid, a volatility model's odds against the order book, paper bets recorded every 20 minutes by a GitHub job, and a go-live gate.">
 <link rel="canonical" href="https://boonwui.github.io/stock-odds-desk/">
-<meta name="theme-color" content="#334155">
+<meta name="theme-color" content="#05080d">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="../assets/app.css">
 <script src="../assets/site.js"></script>
-<style>
-  .app { max-width: 1240px; }
-  .wrap { display: grid; gap: 20px; }
-  .card { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); min-width: 0; }
-  .card h2 { margin: 0 0 4px; font: 800 19px var(--display); }
-  .card .sub { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); }
-  .scroll { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
-  th:first-child, td:first-child, th.l, td.l { text-align: left; }
-  th { font: 600 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; vertical-align: bottom; }
-  td.n { font-family: var(--mono); }
-  .up { color: var(--gain); } .dn { color: var(--loss); }
-  tr.hot td { background: color-mix(in srgb, var(--gain) 8%, transparent); }
-  .muted { color: var(--muted); }
-  .bar { position: relative; height: 8px; border-radius: 99px; background: var(--grid); min-width: 90px; }
-  .bar i { position: absolute; top: -3px; width: 3px; height: 14px; border-radius: 2px; }
-  .note ul { margin: 6px 0 0; padding-left: 20px; } .note li { margin: 5px 0; }
-  .empty { color: var(--muted); font-size: 14px; padding: 6px 0; }
-  .live { font: 500 12.5px var(--mono); color: var(--muted); }
-</style>
-<link rel="stylesheet" href="../assets/desk.css">
 <link rel="stylesheet" href="../assets/palm-neutral.css">
+<style>
+  body.term {
+    --t-bg: #04070c; --t-pn: #080d15; --t-pn2: #0b121d; --t-ln: #15233a; --t-ln2: #213552;
+    --t-ink: #d6e3f3; --t-mu: #6880a0; --t-dim: #3d506b;
+    --t-up: #3fb8ff; --t-dn: #ff5a5f; --t-am: #f2a93b; --t-wh: #f2f7ff;
+    background: var(--t-bg); color: var(--t-ink); margin: 0;
+    font: 12px/1.45 "JetBrains Mono", ui-monospace, Consolas, monospace;
+  }
+  body.term * { box-sizing: border-box; }
+  .term a { color: var(--t-up); }
+  .term .wrap { max-width: 1680px; margin: 0 auto; padding: 10px 12px 60px; }
+  .hud { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: stretch; border: 1px solid var(--t-ln); background: linear-gradient(180deg, #0a1220, #060a11); padding: 10px 12px; border-radius: 4px; }
+  .brand { display: flex; gap: 10px; align-items: center; min-width: 0; flex: 1 1 360px; }
+  .logo { width: 38px; height: 38px; border: 1px solid var(--t-up); color: var(--t-up); display: grid; place-items: center; font-weight: 800; font-size: 15px; border-radius: 4px; box-shadow: 0 0 12px rgba(63,184,255,.35) inset; flex: none; }
+  .brand h1 { margin: 0; font: 800 17px/1.1 "JetBrains Mono", monospace; letter-spacing: .02em; color: var(--t-wh); }
+  .brand h1 span { color: var(--t-up); }
+  .brand p { margin: 3px 0 0; font-size: 10.5px; color: var(--t-mu); letter-spacing: .06em; text-transform: uppercase; }
+  .tag { display: inline-block; border: 1px solid var(--t-ln2); padding: 0 5px; margin-right: 4px; border-radius: 2px; color: var(--t-up); font-size: 10px; }
+  .hstats { display: flex; flex-wrap: wrap; gap: 6px; }
+  .hs { border: 1px solid var(--t-ln2); padding: 4px 10px; min-width: 96px; border-radius: 3px; background: rgba(9,16,28,.8); }
+  .hs span { display: block; font-size: 9.5px; color: var(--t-mu); letter-spacing: .08em; text-transform: uppercase; }
+  .hs b { font-size: 16px; font-weight: 700; color: var(--t-wh); white-space: nowrap; }
+  .hs.clock b { color: var(--t-up); }
+  .feed { display: flex; align-items: center; gap: 10px; margin: 8px 0; border: 1px solid var(--t-ln); background: var(--t-pn); padding: 5px 8px; border-radius: 3px; overflow: hidden; }
+  .badge { background: var(--t-dn); color: #fff; font-weight: 800; font-size: 10px; padding: 2px 7px; border-radius: 2px; letter-spacing: .08em; flex: none; animation: blink 1.4s infinite; }
+  .badge.off { background: var(--t-ln2); animation: none; }
+  @keyframes blink { 50% { opacity: .55; } }
+  #feedTxt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--t-ink); min-width: 0; flex: 1; }
+  .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; }
+  .pn { border: 1px solid var(--t-ln); background: var(--t-pn); border-radius: 3px; padding: 8px 10px 10px; min-width: 0; position: relative; }
+  .pn::before { content: ""; position: absolute; left: -1px; top: -1px; width: 10px; height: 10px; border-left: 2px solid var(--t-up); border-top: 2px solid var(--t-up); }
+  .ph { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin-bottom: 6px; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; }
+  .ph b { color: var(--t-wh); font-weight: 700; } .ph b::before { content: "■ "; color: var(--t-up); font-size: 8px; vertical-align: 1px; }
+  .ph i { font-style: normal; color: var(--t-mu); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .c3 { grid-column: span 3; } .c4 { grid-column: span 4; } .c5 { grid-column: span 5; } .c6 { grid-column: span 6; } .c7 { grid-column: span 7; } .c8 { grid-column: span 8; } .c9 { grid-column: span 9; } .c12 { grid-column: span 12; }
+  @media (max-width: 1100px) { .c3, .c4, .c5 { grid-column: span 6; } .c6, .c7, .c8, .c9 { grid-column: span 12; } }
+  @media (max-width: 700px) { .grid > * { grid-column: span 12 !important; } .hs { min-width: 0; flex: 1 1 30%; } .feed { flex-wrap: wrap; } }
+  svg.ch { width: 100%; display: block; height: auto; }
+  .ax { fill: var(--t-mu); font: 9px "JetBrains Mono", monospace; }
+  .up { color: var(--t-up); } .dn { color: var(--t-dn); } .am { color: var(--t-am); } .mu { color: var(--t-mu); } .wh { color: var(--t-wh); }
+  .big { font-size: 30px; font-weight: 800; letter-spacing: -.01em; line-height: 1.1; }
+  .gate { font: 600 14px "JetBrains Mono", monospace; padding: 8px 10px; border-left: 3px solid var(--t-am); background: rgba(242,169,59,.07); }
+  .gate.ok { border-color: var(--t-up); background: rgba(63,184,255,.08); }
+  .kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 6px; margin-top: 8px; }
+  .kv div { border-top: 1px solid var(--t-ln); padding-top: 4px; }
+  .kv span { display: block; font-size: 9.5px; color: var(--t-mu); letter-spacing: .06em; text-transform: uppercase; }
+  .kv b { font-size: 14px; color: var(--t-wh); }
+  .scroll { overflow: auto; max-height: 340px; }
+  table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  th, td { padding: 3px 6px; border-bottom: 1px solid var(--t-ln); text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child, .l { text-align: left; }
+  th { font-size: 9.5px; color: var(--t-mu); letter-spacing: .06em; text-transform: uppercase; font-weight: 600; position: sticky; top: 0; background: var(--t-pn); }
+  body.term th, body.term thead th, body.term thead { background: var(--t-pn) !important; color: var(--t-mu) !important; }
+  body.term td { color: inherit; background: transparent; }
+  tr.sig td { background: rgba(242,169,59,.07); }
+  tr.sig td:first-child { box-shadow: 2px 0 0 var(--t-am) inset; }
+  .pill { font: 800 10px "JetBrains Mono", monospace; padding: 1px 6px; border-radius: 2px; border: 1px solid; }
+  .pill.u { color: var(--t-up); border-color: var(--t-up); } .pill.d { color: var(--t-dn); border-color: var(--t-dn); } .pill.a { color: var(--t-bg); background: var(--t-am); border-color: var(--t-am); } .pill.m { color: var(--t-mu); border-color: var(--t-ln2); }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 10px; color: var(--t-mu); }
+  .legend i { display: inline-block; width: 12px; height: 2px; vertical-align: 3px; margin-right: 4px; }
+  .note { font-size: 10.5px; color: var(--t-mu); margin: 6px 0 0; line-height: 1.5; }
+  .how { font-size: 11.5px; line-height: 1.6; color: var(--t-ink); }
+  .how ol { padding-left: 18px; margin: 4px 0; } .how code { color: var(--t-am); }
+  .tape { position: fixed; left: 0; right: 0; bottom: 0; background: #03060a; border-top: 1px solid var(--t-ln2); overflow: hidden; height: 26px; z-index: 5; }
+  .tape div { display: inline-block; white-space: nowrap; padding: 5px 0; font-size: 11px; animation: tape 70s linear infinite; padding-left: 100%; }
+  .tape span { margin-right: 28px; }
+  @keyframes tape { to { transform: translateX(-100%); } }
+  @media (prefers-reduced-motion: reduce) { .tape div { animation-duration: 180s; } .badge { animation: none; } }
+</style>
 </head>
-<body>
-<div class="app"><div class="wrap">
-  <div class="top"><a href="../">← BoonWui portfolio</a><span><a href="../crypto-vol-desk/">Crypto Vol Desk</a></span></div>
-  <p class="disclaimer" role="note"><b>Disclaimer:</b> Paper bets only: this page places no orders and holds no money. Polymarket is not available in every country; check the rules where you live. Tests on past prices don’t predict future results. For education and research only. <b>Not financial advice.</b></p>
-  <header style="display:grid;gap:8px">
-    <span class="asof" id="asof">Loading…</span>
-    <h1>US Stock Odds Desk</h1>
-    <p class="lede">Polymarket runs a market every trading day on whether each big US stock closes up or down. This desk prices those odds itself from the live stock price and its volatility, compares them with the order book, and paper-bets when its odds beat the asking price by 10 cents after fees. A GitHub job records everything every 20 minutes of the US session, so the record grows even when nobody has the page open.</p>
+<body class="term">
+<div class="wrap">
+
+  <header class="hud">
+    <div class="brand"><div class="logo">SO</div><div>
+      <h1>STOCK ODDS <span>//</span> PAPER BOT</h1>
+      <p><span class="tag">EWMA VOL</span><span class="tag">STUDENT-T</span><span class="tag">U-CURVE DAY</span><span class="tag">GITHUB JOB</span>us stocks daily up / down · paper only</p>
+    </div></div>
+    <div class="hstats">
+      <div class="hs"><span>Net P&amp;L</span><b id="hPnl">$0.00</b></div>
+      <div class="hs"><span>Win rate</span><b id="hWin">–</b></div>
+      <div class="hs"><span>Signals now</span><b id="hSig">–</b></div>
+      <div class="hs"><span>Gate</span><b id="hGate">–</b></div>
+      <div class="hs clock"><span>New York</span><b id="hClk">--:--:--</b></div>
+    </div>
   </header>
 
-  <section class="verdict amber" id="verdict" aria-live="polite">Loading…</section>
+  <div class="feed"><span class="badge" id="liveB">● LIVE FEED</span><span id="feedTxt">Loading record…</span></div>
 
-  <section class="block">
-    <div class="sh"><h2>Today’s markets</h2><p id="liveSub">Live during the US session (22:30–05:00 Malaysia time in winter): price from Hyperliquid’s stock contracts, odds from Polymarket’s order book, refreshed every 20 seconds while this page is open.</p></div>
-    <div class="card"><div class="scroll"><table id="board"></table></div><p class="live" id="liveSt" style="margin-top:8px"></p></div>
-  </section>
+  <main class="grid">
+    <section class="pn c3">
+      <div class="ph"><b>Paper wallet</b><i id="wSub">since start</i></div>
+      <div class="big" id="wPnl">$0.00</div>
+      <div class="mu" id="wAvg" style="font-size:11px">avg – / bet · ROI –</div>
+      <div class="kv">
+        <div><span>Settled</span><b id="wTr">0</b></div><div><span>Win</span><b id="wWin">–</b></div>
+        <div><span>Open</span><b id="wOpen">0</b></div><div><span>Fees</span><b id="wFee">$0.00</b></div>
+        <div><span>Staked</span><b id="wStake">$0</b></div><div><span>Model expected</span><b id="wExp">$0.00</b></div>
+      </div>
+    </section>
 
-  <section class="block">
-    <div class="sh"><h2>Paper bets</h2><p id="betSub">One 10-share bet per market per day, at the ask, after Polymarket’s taker fee.</p></div>
-    <div class="kpis" id="kpis"></div>
-    <div class="card"><div class="scroll"><table id="bets"></table></div></div>
-  </section>
+    <section class="pn c9">
+      <div class="ph"><b>Model-book opportunities</b><i id="oSub">–</i></div>
+      <svg class="ch" id="opp" viewBox="0 0 900 230" role="img" aria-label="For each market: model chance of Up against the order book bid, ask and middle"></svg>
+      <div class="legend"><span><i style="background:var(--t-wh)"></i>model fair Up</span><span><i style="background:var(--t-am)"></i>book mid</span><span><i style="background:var(--t-up)"></i>Up bid – ask</span><span><i style="background:var(--t-dn)"></i>gap ≥ 10¢ after fee = paper bet</span></div>
+    </section>
 
-  <section class="block">
-    <div class="sh"><h2>Model vs market</h2><p>Brier score (lower is better) of the model’s odds and of the order-book middle at each recorded time, on settled markets where the book was tight (bid–ask 5 cents or less).</p></div>
-    <div class="card"><div class="scroll"><table id="brier"></table></div></div>
-  </section>
+    <section class="pn c12">
+      <div class="ph"><b>Live markets</b><i>us stocks · daily · up / down · refresh 20s</i></div>
+      <div class="scroll" style="max-height:none"><table><thead><tr><th class="l">Mkt</th><th>Price</th><th>vs prev close</th><th>Vol/day</th><th>Model Up</th><th>Up bid</th><th>Up ask</th><th>Down ask</th><th class="l">Best</th><th>Edge</th><th class="l">Signal</th></tr></thead><tbody id="board"></tbody></table></div>
+      <p class="note" id="liveSt">Live during the US session (22:30–05:00 Malaysia time in winter). Price from Hyperliquid’s stock contracts, odds from Polymarket’s order book.</p>
+    </section>
 
-  <section class="block">
-    <div class="sh"><h2>What the history test found</h2><p>585 past markets (15 stocks and indices, 5 Oct – 27 Nov 2026), model against Polymarket’s recorded price at 7 times a day.</p></div>
-    <div class="card">
-      <div class="scroll"><table>
-        <tr><th>Test</th><th>Markets</th><th>Result</th><th>t</th></tr>
-        <tr><td>Brier, all times (model vs market)</td><td class="n">585</td><td class="n">0.0779 vs 0.0785</td><td class="n">0.6</td></tr>
-        <tr><td>Brier at 15:30 New York</td><td class="n">585</td><td class="n up">0.0315 vs 0.0372</td><td class="n up">3.2</td></tr>
-        <tr><td>Bet when model beats price by 10¢ (1¢ cost)</td><td class="n">275</td><td class="n up">+6.0¢ a share</td><td class="n up">2.5</td></tr>
-        <tr><td>Same, 3¢ cost</td><td class="n">275</td><td class="n">+4.0¢ a share</td><td class="n">1.7</td></tr>
-        <tr><td>Bet when model beats price by 15¢ (3¢ cost)</td><td class="n">109</td><td class="n up">+17.4¢ a share</td><td class="n up">4.6</td></tr>
-      </table></div>
-      <p class="sub" style="margin-top:10px"><b>Why this is not proof:</b> Polymarket’s price history records the last trade, which in these thin markets can be stale. On 30 Nov NVDA’s last trade was 63¢ while the live book was 46¢ bid / 48¢ ask. Many of the big “edges” are probably stale prints nobody could have traded. Overall the model is no better than the market; the only clear gap is in the last half hour. That is why this desk bets only against the live ask and keeps a record before any money goes in.</p>
-    </div>
-  </section>
+    <section class="pn c12">
+      <div class="ph"><b>Go-live gate</b><i>model vs polymarket, scored by the github job</i></div>
+      <div id="gate" class="gate">Collecting…</div>
+      <div class="kv" id="gateKv"></div>
+      <div class="scroll" style="max-height:none;margin-top:8px"><table><thead><tr><th>Hour (NY)</th><th>Snapshots</th><th>Brier model</th><th>Brier book</th><th>Model better by</th><th class="l">Verdict</th></tr></thead><tbody id="gateT"></tbody></table></div>
+      <p class="note">Every 20 minutes of the US session the job writes down the model’s chance of Up and the order book’s bid and ask for each market, then scores the model and the book middle against the result once Polymarket settles (Brier score: lower is better). The gate opens at 100 settled paper bets with profit t ≥ 2 and the model beating the book with t ≥ 2. Trade real money only when it opens.</p>
+    </section>
 
-  <div class="card note">
-    <h2>How to use it</h2>
-    <ul>
-      <li><b>Now:</b> watch the record build. Don’t bet real money.</li>
-      <li><b>Go-live test:</b> at least 100 settled paper bets with profit t-statistic of 2 or more, and the model’s Brier score better than the book’s with t of 2 or more. With up to 17 markets a day and only strong signals bet, expect 1–3 months.</li>
-      <li><b>If it passes:</b> bet small (these books hold a few hundred dollars), only at the ask shown or better, and keep comparing your fills with the paper ones.</li>
-      <li><b>Settlement:</b> Up wins if the official close (Pyth’s last regular-session minute) beats the previous close. The reference here is the previous official close; SPY follows the S&amp;P 500’s move, which can differ on SPY’s dividend days.</li>
-      <li><b>Model:</b> chance the stock ends above the previous close, from how far it is now and how much movement is left today (more of it near the open and close), using recent daily volatility with fat tails (Student-t, 4 degrees of freedom). It knows nothing about news or earnings: a stock reporting tonight is riskier than the model thinks.</li>
-    </ul>
-  </div>
-</div></div>
+    <section class="pn c8">
+      <div class="ph"><b>Paper bets</b><i>one 10-share bet per market per day · at the ask · after fee</i></div>
+      <div class="scroll"><table><thead><tr><th>Day</th><th>Time NY</th><th class="l">Mkt</th><th class="l">Side</th><th>Ask</th><th>Fee</th><th>Fair</th><th>Edge</th><th>Result</th><th>P&amp;L</th></tr></thead><tbody id="blot"></tbody></table></div>
+    </section>
+
+    <section class="pn c4">
+      <div class="ph"><b>History test</b><i>585 markets · 5 oct – 27 nov 2026</i></div>
+      <div class="scroll" style="max-height:none"><table><thead><tr><th class="l">Test</th><th>n</th><th>Result</th><th>t</th></tr></thead><tbody>
+        <tr><td class="l">Brier, all times</td><td>585</td><td>.0779 v .0785</td><td>0.6</td></tr>
+        <tr><td class="l">Brier at 15:30 NY</td><td>585</td><td class="up">.0315 v .0372</td><td class="up">3.2</td></tr>
+        <tr><td class="l">Bet gap ≥10¢, 1¢ cost</td><td>275</td><td class="up">+6.0¢/sh</td><td class="up">2.5</td></tr>
+        <tr><td class="l">Same, 3¢ cost</td><td>275</td><td>+4.0¢/sh</td><td>1.7</td></tr>
+        <tr><td class="l">Bet gap ≥15¢, 3¢ cost</td><td>109</td><td class="up">+17.4¢/sh</td><td class="up">4.6</td></tr>
+      </tbody></table></div>
+      <p class="note"><span class="am">Caution:</span> Polymarket’s history records the last trade, which can be stale in these thin books. On 30 Nov NVDA’s last trade was 63¢ while the live book was 46¢ / 48¢. The big “edges” are probably prints nobody could trade, so only bets against the live ask count.</p>
+    </section>
+
+    <section class="pn c4">
+      <div class="ph"><b>Volatility</b><i>ewma daily σ · references</i></div>
+      <div class="scroll" style="max-height:none"><table><thead><tr><th class="l">Mkt</th><th>Prev close</th><th>Date</th><th>σ / day</th></tr></thead><tbody id="volT"></tbody></table></div>
+    </section>
+
+    <section class="pn c4">
+      <div class="ph"><b>Feed status</b><i id="stTxt">–</i></div>
+      <div class="scroll" style="max-height:none"><table><tbody id="stT"></tbody></table></div>
+    </section>
+
+    <section class="pn c4 how">
+      <div class="ph"><b>Method</b><i>how the bot prices</i></div>
+      <ol>
+        <li><b>Market:</b> Up wins if the official close beats the previous close (Pyth’s last regular-session minute).</li>
+        <li><b>Volatility:</b> EWMA (λ 0.94) of daily log returns, split- and dividend-adjusted.</li>
+        <li><b>Time left:</b> share of the day’s variance still to come, U-shaped (heavier at the open and close).</li>
+        <li><b>Fair odds:</b> <code>P(Up) = T₄( ln(price ÷ prev close) ÷ (σ·√left) )</code>, Student-t with 4 degrees of freedom.</li>
+        <li><b>Trade:</b> buy a side when fair − ask − fee ≥ 10¢, ask between 3¢ and 97¢, 10 shares on the book; one bet per market per day.</li>
+      </ol>
+      <p class="note">Fee = 5% × p × (1 − p) per share (taker). Prices from Hyperliquid’s xyz stock contracts; settlement uses Pyth, which can differ slightly. SPY follows the S&amp;P 500’s move, which differs on SPY’s dividend days. The model knows nothing about news or earnings. Paper only, no wallet; Polymarket is not available in every country. Not trading advice.</p>
+    </section>
+  </main>
+</div>
+<div class="tape" aria-hidden="true"><div id="tape">STOCK ODDS // PAPER BOT</div></div>
+
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var D, LIVE = {}, MK = {}, PROF;
+  var D, LIVE = {}, MK = {}, PROF, ROWS = [], feedState = 'loading';
   /* Student-t CDF (unit variance) */
   function lgam(x) { var c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7]; if (x < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * x)) - lgam(1 - x); x -= 1; var a = c[0], t = x + 7.5; for (var i = 1; i < 9; i++) a += c[i] / (x + i); return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a); }
   function betacf(a, b, x) { var F = 1e-300, qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap; if (Math.abs(d) < F) d = F; d = 1 / d; var h = d; for (var m = 1; m <= 300; m++) { var m2 = 2 * m, aa = m * (b - m) * x / ((qam + m2) * (a + m2)); d = 1 + aa * d; if (Math.abs(d) < F) d = F; c = 1 + aa / c; if (Math.abs(c) < F) c = F; d = 1 / d; h *= d * c; aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2)); d = 1 + aa * d; if (Math.abs(d) < F) d = F; c = 1 + aa / c; if (Math.abs(c) < F) c = F; d = 1 / d; var del = d * c; h *= del; if (Math.abs(del - 1) < 3e-14) break; } return h; }
   function ibeta(a, b, x) { if (x <= 0) return 0; if (x >= 1) return 1; var bt = Math.exp(lgam(a + b) - lgam(a) - lgam(b) + a * Math.log(x) + b * Math.log(1 - x)); return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b; }
   function tunit(z, nu) { var x = z * Math.sqrt(nu / (nu - 2)), p = 0.5 * ibeta(nu / 2, 0.5, nu / (nu + x * x)); return x > 0 ? 1 - p : p; }
 
-  function nyNow() { var s = new Date().toLocaleString('en-US', { timeZone: 'America/New_York', hour12: false }); var d = new Date(s); return d; }
+  function nyNow() { return new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York', hour12: false })); }
   function nyDate() {  // the session the markets are for: today in New York, or the next weekday after the close / at weekends
     var n = nyNow(), d = new Date(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()));
     if (n.getDay() > 0 && n.getDay() < 6 && n.getHours() * 60 + n.getMinutes() >= 970) d.setUTCDate(d.getUTCDate() + 1);
     while (d.getUTCDay() === 0 || d.getUTCDay() === 6) d.setUTCDate(d.getUTCDate() + 1);
     return d.toISOString().slice(0, 10);
   }
+  function inSession() { var n = nyNow(), m = n.getHours() * 60 + n.getMinutes(); return n.getDay() > 0 && n.getDay() < 6 && m >= 570 && m < 960; }
   function varLeft(d) { var m = d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60 - 570; if (m <= 0) return 1; var b = m / 30, i = Math.floor(b); if (i >= PROF.length) return 0; var s = PROF[i] * (1 - (b - i)); for (var k = i + 1; k < PROF.length; k++) s += PROF[k]; return s; }
   function pUp(px, ref, sig, left) { if (left <= 1e-6) return px > ref ? 1 : px < ref ? 0 : 0.5; return tunit(Math.log(px / ref) / (sig * Math.sqrt(left)), D.rules.nu); }
   function fee(p) { return D.rules.feeRate * p * (1 - p); }
   function pc(x, d) { return x == null || !isFinite(x) ? '–' : (x > 0 ? '+' : '') + (x * 100).toFixed(d == null ? 2 : d) + '%'; }
   function c(x) { return x == null || !isFinite(x) ? '–' : Math.round(x * 100) + '¢'; }
-  function cls(x) { return x > 0 ? 'up' : x < 0 ? 'dn' : ''; }
+  function money(x) { return (x < 0 ? '−$' : '+$') + Math.abs(x).toFixed(2); }
+  function cls(x) { return x > 0 ? 'up' : x < 0 ? 'dn' : 'mu'; }
+  function nm(k) { return k.toUpperCase(); }
   function slug(k, day) { var d = new Date(day + 'T12:00:00Z'); return k + '-up-or-down-on-' + d.toLocaleDateString('en-US', { month: 'long', timeZone: 'UTC' }).toLowerCase() + '-' + d.getUTCDate() + '-' + d.getUTCFullYear(); }
   function J(u, o) { return fetch(u, o).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
-  function inSession() { var n = nyNow(), m = n.getHours() * 60 + n.getMinutes(); return n.getDay() > 0 && n.getDay() < 6 && m >= 570 && m < 960; }
+  function tstat(a) { var n = a.length; if (n < 3) return null; var m = a.reduce(function (s, v) { return s + v; }, 0) / n, v = a.reduce(function (s, x) { return s + (x - m) * (x - m); }, 0) / (n - 1); return v > 0 ? m / Math.sqrt(v / n) : null; }
 
   /* ---------- server record ---------- */
-  function tstat(a) { var n = a.length; if (n < 3) return null; var m = a.reduce(function (s, v) { return s + v; }, 0) / n, v = a.reduce(function (s, x) { return s + (x - m) * (x - m); }, 0) / (n - 1); return v > 0 ? m / Math.sqrt(v / n) : null; }
   function record() {
     var bets = D.bets.slice().reverse(), done = bets.filter(function (b) { return b.res != null; });
-    var pl = done.map(function (b) { return b.pl; }), tot = pl.reduce(function (s, v) { return s + v; }, 0), stake = done.reduce(function (s, b) { return s + b.sh * (b.px + b.fee); }, 0);
-    var tp = tstat(pl.map(function (v, i) { return v / (done[i].sh * (done[i].px + done[i].fee)); }));
-    // Brier on settled snapshots with a tight book
+    var tot = 0, fees = 0, stake = 0, wins = 0, exp = 0;
+    done.forEach(function (b) { tot += b.pl; fees += b.fee * b.sh; stake += b.sh * (b.px + b.fee); wins += b.res; exp += b.sh * (b.p - b.px - b.fee); });
+    var tp = tstat(done.map(function (b) { return b.pl / (b.sh * (b.px + b.fee)); }));
     var rows = D.snaps.filter(function (s) { var r = D.results[s.d + '|' + s.k]; return r != null && s.ua - s.ub <= 0.05 && s.ub > 0 && s.ua < 1; });
     var diffs = [], byT = {};
     rows.forEach(function (s) {
       var y = D.results[s.d + '|' + s.k], mid = (s.ub + s.ua) / 2, bm = (mid - y) * (mid - y), bp = (s.p - y) * (s.p - y), h = s.t.slice(0, 2) + ':00';
-      diffs.push(bm - bp); (byT[h] = byT[h] || { bm: 0, bp: 0, n: 0 }); byT[h].bm += bm; byT[h].bp += bp; byT[h].n++;
+      diffs.push(bm - bp); (byT[h] = byT[h] || { bm: 0, bp: 0, n: 0, d: [] }); byT[h].bm += bm; byT[h].bp += bp; byT[h].n++; byT[h].d.push(bm - bp);
     });
-    var tb = tstat(diffs), mBm = rows.length ? diffs.length : 0;
-    var gate = done.length >= 100 && tp != null && tp >= 2 && tb != null && tb >= 2;
-    $('kpis').innerHTML = [
-      ['Settled bets', done.length + ' / 100', (bets.length - done.length) + ' open', done.length >= 100 ? 'kb' : ''],
-      ['Paper profit', (tot >= 0 ? '+$' : '−$') + Math.abs(tot).toFixed(2), stake ? pc(tot / stake, 1) + ' on $' + stake.toFixed(0) + ' staked' : 'no settled bets yet', tot > 0 ? 'kb' : tot < 0 ? 'ks' : ''],
-      ['Profit t-stat', tp == null ? '–' : tp.toFixed(2), 'needs 2.0', tp >= 2 ? 'kb' : ''],
-      ['Model beats book', tb == null ? '–' : 't ' + tb.toFixed(2), diffs.length + ' settled snapshots', tb >= 2 ? 'kb' : '']
-    ].map(function (k) { return '<div class="kpi ' + k[3] + '"><span class="k">' + k[0] + '</span><b class="v">' + k[1] + '</b><span class="s">' + k[2] + '</span></div>'; }).join('');
-    $('bets').innerHTML = bets.length ? '<tr><th>Day</th><th>Time (NY)</th><th class="l">Market</th><th>Side</th><th>Ask</th><th>Model</th><th>Edge</th><th>Result</th><th>P/L</th></tr>' + bets.slice(0, 60).map(function (b) {
-      return '<tr><td class="n">' + b.d + '</td><td class="n">' + b.t + '</td><td class="l">' + (D.markets[b.k] ? D.markets[b.k].name : b.k) + '</td><td class="' + (b.side === 'Up' ? 'up' : 'dn') + '">' + b.side + '</td><td class="n">' + c(b.px) + '</td><td class="n">' + c(b.p) + '</td><td class="n up">+' + Math.round(b.edge * 100) + '¢</td><td>' + (b.res == null ? '<span class="chip n">open</span>' : b.res ? '<span class="chip b">won</span>' : '<span class="chip s">lost</span>') + '</td><td class="n ' + cls(b.pl) + '">' + (b.pl == null ? '–' : (b.pl >= 0 ? '+$' : '−$') + Math.abs(b.pl).toFixed(2)) + '</td></tr>';
-    }).join('') : '<tr><td class="empty">No paper bets yet. The first ones come during the next US session.</td></tr>';
+    var tb = tstat(diffs), gate = done.length >= 100 && tp != null && tp >= 2 && tb != null && tb >= 2;
+    $('hPnl').textContent = money(tot); $('hPnl').className = cls(tot);
+    $('hWin').textContent = done.length ? Math.round(wins / done.length * 100) + '%' : '–';
+    $('hGate').textContent = gate ? 'OPEN' : 'CLOSED'; $('hGate').className = gate ? 'up' : 'am';
+    $('wPnl').textContent = money(tot); $('wPnl').className = 'big ' + cls(tot);
+    $('wAvg').textContent = done.length ? 'avg ' + money(tot / done.length) + ' / bet · ROI ' + pc(tot / stake, 1) : 'avg – / bet · ROI –';
+    $('wSub').textContent = D.bets.length ? 'since ' + D.bets[0].d : 'starts next session';
+    $('wTr').textContent = done.length; $('wWin').textContent = done.length ? Math.round(wins / done.length * 100) + '%' : '–';
+    $('wOpen').textContent = bets.length - done.length; $('wFee').textContent = '$' + fees.toFixed(2);
+    $('wStake').textContent = '$' + stake.toFixed(0); $('wExp').textContent = money(exp);
+
+    var g = $('gate');
+    g.className = 'gate' + (gate ? ' ok' : '');
+    g.innerHTML = gate ? 'GATE OPEN — the model has beaten the order book on paper. Start small, at the ask or better.' :
+      'GATE CLOSED — ' + done.length + ' / 100 settled bets' + (tp != null ? ', profit t ' + tp.toFixed(2) : '') + (tb != null ? ', model-vs-book t ' + tb.toFixed(2) : ', no settled snapshots yet') + '. Paper only.';
+    $('gateKv').innerHTML = [['Settled bets', done.length + ' / 100'], ['Profit t', tp == null ? '–' : tp.toFixed(2)], ['Model vs book t', tb == null ? '–' : tb.toFixed(2)], ['Scored snapshots', diffs.length], ['Days recorded', Object.keys(D.snaps.reduce(function (o, s) { o[s.d] = 1; return o; }, {})).length]]
+      .map(function (k) { return '<div><span>' + k[0] + '</span><b>' + k[1] + '</b></div>'; }).join('');
     var hs = Object.keys(byT).sort();
-    $('brier').innerHTML = hs.length ? '<tr><th>Hour (NY)</th><th>Snapshots</th><th>Model</th><th>Book</th><th>Better</th></tr>' + hs.map(function (h) { var x = byT[h]; return '<tr><td class="n">' + h + '</td><td class="n">' + x.n + '</td><td class="n">' + (x.bp / x.n).toFixed(4) + '</td><td class="n">' + (x.bm / x.n).toFixed(4) + '</td><td>' + (x.bp < x.bm ? '<span class="chip b">model</span>' : '<span class="chip n">book</span>') + '</td></tr>'; }).join('') : '<tr><td class="empty">No settled snapshots yet.</td></tr>';
-    var v = $('verdict');
-    v.className = 'verdict ' + (gate ? 'bull' : 'amber');
-    v.innerHTML = '<div class="vh"><span class="badge-v">' + (gate ? 'GATE OPEN' : 'PAPER ONLY') + '</span><h2>' + (gate ? 'The model has beaten the order book on paper' : done.length ? done.length + ' settled paper bets: no proven edge yet' : 'Recording starts with the next US session') + '</h2></div>' +
-      '<ul><li><span class="chip ' + (done.length >= 100 ? 'b' : 'n') + '">bets</span> ' + done.length + ' of 100 settled' + (tp != null ? ', profit t = ' + tp.toFixed(2) : '') + '</li>' +
-      '<li><span class="chip ' + (tb >= 2 ? 'b' : 'n') + '">odds</span> Model vs book Brier' + (tb != null ? ' t = ' + tb.toFixed(2) : ': not enough settled data yet') + ' (needs 2.0)</li>' +
-      '<li><span class="chip a">history</span> In 585 past markets the model matched the market overall; its apparent edge may be stale prices, so only live asks count.</li></ul>';
-    $('asof').textContent = 'Record updated ' + D.updated + ' · references for ' + (D.refsDay || '–');
+    $('gateT').innerHTML = hs.length ? hs.map(function (h) { var x = byT[h], t = tstat(x.d), dlt = (x.bm - x.bp) / x.n; return '<tr><td>' + h + '</td><td>' + x.n + '</td><td>' + (x.bp / x.n).toFixed(4) + '</td><td>' + (x.bm / x.n).toFixed(4) + '</td><td class="' + cls(dlt) + '">' + (dlt >= 0 ? '+' : '') + dlt.toFixed(4) + (t != null ? ' <span class="mu">t ' + t.toFixed(1) + '</span>' : '') + '</td><td class="l">' + (t != null && t >= 2 ? '<span class="pill u">MODEL</span>' : t != null && t <= -2 ? '<span class="pill d">BOOK</span>' : '<span class="pill m">NO EDGE</span>') + '</td></tr>'; }).join('')
+      : '<tr><td colspan="6" class="l mu">No settled snapshots yet — the job starts recording at the next US open.</td></tr>';
+
+    $('blot').innerHTML = bets.length ? bets.slice(0, 80).map(function (b) {
+      return '<tr><td>' + b.d.slice(5) + '</td><td>' + b.t + '</td><td class="l wh">' + nm(b.k) + '</td><td class="l"><span class="pill ' + (b.side === 'Up' ? 'u' : 'd') + '">' + b.side.toUpperCase() + '</span></td><td>' + c(b.px) + '</td><td>' + (b.fee * 100).toFixed(1) + '¢</td><td>' + c(b.p) + '</td><td class="up">+' + Math.round(b.edge * 100) + '¢</td><td>' + (b.res == null ? '<span class="am">OPEN</span>' : b.res ? '<span class="up">WON</span>' : '<span class="dn">LOST</span>') + '</td><td class="' + cls(b.pl) + '">' + (b.pl == null ? '–' : money(b.pl)) + '</td></tr>';
+    }).join('') : '<tr><td colspan="10" class="l mu">No paper bets yet. The job bets during the US session when the model beats the ask by 10¢ after fee.</td></tr>';
+
+    $('volT').innerHTML = Object.keys(D.markets).map(function (k) { var R = D.refs[k]; return R ? '<tr><td class="l wh">' + nm(k) + '</td><td>' + R.ref.toFixed(2) + '</td><td>' + R.refDate.slice(5) + '</td><td>' + (R.sigma * 100).toFixed(2) + '%</td></tr>' : ''; }).join('');
   }
 
-  /* ---------- live board ---------- */
+  /* ---------- live ---------- */
   function loadMarkets(day) {
     return Promise.all(Object.keys(D.markets).map(function (k) {
       return J('https://gamma-api.polymarket.com/events?slug=' + slug(k, day)).then(function (ev) {
@@ -160,38 +254,78 @@
     }));
   }
   function best(tok) { return J('https://clob.polymarket.com/book?token_id=' + tok).then(function (b) { var bid = 0, ask = 1; (b.bids || []).forEach(function (o) { bid = Math.max(bid, +o.price); }); (b.asks || []).forEach(function (o) { ask = Math.min(ask, +o.price); }); return [bid, ask]; }); }
+  var ST = { hl: '–', pm: '–', mk: 0, last: null };
+  function status() {
+    $('stT').innerHTML = [['Record', D.updated], ['References for', D.refsDay || '–'], ['Session', nyDate() + (inSession() ? ' · OPEN' : ' · closed')], ['Hyperliquid prices', ST.hl], ['Polymarket books', ST.pm], ['Markets found', ST.mk + ' / ' + Object.keys(D.markets).length], ['Last refresh', ST.last || '–']]
+      .map(function (r) { return '<tr><td class="l mu">' + r[0] + '</td><td class="wh">' + r[1] + '</td></tr>'; }).join('');
+    $('stTxt').textContent = inSession() ? 'us session open' : 'us market closed';
+  }
   function poll() {
     var day = nyDate();
-    if (D.refsDay !== day) { board(day, 'The job hasn’t saved today’s reference prices yet (it runs before the open on trading days).'); return; }
+    if (D.refsDay !== day) { feed('The job hasn’t saved reference prices for ' + day + ' yet (it runs before the open).'); board(day); status(); return; }
     J('https://api.hyperliquid.xyz/info', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'metaAndAssetCtxs', dex: 'xyz' }) }).then(function (r) {
-      var px = {}; r[0].universe.forEach(function (u, i) { px[u.name.split(':')[1]] = +r[1][i].oraclePx; });
+      var px = {}; r[0].universe.forEach(function (u, i) { px[u.name.split(':')[1]] = +r[1][i].oraclePx; }); ST.hl = 'ok';
+      var ok = 0, fail = 0;
+      Object.keys(D.markets).forEach(function (k) { if (!LIVE[k]) LIVE[k] = {}; LIVE[k].px = px[D.markets[k].hl]; });
       return Promise.all(Object.keys(MK).map(function (k) {
         if (MK[k].closed) return;
-        return Promise.all([best(MK[k].up), best(MK[k].down)]).then(function (q) { LIVE[k] = { px: px[D.markets[k].hl], ub: q[0][0], ua: q[0][1], db: q[1][0], da: q[1][1] }; }).catch(function () {});
-      }));
-    }).then(function () { board(day); $('liveSt').textContent = 'Last refresh ' + new Date().toLocaleTimeString() + (inSession() ? '' : ' · US market closed: prices are Hyperliquid’s off-hours trading, and the odds assume the whole session is still to come (opens 22:30 Malaysia time).'); })
-      .catch(function (e) { $('liveSt').textContent = 'Live feed unavailable (' + e.message + '); retrying.'; });
+        return Promise.all([best(MK[k].up), best(MK[k].down)]).then(function (q) { ok++; Object.assign(LIVE[k], { ub: q[0][0], ua: q[0][1], db: q[1][0], da: q[1][1] }); }).catch(function () { fail++; });
+      })).then(function () { ST.pm = Object.keys(MK).length ? (ok + ' ok' + (fail ? ', ' + fail + ' failed' : '')) : 'unreachable from this browser'; });
+    }).then(function () { ST.last = new Date().toLocaleTimeString(); board(day); status(); })
+      .catch(function (e) { ST.hl = 'error ' + e.message; status(); feed('Live price feed unavailable (' + e.message + '); retrying in 20 s.'); });
   }
-  function board(day, msg) {
-    if (msg) { $('board').innerHTML = '<tr><td class="empty">' + msg + '</td></tr>'; return; }
-    var n = nyNow(), left = inSession() ? varLeft(n) : 1, rows = [];
+  function feed(msg) { $('feedTxt').textContent = msg; }
+  function board(day) {
+    var n = nyNow(), open = inSession(), left = open ? varLeft(n) : 1;
+    ROWS = [];
     Object.keys(D.markets).forEach(function (k) {
       var L = LIVE[k], R = D.refs[k]; if (!L || !R || !L.px) return;
-      var p = pUp(L.px, R.ref, R.sigma, left), eu = p - L.ua - fee(L.ua), ed = (1 - p) - L.da - fee(L.da), e = Math.max(eu, ed);
-      rows.push({ k: k, L: L, R: R, p: p, e: e, side: eu >= ed ? 'Up' : 'Down' });
+      var p = pUp(L.px, R.ref, R.sigma, left), has = L.ua != null;
+      var eu = has ? p - L.ua - fee(L.ua) : null, ed = has ? (1 - p) - L.da - fee(L.da) : null, e = has ? Math.max(eu, ed) : null;
+      ROWS.push({ k: k, L: L, R: R, p: p, e: e, side: has ? (eu >= ed ? 'Up' : 'Down') : null, chg: L.px / R.ref - 1 });
     });
-    rows.sort(function (a, b) { return b.e - a.e; });
-    $('board').innerHTML = rows.length ? '<tr><th class="l">Market</th><th>Price</th><th>vs prev close</th><th>Model Up</th><th>Book Up bid / ask</th><th>Best side</th><th>Edge after fee</th></tr>' + rows.map(function (r) {
-      var hot = r.e >= D.rules.edge;
-      return '<tr class="' + (hot ? 'hot' : '') + '"><td class="l"><b>' + D.markets[r.k].name + '</b></td><td class="n">' + r.L.px.toFixed(2) + '</td><td class="n ' + cls(r.L.px / r.R.ref - 1) + '">' + pc(r.L.px / r.R.ref - 1) + '</td><td class="n">' + c(r.p) + '</td><td class="n">' + c(r.L.ub) + ' / ' + c(r.L.ua) + '</td><td class="' + (r.side === 'Up' ? 'up' : 'dn') + '">' + r.side + '</td><td class="n ' + (hot ? 'up' : r.e < 0 ? 'muted' : '') + '">' + (r.e >= 0 ? '+' : '−') + Math.abs(Math.round(r.e * 100)) + '¢' + (hot ? ' <span class="chip b">bet</span>' : '') + '</td></tr>';
-    }).join('') : '<tr><td class="empty">No open markets found for ' + day + ' (weekend, holiday, or Polymarket unreachable from this network).</td></tr>';
+    ROWS.sort(function (a, b) { return (b.e == null ? -9 : b.e) - (a.e == null ? -9 : a.e) || Math.abs(b.chg) - Math.abs(a.chg); });
+    var sig = ROWS.filter(function (r) { return r.e != null && r.e >= D.rules.edge; });
+    $('hSig').textContent = ROWS.some(function (r) { return r.e != null; }) ? sig.length : '–';
+    $('board').innerHTML = ROWS.length ? ROWS.map(function (r) {
+      var hot = r.e != null && r.e >= D.rules.edge;
+      return '<tr class="' + (hot ? 'sig' : '') + '"><td class="l"><b class="wh">' + nm(r.k) + '</b> <span class="mu">' + D.markets[r.k].name.replace(/ \(.*\)$/, '') + '</span></td><td>' + r.L.px.toFixed(2) + '</td><td class="' + cls(r.chg) + '">' + pc(r.chg) + '</td><td class="mu">' + (r.R.sigma * 100).toFixed(1) + '%</td><td class="wh">' + c(r.p) + '</td><td>' + c(r.L.ub) + '</td><td>' + c(r.L.ua) + '</td><td>' + c(r.L.da) + '</td><td class="l">' + (r.side ? '<span class="pill ' + (r.side === 'Up' ? 'u' : 'd') + '">' + r.side.toUpperCase() + '</span>' : '–') + '</td><td class="' + (r.e == null ? 'mu' : hot ? 'up' : r.e < 0 ? 'mu' : '') + '">' + (r.e == null ? '–' : (r.e >= 0 ? '+' : '−') + Math.abs(Math.round(r.e * 100)) + '¢') + '</td><td class="l">' + (hot ? '<span class="pill a">PAPER BET</span>' : '') + '</td></tr>';
+    }).join('') : '<tr><td colspan="11" class="l mu">No live prices yet for ' + day + '.</td></tr>';
+    opp();
+    tape();
+    var mk = Object.keys(MK).length; ST.mk = mk;
+    $('liveB').className = 'badge' + (open ? '' : ' off'); $('liveB').textContent = open ? '● LIVE FEED' : '○ MARKET CLOSED';
+    feed(open ? (sig.length ? sig.length + ' paper signal' + (sig.length > 1 ? 's' : '') + ': ' + sig.map(function (r) { return r.side.toUpperCase() + ' ' + nm(r.k) + ' +' + Math.round(r.e * 100) + '¢'; }).join(' · ') : 'No market beats its ask by 10¢ after fee right now. ' + mk + ' markets live for ' + day + '.')
+      : 'US market closed · markets for ' + day + ' open 22:30 Malaysia time · odds assume the whole session is still to come · prices are Hyperliquid off-hours' + (mk ? '' : ' · Polymarket books unreachable from this browser'));
+    $('oSub').textContent = mk ? mk + ' markets · ' + day : 'no books loaded';
   }
+  function opp() {
+    var el = $('opp'), W = 900, H = 230, L = 34, R = 10, T = 12, B = 44, rs = ROWS.slice(0, 17);
+    if (!rs.length) { el.innerHTML = '<text class="ax" x="' + W / 2 + '" y="' + H / 2 + '" text-anchor="middle">waiting for live prices</text>'; return; }
+    var bw = (W - L - R) / rs.length, y = function (p) { return T + (H - T - B) * (1 - p); }, g = '';
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (p) { g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(p) + '" y2="' + y(p) + '" stroke="#15233a"' + (p === 0.5 ? ' stroke-dasharray="3 3"' : '') + '/><text class="ax" x="' + (L - 4) + '" y="' + (y(p) + 3) + '" text-anchor="end">' + Math.round(p * 100) + '</text>'; });
+    rs.forEach(function (r, i) {
+      var cx = L + bw * (i + 0.5), hot = r.e != null && r.e >= D.rules.edge;
+      if (r.L.ua != null) {
+        g += '<rect x="' + (cx - 5) + '" y="' + y(r.L.ua) + '" width="10" height="' + Math.max(1.5, y(r.L.ub) - y(r.L.ua)) + '" fill="#3fb8ff" opacity=".55"/>';
+        var mid = (r.L.ub + r.L.ua) / 2; g += '<line x1="' + (cx - 9) + '" x2="' + (cx + 9) + '" y1="' + y(mid) + '" y2="' + y(mid) + '" stroke="#f2a93b" stroke-width="2"/>';
+        g += '<line x1="' + cx + '" x2="' + cx + '" y1="' + y(mid) + '" y2="' + y(r.p) + '" stroke="' + (hot ? '#ff5a5f' : '#3d506b') + '" stroke-width="' + (hot ? 2 : 1) + '"/>';
+      }
+      g += '<circle cx="' + cx + '" cy="' + y(r.p) + '" r="4.5" fill="#f2f7ff" stroke="#04070c" stroke-width="2"><title>' + nm(r.k) + ': model ' + c(r.p) + (r.L.ua != null ? ', book ' + c(r.L.ub) + ' / ' + c(r.L.ua) : '') + '</title></circle>';
+      g += '<text class="ax" x="' + cx + '" y="' + (H - B + 14) + '" text-anchor="middle"' + (hot ? ' style="fill:#ff5a5f"' : '') + '>' + nm(r.k) + '</text><text class="ax" x="' + cx + '" y="' + (H - B + 26) + '" text-anchor="middle">' + pc(r.chg, 1) + '</text>';
+    });
+    el.innerHTML = g;
+  }
+  function tape() {
+    var h = ROWS.map(function (r) { return '<span><b class="wh">' + nm(r.k) + '</b> ' + r.L.px.toFixed(2) + ' <span class="' + cls(r.chg) + '">' + pc(r.chg) + '</span> <span class="mu">P(up) ' + c(r.p) + '</span></span>'; }).join('');
+    if (h) $('tape').innerHTML = h + h;
+  }
+  setInterval(function () { $('hClk').textContent = nyNow().toTimeString().slice(0, 8); }, 1000);
 
   J('../data/stock_odds.json', { cache: 'no-cache' }).then(function (d) {
-    D = d; PROF = d.rules.profile; record();
-    var day = nyDate();
-    loadMarkets(day).then(function () { poll(); setInterval(function () { if (!document.hidden) poll(); }, 20000); });
-  }).catch(function (e) { $('verdict').textContent = 'Could not load the desk’s record (' + e.message + ').'; });
+    D = d; PROF = d.rules.profile; record(); status();
+    loadMarkets(nyDate()).then(function () { poll(); setInterval(function () { if (!document.hidden) poll(); }, 20000); });
+  }).catch(function (e) { feed('Could not load the desk’s record (' + e.message + ').'); });
 })();
 </script>
 </body>
