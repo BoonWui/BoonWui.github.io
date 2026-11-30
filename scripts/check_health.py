@@ -109,6 +109,8 @@ def main():
     check("US event dates (Put-Write, Trading Desk)", -age_days(ev_last) >= 7, f"last listed release {ev_last}; add the next month's jobs report, Fed decision and CPI dates (bls.gov/schedule, federalreserve.gov) to put-write and trading-desk")
     et = load("data/etf_trend.json")
     check("ETF Trend prices", age_days(et["updated"]) <= 4, f"prices updated {et['updated']}")
+    so = load("data/stock_odds.json")
+    check("US Stock Odds Desk record", age_days(so["updated"][:10]) <= 4, f"record updated {so['updated']}; references for {so.get('refsDay')}")
     sb = load("data/stock_bot.json")
     check("Stock Paper Bot closes", age_days(sb["last"]) <= 5, f"closes to {sb['last']} (updated {sb['updated']}); the bot's paper record stops while this is stale")
 
