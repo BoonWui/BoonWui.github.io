@@ -22,13 +22,20 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - run: pip install yfinance pandas requests
+      - run: pip install yfinance pandas requests cryptography
       - run: python scripts/build_palm_notes.py
+        env:
+          PALM_NOTES_PASSWORD: ${{ secrets.PALM_NOTES_PASSWORD }}   # page data is published only in encrypted form
+      - name: Warn if the password secret is missing
+        env:
+          HAS_PW: ${{ secrets.PALM_NOTES_PASSWORD }}
+        run: if [ -z "$HAS_PW" ]; then echo "::warning::PALM_NOTES_PASSWORD secret is not set, so Palm Daily Notes was not refreshed (nothing unencrypted is published)."; fi
       - name: Commit if anything changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/palm_notes.json data/palm_surveys_log.json data/indonesia_ref_forecast.json data/indonesia_ref_log.json
+          git add data/palm_surveys_log.json data/indonesia_ref_forecast.json data/indonesia_ref_log.json
+          if [ -f data/palm_notes.enc.json ]; then git add data/palm_notes.enc.json; fi
           if git diff --cached --quiet; then echo "No change."; exit 0; fi
           git commit -m "Update palm daily notes"
           for i in 1 2 3; do git pull --rebase && git push && break; sleep 10; done
