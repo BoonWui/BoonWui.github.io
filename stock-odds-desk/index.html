@@ -72,6 +72,8 @@
   .pill.u { color: var(--t-up); border-color: var(--t-up); } .pill.d { color: var(--t-dn); border-color: var(--t-dn); } .pill.a { color: var(--t-bg); background: var(--t-am); border-color: var(--t-am); } .pill.m { color: var(--t-mu); border-color: var(--t-ln2); }
   .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 10px; color: var(--t-mu); }
   .legend i { display: inline-block; width: 12px; height: 2px; vertical-align: 3px; margin-right: 4px; }
+  canvas#sph { width: 100%; height: 480px; display: block; cursor: grab; touch-action: none; }
+  @media (max-width: 700px) { canvas#sph { height: 340px; } }
   .note { font-size: 10.5px; color: var(--t-mu); margin: 6px 0 0; line-height: 1.5; }
   .how { font-size: 11.5px; line-height: 1.6; color: var(--t-ink); }
   .how ol { padding-left: 18px; margin: 4px 0; } .how code { color: var(--t-am); }
@@ -117,6 +119,12 @@
       <div class="ph"><b>Model-book opportunities</b><i id="oSub">–</i></div>
       <svg class="ch" id="opp" viewBox="0 0 900 230" role="img" aria-label="For each market: model chance of Up against the order book bid, ask and middle"></svg>
       <div class="legend"><span><i style="background:var(--t-wh)"></i>model fair Up</span><span><i style="background:var(--t-am)"></i>book mid</span><span><i style="background:var(--t-up)"></i>Up bid – ask</span><span><i style="background:var(--t-dn)"></i>gap ≥ 10¢ after fee = paper bet</span></div>
+    </section>
+
+    <section class="pn c12">
+      <div class="ph"><b>Fair-P sphere</b><i id="sSub">–</i></div>
+      <canvas id="sph" aria-label="Rotating sphere: each line is one past US session's model chance of Up for one stock, from 50% at the equator to Up at the north pole or Down at the south pole"></canvas>
+      <div class="legend"><span><i style="background:var(--t-up)"></i>day closed Up</span><span><i style="background:var(--t-dn)"></i>closed Down</span><span><i style="background:var(--t-am)"></i>today, live</span><span>around = time of day 09:30 → 16:00 NY · height = model chance of Up · drag to turn</span></div>
     </section>
 
     <section class="pn c12">
@@ -316,6 +324,7 @@
       var eu = has ? p - L.ua - fee(L.ua) : null, ed = has ? (1 - p) - L.da - fee(L.da) : null, e = has ? Math.max(eu, ed) : null;
       ROWS.push({ k: k, L: L, R: R, p: p, e: e, side: has ? (eu >= ed ? 'Up' : 'Down') : null, chg: L.px / R.ref - 1 });
     });
+    if (open) { var tf = Math.max(0, Math.min(1, (n.getHours() * 60 + n.getMinutes() + n.getSeconds() / 60 - 570) / 390)); ROWS.forEach(function (r) { var o = LH[r.k]; if (!o || o.d !== day) o = LH[r.k] = { d: day, h: [] }; o.h.push([tf, r.p]); if (o.h.length > 1200) o.h.shift(); }); }
     ROWS.sort(function (a, b) { return (b.e == null ? -9 : b.e) - (a.e == null ? -9 : a.e) || Math.abs(b.chg) - Math.abs(a.chg); });
     var sig = ROWS.filter(function (r) { return r.e != null && r.e >= D.rules.edge; });
     $('hSig').textContent = ROWS.some(function (r) { return r.e != null; }) ? sig.length : '–';
@@ -352,10 +361,82 @@
     var h = ROWS.map(function (r) { return '<span><b class="wh">' + nm(r.k) + '</b> ' + r.L.px.toFixed(2) + ' <span class="' + cls(r.chg) + '">' + pc(r.chg) + '</span> <span class="mu">P(up) ' + c(r.p) + '</span></span>'; }).join('');
     if (h) $('tape').innerHTML = h + h;
   }
+
+  /* ---------- fair-P sphere ---------- */
+  var SPH = { paths: [], rot: 0, tilt: 0.38, drag: null }, LH = {};
+  function sphPt(frac, pr, off, r) { var lon = off + frac * Math.PI * 1.6, lat = (pr - 0.5) * Math.PI * 0.98; return [r * Math.cos(lat) * Math.cos(lon), r * Math.sin(lat), r * Math.cos(lat) * Math.sin(lon)]; }
+  function sphereData() {
+    var gold = 2.399963, ps = D.paths || [];
+    SPH.paths = ps.map(function (p, i) {
+      var off = i * gold, pts = [], n = p.p.length - 1;
+      for (var e = 0; e < n; e++) for (var u = 0; u < 3; u++) { var t = e + u / 3; pts.push(sphPt(t / 26, p.p[e] + (p.p[e + 1] - p.p[e]) * u / 3, off, 1 + 0.035 * Math.sin(i * 7.1 + t))); }
+      return { pts: pts, up: p.up };
+    }).filter(function (p) { return p.pts.length > 1; });
+    var days = {}; ps.forEach(function (p) { days[p.d] = 1; });
+    $('sSub').textContent = SPH.paths.length ? SPH.paths.length + ' past stock-days · ' + Object.keys(days).length + ' sessions · rotating' : 'rotating';
+  }
+  function tFrac(hm) { var a = hm.split(':'); return Math.max(0, Math.min(1, (+a[0] * 60 + +a[1] - 570) / 390)); }
+  function livePaths() {
+    var day = nyDate(), by = {};
+    D.snaps.forEach(function (s) { if (s.d === day) (by[s.k] = by[s.k] || []).push([tFrac(s.t), s.p]); });
+    Object.keys(LH).forEach(function (k) { if (LH[k].d === day) by[k] = (by[k] || []).concat(LH[k].h); });
+    return Object.keys(by).map(function (k, i) {
+      var h = by[k].sort(function (a, b) { return a[0] - b[0]; }), off = i * 2.399963;
+      return { k: k, pts: [[0, 0.5]].concat(h).map(function (q) { return sphPt(q[0], q[1], off, 1.04); }) };
+    }).filter(function (p) { return p.pts.length > 1; });
+  }
+  function sphereLoop() {
+    var cv = $('sph'), ctx = cv.getContext('2d'), last = performance.now(), live = [], liveAt = -1e9;
+    var slow = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function frame(now) {
+      var dt = Math.min(0.1, (now - last) / 1000); last = now;
+      if (!SPH.drag) SPH.rot += dt * (slow ? 0.08 : 0.28);
+      if (now - liveAt > 5000) { live = livePaths(); liveAt = now; }
+      var dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+      var cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.38, cr = Math.cos(SPH.rot), sr = Math.sin(SPH.rot), ct = Math.cos(SPH.tilt), st = Math.sin(SPH.tilt);
+      function pj(p) { var x = p[0] * cr + p[2] * sr, z = -p[0] * sr + p[2] * cr, y = p[1] * ct - z * st, z2 = p[1] * st + z * ct, k = 3 / (3 + z2); return [cx + x * R * k, cy - y * R * k, z2]; }
+      var gr = ctx.createRadialGradient(cx, cy, R * 0.05, cx, cy, R * 1.25); gr.addColorStop(0, 'rgba(63,184,255,.10)'); gr.addColorStop(1, 'rgba(63,184,255,0)');
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(cx, cy, R * 1.25, 0, Math.PI * 2); ctx.fill();
+      [[0, 'rgba(242,169,59,.35)'], [0.25, 'rgba(104,128,160,.18)'], [-0.25, 'rgba(104,128,160,.18)']].forEach(function (rg) {
+        var lat = rg[0] * Math.PI * 0.98; ctx.strokeStyle = rg[1]; ctx.lineWidth = 1; ctx.beginPath();
+        for (var i = 0; i <= 72; i++) { var lon = i / 72 * Math.PI * 2, q = pj([Math.cos(lat) * Math.cos(lon), Math.sin(lat), Math.cos(lat) * Math.sin(lon)]); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }
+        ctx.stroke();
+      });
+      ctx.lineWidth = 0.8;
+      SPH.paths.forEach(function (p) {
+        ctx.strokeStyle = p.up ? 'rgba(63,184,255,.30)' : 'rgba(255,90,95,.30)'; ctx.beginPath();
+        p.pts.forEach(function (pt, i) { var q = pj(pt); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); });
+        ctx.stroke();
+        var e = pj(p.pts[p.pts.length - 1]); ctx.fillStyle = p.up ? 'rgba(160,220,255,.8)' : 'rgba(255,150,150,.8)'; ctx.fillRect(e[0] - 1, e[1] - 1, 2, 2);
+      });
+      ctx.font = '600 10px "JetBrains Mono", monospace'; ctx.textAlign = 'left';
+      live.forEach(function (lp) {
+        ctx.strokeStyle = 'rgba(242,169,59,.95)'; ctx.lineWidth = 2.2; ctx.beginPath();
+        lp.pts.forEach(function (pt, i) { var q = pj(pt); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.stroke();
+        var hd = pj(lp.pts[lp.pts.length - 1]); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(hd[0], hd[1], 3.5, 0, Math.PI * 2); ctx.fill();
+        if (hd[2] < 0.3) { ctx.fillStyle = 'rgba(242,169,59,.95)'; ctx.fillText(nm(lp.k), hd[0] + 6, hd[1] + 3); }
+      });
+      var np = pj([0, 1.12, 0]), spt = pj([0, -1.12, 0]);
+      ctx.font = '600 11px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#3fb8ff'; ctx.fillText('UP 100%', np[0], np[1] - 4);
+      ctx.fillStyle = '#ff5a5f'; ctx.fillText('DOWN 0%', spt[0], spt[1] + 12);
+      ctx.fillStyle = 'rgba(242,169,59,.9)'; ctx.textAlign = 'left'; ctx.fillText('50% · 09:30 open', 10, h - 10);
+      if (live.length) { ctx.textAlign = 'right'; ctx.fillStyle = '#f2f7ff'; ctx.font = '700 12px "JetBrains Mono", monospace'; ctx.fillText(live.length + ' live today', w - 10, 18); }
+      requestAnimationFrame(frame);
+    }
+    cv.addEventListener('pointerdown', function (e) { SPH.drag = [e.clientX, e.clientY, SPH.rot, SPH.tilt]; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+    cv.addEventListener('pointermove', function (e) { if (!SPH.drag) return; SPH.rot = SPH.drag[2] + (e.clientX - SPH.drag[0]) * 0.01; SPH.tilt = Math.max(-1.3, Math.min(1.3, SPH.drag[3] + (e.clientY - SPH.drag[1]) * 0.01)); });
+    function up() { SPH.drag = null; cv.style.cursor = 'grab'; }
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    requestAnimationFrame(frame);
+  }
+
   setInterval(function () { $('hClk').textContent = nyNow().toTimeString().slice(0, 8); }, 1000);
 
   J('../data/stock_odds.json', { cache: 'no-cache' }).then(function (d) {
-    D = d; PROF = d.rules.profile; record(); relView(); status();
+    D = d; PROF = d.rules.profile; record(); relView(); status(); sphereData(); sphereLoop();
     loadMarkets(nyDate()).then(function () { poll(); setInterval(function () { if (!document.hidden) poll(); }, 20000); });
   }).catch(function (e) { feed('Could not load the desk’s record (' + e.message + ').'); });
 })();

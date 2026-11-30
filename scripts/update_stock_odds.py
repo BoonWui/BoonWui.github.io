@@ -108,6 +108,52 @@ def refs(day):
     return out
 
 
+def paths(day, sessions=20):
+    """Model chance of Up every 15 minutes through each of the last `sessions` US sessions before `day`, per market,
+    with whether the day closed above the previous close. Feeds the page's rotating sphere."""
+    import yfinance as yf
+    out, seen = [], set()
+    for k, (ysym, _, _) in MARKETS.items():
+        if ysym in seen:      # spy reuses the S&P 500 series
+            continue
+        seen.add(ysym)
+        try:
+            dl = yf.Ticker(ysym).history(period="1y", auto_adjust=False)
+            ib = yf.Ticker(ysym).history(period="60d", interval="15m")
+        except Exception as e:
+            print("paths failed", k, e)
+            continue
+        if len(dl) < 80 or ib.empty:
+            continue
+        ib = ib.tz_convert("America/New_York")
+        idays = ib.index.date
+        close = dl["Close"].dropna()
+        adj = (dl["Adj Close"] if "Adj Close" in dl else dl["Close"]).dropna()
+        dates = [d.date() for d in close.index]
+        r = [math.log(adj.iloc[i] / adj.iloc[i - 1]) for i in range(1, len(adj))]
+        for j in range(len(dates) - 1, 60, -1):
+            d = dates[j]
+            if d >= day:
+                continue
+            bars = ib[idays == d]
+            if len(bars) < 20:
+                continue
+            rr = r[:j - 1 + 1]   # returns up to the previous day
+            w = [0.94 ** (len(rr) - 1 - i) for i in range(len(rr))]
+            sig = math.sqrt(sum(wi * ri * ri for wi, ri in zip(w, rr)) / sum(w))
+            ref = float(close.iloc[j - 1])
+            ps = [0.5]
+            for t, row in bars.iterrows():
+                end = (t + dt.timedelta(minutes=15)).time()  # bar close time
+                if end > dt.time(16, 0):
+                    break
+                ps.append(round(p_up(float(row["Close"]), ref, sig, var_left(end)), 3))
+            out.append({"k": k, "d": d.isoformat(), "p": ps, "up": 1 if float(close.iloc[j]) > ref else 0})
+            if sum(1 for o in out if o["k"] == k) >= sessions:
+                break
+    return out
+
+
 def slug(k, day):
     return f"{k}-up-or-down-on-{day.strftime('%B').lower()}-{day.day}-{day.year}"
 
@@ -180,6 +226,7 @@ def main():
         try:
             data["refs"] = refs(target)
             data["refsDay"] = target.isoformat()
+            data["paths"] = paths(target)
         except Exception as e:
             print("refs failed", e)
 
