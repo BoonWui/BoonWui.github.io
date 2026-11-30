@@ -351,7 +351,19 @@
 
   function go(d) { document.title = d.title || 'Notes'; $('pgTitle').textContent = d.title || 'Notes'; $('lede').textContent = d.lede || ''; D = d; render(); var t; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(render, 200); }); }
   // Private: the data file is AES-256-GCM encrypted; the key comes from the password (PBKDF2-SHA256), decrypted here in the browser.
-  var KEY = 'palmNotesPw';
+  var KEY = 'palmNotesPw', LIST = 'bwPrivatePages', HERE = location.pathname.replace(/^\//, '');
+  function listMe(d, on) {   // add or remove this page in the site menu, on this device only
+    try {
+      var L = JSON.parse(localStorage.getItem(LIST) || '[]').filter(function (p) { return p[0] !== HERE; });
+      if (on) L.push([HERE, d.title || 'Private notes', 'Daily sheet (only on this device)']);
+      if (L.length) localStorage.setItem(LIST, JSON.stringify(L)); else localStorage.removeItem(LIST);
+    } catch (x) {}
+  }
+  function lockBtn() {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'printbtn'; b.textContent = 'Lock and forget on this device';
+    b.addEventListener('click', function () { try { localStorage.removeItem(KEY); } catch (x) {} listMe(null, false); location.reload(); });
+    document.querySelector('header').appendChild(b);
+  }
   function b64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
   function unlock(enc, pw) {
     var te = new TextEncoder();
@@ -370,7 +382,7 @@
       e.preventDefault();
       var pw = $('pw').value, keep = $('pwKeep').checked;
       $('verdict').querySelector('button').disabled = true;
-      unlock(enc, pw).then(function (d) { try { if (keep) localStorage.setItem(KEY, pw); } catch (x) {} document.body.classList.remove('locked'); go(d); })
+      unlock(enc, pw).then(function (d) { try { if (keep) localStorage.setItem(KEY, pw); } catch (x) {} if (keep) { listMe(d, true); lockBtn(); } document.body.classList.remove('locked'); go(d); })
         .catch(function () { lockForm(enc, 'Wrong password.'); });
     });
   }
@@ -379,8 +391,8 @@
     .then(function (enc) {
       var saved = null; try { saved = localStorage.getItem(KEY); } catch (x) {}
       if (!saved) return lockForm(enc);
-      unlock(enc, saved).then(function (d) { document.body.classList.remove('locked'); go(d); })
-        .catch(function () { try { localStorage.removeItem(KEY); } catch (x) {} lockForm(enc, 'The saved password no longer works.'); });
+      unlock(enc, saved).then(function (d) { listMe(d, true); lockBtn(); document.body.classList.remove('locked'); go(d); })
+        .catch(function () { try { localStorage.removeItem(KEY); } catch (x) {} listMe(null, false); lockForm(enc, 'The saved password no longer works.'); });
     })
     .catch(function (e) { document.body.classList.add('locked'); $('verdict').textContent = 'The notes are not available right now (' + e.message + ').'; });
 })();
