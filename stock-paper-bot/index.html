@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stock Paper Bot</title>
+<meta name="description" content="A paper-trading bot for the 50 largest US stocks: three simple rules (dip buyer, momentum, weekly bounce) traded on paper every day from 27 Nov 2026 against simply holding all 50, with a go-live test that stays closed until a rule shows a real edge.">
+<link rel="canonical" href="https://boonwui.github.io/stock-paper-bot/">
+<meta name="theme-color" content="#334155">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/site.js"></script>
+<style>
+  .app { max-width: 1240px; }
+  .wrap { display: grid; gap: 20px; }
+  .card { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); min-width: 0; }
+  .card h2, .card h3 { margin: 0 0 4px; font: 800 19px var(--display); }
+  .card .sub { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); }
+  .ctl { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: end; }
+  .ctl label { display: grid; gap: 4px; }
+  .ctl input { font: 500 14px var(--body); padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); width: 130px; }
+  .three { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 20px; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child, th.l, td.l { text-align: left; }
+  th { font: 600 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; vertical-align: bottom; cursor: default; }
+  th.s { cursor: pointer; } th.s:hover { color: var(--ink); }
+  td.n { font-family: var(--mono); }
+  .up { color: var(--gain); } .dn { color: var(--loss); }
+  .buy { color: var(--gain); font-weight: 600; } .sell { color: var(--loss); font-weight: 600; }
+  .ch svg { display: block; width: 100%; height: auto; }
+  .ch text { font: 11px var(--mono); fill: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink-2); margin-bottom: 6px; }
+  .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+  .tip { position: fixed; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; font: 12px var(--mono); color: var(--ink); box-shadow: 0 4px 14px rgba(0,0,0,.12); display: none; z-index: 9; }
+  .muted { color: var(--muted); }
+  .rk { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 8px 0 12px; }
+  .rk div { border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; }
+  .rk b { display: block; font: 600 17px var(--mono); }
+  .rk span { font-size: 12px; color: var(--muted); }
+  .note ul { margin: 6px 0 0; padding-left: 20px; } .note li { margin: 5px 0; }
+  .empty { color: var(--muted); font-size: 14px; padding: 6px 0; }
+</style>
+<link rel="stylesheet" href="../assets/desk.css">
+<link rel="stylesheet" href="../assets/palm-neutral.css">
+</head>
+<body>
+<div class="app"><div class="wrap">
+  <div class="top"><a href="../">← BoonWui portfolio</a><span><a href="../trading-desk/">Trading Desk</a></span></div>
+  <p class="disclaimer" role="note"><b>Disclaimer:</b> Paper trades only: no real orders are placed and no money is at risk. Tests on past prices don’t predict future returns. For education and research only. <b>Not financial advice.</b></p>
+  <header style="display:grid;gap:8px">
+    <span class="asof" id="asof">Loading prices…</span>
+    <h1>Stock Paper Bot</h1>
+    <p class="lede">Three simple trading rules run on paper every US trading day on the 50 largest US stocks, starting from the close of 27 Nov 2026. Each is compared with simply holding all 50. Nothing is changed after the start, so the record is an honest test on prices nobody had seen. The go-live test opens only if a rule beats holding by more than luck.</p>
+  </header>
+
+  <section class="verdict amber" id="verdict" aria-live="polite">Loading…</section>
+
+  <div class="card">
+    <div class="ctl">
+      <label>Paper account per rule (USD)<input id="cap" type="number" value="100000" min="1000" step="1000"></label>
+      <span class="muted" style="font-size:13.5px;max-width:60ch">Share counts below use this amount and the latest close. Signals come after each US close; paper fills are at the next open (22:30 Malaysia time in winter) with 0.05% cost each way.</span>
+    </div>
+  </div>
+
+  <section class="block">
+    <div class="sh"><h2>The three rules</h2><p>Paper result since the start, the edge over holding all 50 (after adjusting for how much of the money each rule keeps in stocks), and what each rule holds and does at the next open.</p></div>
+    <div class="three" id="rules"></div>
+  </section>
+
+  <section class="block">
+    <div class="sh"><h2>Paper record</h2><p id="eqSub">Value of $100,000 in each rule since 27 Nov 2026.</p></div>
+    <div class="card">
+      <div class="legend" id="leg"></div>
+      <div class="ch" id="eqChart"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="sh"><h2>What history says</h2><p>The same rules tested 2005–2026 on these 50 stocks, with next-open fills and costs. Read the last two columns first.</p></div>
+    <div class="card">
+      <div class="scroll"><table id="hist"></table></div>
+      <p class="sub" style="margin-top:10px">These 50 were picked because they are the biggest <i>today</i>, so every row, including “hold all 50”, looks better than anyone could have done in real time. The <b>edge</b> columns remove most of that bias: they compare each rule with holding the same 50, adjusted for how much money it keeps in stocks. Every rule had an edge in 2005–15; <b>none has had a reliable one since 2016</b> (t under 2 means it could be luck). That is why this page trades on paper first.</p>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="sh"><h2>The 50 stocks now</h2><p id="stSub">Click a column to sort. RSI-2 under 5 above the 200-day average = dip-buy signal.</p></div>
+    <div class="card"><div class="scroll"><table id="stocks"></table></div></div>
+  </section>
+
+  <section class="block">
+    <div class="sh"><h2>Closed paper trades</h2><p>Newest first, all rules, after costs.</p></div>
+    <div class="card"><div class="scroll"><table id="trades"></table></div></div>
+  </section>
+
+  <div class="card note">
+    <h2>How to use it</h2>
+    <ul>
+      <li><b>Now:</b> just watch. Check the page after a US close now and then; the bot trades on paper by itself every evening, even if nobody opens the page.</li>
+      <li><b>Go-live test:</b> a rule passes after at least 60 trading days when its edge over holding all 50 has a t-statistic of 2 or more. With daily rules that usually takes 6–12 months, and it may never happen. Until then, don’t trade these rules with real money.</li>
+      <li><b>If one passes:</b> start with a small part of your account, follow the orders exactly at the next open, and keep comparing your real fills with the paper ones.</li>
+      <li><b>Intraday version:</b> not built yet. Free live stock prices are delayed or blocked in the browser, so a 15-minute bot would trade on stale prices. It will be added only if a reliable live source is found.</li>
+      <li><b>The list:</b> the 50 largest S&amp;P 500 / Nasdaq-100 stocks by market cap on 30 Nov 2026. It stays fixed so the paper record stays comparable.</li>
+    </ul>
+  </div>
+</div></div>
+<div class="tip" id="tip"></div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var D, SORT = { k: 'sym', d: 1 };
+  var NAMES = { dip: 'Dip buyer', mom: 'Momentum', rev: 'Weekly bounce' };
+  var COL = { dip: 'var(--blue)', mom: 'var(--gold)', rev: '#7c6cc4', bench: '#94a3b8' };
+  var HIST = [  // research 30 Nov 2026: 2005-01 to 2026-11, next-open fills, 0.05% per side
+    ['Hold all 50 (equal weight)', 19.7, -48.0, 0.99, 96, null, null],
+    ['Dip buyer', 8.9, -15.5, 0.96, 23, [6.7, 3.1], [1.2, 0.5]],
+    ['Momentum', 19.1, -36.5, 0.90, 76, [12.7, 2.8], [-0.9, -0.1]],
+    ['Weekly bounce', 22.4, -46.4, 0.93, 94, [7.1, 1.5], [0.7, 0.1]]
+  ];
+  var LS = 'stockBotCap';
+  try { var c0 = +localStorage.getItem(LS); if (c0 > 0) $('cap').value = c0; } catch (e) {}
+  $('cap').addEventListener('input', function () { try { localStorage.setItem(LS, $('cap').value); } catch (e) {} render(); });
+
+  function pc(x, d) { return x == null || isNaN(x) ? '–' : (x > 0 ? '+' : '') + (x * 100).toFixed(d == null ? 1 : d) + '%'; }
+  function cls(x) { return x > 0 ? 'up' : x < 0 ? 'dn' : ''; }
+  function money(x) { return '$' + Math.round(x).toLocaleString('en-US'); }
+  function px(sym) { var s = D.stocks.find(function (x) { return x.sym === sym; }); return s ? s.close : null; }
+  function cap() { return Math.max(1000, +$('cap').value || 100000); }
+  function shares(sym, w) { var p = px(sym); return p ? Math.floor(cap() * w / p) : 0; }
+  function nextOpen() {
+    var d = new Date(D.last + 'T12:00:00Z'); do { d.setUTCDate(d.getUTCDate() + 1); } while (d.getUTCDay() === 0 || d.getUTCDay() === 6);
+    return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+  }
+  function gate(st) {
+    if (!st || st.days < 60) return { ok: false, txt: (st ? st.days : 0) + ' of 60 days' + (st && st.t != null ? ', t = ' + st.t.toFixed(1) : '') };
+    var ok = st.t >= 2 && st.alpha > 0;
+    return { ok: ok, txt: 't = ' + st.t.toFixed(1) + (ok ? ' — passed' : ' (needs 2.0)') };
+  }
+
+  function render() {
+    var R = D.rules, keys = ['dip', 'mom', 'rev'];
+    // verdict
+    var passed = keys.filter(function (k) { return gate(R[k].stats).ok; });
+    var allOrders = [];
+    keys.forEach(function (k) { R[k].orders.forEach(function (o) { allOrders.push(o.side + ' ' + o.sym); }); });
+    var v = $('verdict');
+    v.className = 'verdict ' + (passed.length ? 'bull' : 'amber');
+    var days = R.dip.stats.days;
+    v.innerHTML = '<div class="vh"><span class="badge-v">' + (passed.length ? 'GATE OPEN' : 'PAPER ONLY') + '</span><h2>' +
+      (passed.length ? passed.map(function (k) { return NAMES[k]; }).join(' and ') + ' passed the go-live test' : days ? 'Day ' + days + ' of paper trading: no rule has an edge yet' : 'Paper trading starts at the next open') + '</h2></div>' +
+      '<div class="order">' + (allOrders.length ? 'Paper orders for ' + nextOpen() + ' open: ' + allOrders.join(' · ') : 'No paper orders for the ' + nextOpen() + ' open') + '</div>' +
+      '<ul>' + keys.map(function (k) { var g = gate(R[k].stats); return '<li><span class="chip ' + (g.ok ? 'b' : 'n') + '">' + NAMES[k] + '</span> ' + g.txt + '</li>'; }).join('') +
+      '<li><span class="chip a">history</span> Each rule beat holding all 50 in 2005–15 but not since 2016, so treat any early paper gains as noise until the test passes.</li>' +
+      '<li><span class="chip n">market</span> SPY ' + D.spy.close.toFixed(2) + ' is ' + (D.spy.close > D.spy.sma200 ? 'above' : 'below') + ' its 200-day average (' + D.spy.sma200.toFixed(2) + ')' + (D.spy.close > D.spy.sma200 ? '' : ', so Momentum stays in cash at month-end') + '.</li></ul>';
+    $('asof').textContent = 'Closes to ' + D.last + ' · updated ' + D.updated + ' · paper start ' + D.start;
+
+    // rule cards
+    var eqB = D.bench.equity, bRet = eqB.length ? eqB[eqB.length - 1][1] / D.capital - 1 : 0;
+    $('rules').innerHTML = keys.map(function (k) {
+      var r = R[k], eq = r.equity, ret = eq.length ? eq[eq.length - 1][1] / D.capital - 1 : 0, st = r.stats, g = gate(st);
+      var pos = r.positions.filter(function (p) { return p.in; });
+      var ptab = pos.length ? '<table><tr><th>Held</th><th>Since</th><th>Shares</th><th>P/L</th></tr>' + pos.map(function (p) {
+        return '<tr><td><b>' + p.sym + '</b>' + (p.selling ? ' <span class="chip s">sell</span>' : '') + '</td><td class="n">' + p.in.slice(5) + '</td><td class="n">' + shares(p.sym, p.w) + '</td><td class="n ' + cls(p.ret) + '">' + pc(p.ret) + '</td></tr>';
+      }).join('') + '</table>' : '<p class="empty">Holding nothing: ' + Math.round(r.cash * 100) + '% cash.</p>';
+      var otab = r.orders.length ? '<table><tr><th>Next open</th><th>Stock</th><th>Shares</th></tr>' + r.orders.map(function (o) {
+        var n = o.side === 'BUY' ? shares(o.sym, o.w) : (function () { var p = r.positions.find(function (x) { return x.sym === o.sym; }); return p ? shares(o.sym, o.w) : '–'; })();
+        return '<tr><td class="' + (o.side === 'BUY' ? 'buy' : 'sell') + '">' + o.side + '</td><td><b>' + o.sym + '</b></td><td class="n">' + n + '</td></tr>';
+      }).join('') + '</table>' : '<p class="empty">No orders for the next open.</p>';
+      return '<div class="card"><h3><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:' + COL[k] + ';margin-right:8px"></i>' + NAMES[k] + '</h3>' +
+        '<p class="sub">' + r.desc + '</p>' +
+        '<div class="rk"><div><b class="' + cls(ret) + '">' + pc(ret) + '</b><span>paper since start (hold all 50: ' + pc(bRet) + ')</span></div>' +
+        '<div><b>' + (st.alpha != null ? pc(st.alpha, 0) : '–') + '</b><span>edge a year · ' + g.txt + '</span></div></div>' +
+        '<div class="scroll">' + otab + '</div><div class="scroll" style="margin-top:10px">' + ptab + '</div></div>';
+    }).join('');
+
+    // history table
+    var cell = function (e) { return e == null ? '<td class="n muted">–</td>' : '<td class="n ' + (e[1] >= 2 ? 'up' : '') + '">' + (e[0] > 0 ? '+' : '') + e[0].toFixed(1) + '% <span class="muted">t ' + e[1].toFixed(1) + '</span></td>'; };
+    $('hist').innerHTML = '<tr><th>Rule</th><th>Return a year</th><th>Worst fall</th><th>Sharpe</th><th>Money in stocks</th><th>Edge 2005–15</th><th>Edge 2016–26</th></tr>' +
+      HIST.map(function (h) { return '<tr><td>' + h[0] + '</td><td class="n">' + h[1].toFixed(1) + '%</td><td class="n dn">' + h[2].toFixed(1) + '%</td><td class="n">' + h[3].toFixed(2) + '</td><td class="n">' + h[4] + '%</td>' + cell(h[5]) + cell(h[6]) + '</tr>'; }).join('');
+
+    // stocks table
+    var S = D.stocks.slice().sort(function (a, b) { var x = a[SORT.k], y = b[SORT.k]; return (x > y ? 1 : x < y ? -1 : 0) * SORT.d; });
+    var hd = [['sym', 'Stock'], ['name', 'Name'], ['close', 'Close'], ['d1', 'Day'], ['up200', '200-day'], ['rsi2', 'RSI-2'], ['mom', '12-month*'], ['r5', 'Week']];
+    $('stocks').innerHTML = '<tr>' + hd.map(function (h) { return '<th class="s' + (h[0] === 'name' ? ' l' : '') + '" data-k="' + h[0] + '">' + h[1] + (SORT.k === h[0] ? (SORT.d > 0 ? ' ▲' : ' ▼') : '') + '</th>'; }).join('') + '</tr>' +
+      S.map(function (s) {
+        var sig = s.up200 && s.rsi2 < 5;
+        return '<tr><td><b>' + s.sym + '</b></td><td class="l">' + s.name + '</td><td class="n">' + s.close.toFixed(2) + '</td><td class="n ' + cls(s.d1) + '">' + pc(s.d1) + '</td><td>' + (s.up200 ? '<span class="chip b">above</span>' : '<span class="chip s">below</span>') + '</td><td class="n">' + (sig ? '<span class="chip b">' + s.rsi2.toFixed(0) + '</span>' : s.rsi2.toFixed(0)) + '</td><td class="n ' + cls(s.mom) + '">' + pc(s.mom, 0) + '</td><td class="n ' + cls(s.r5) + '">' + pc(s.r5) + '</td></tr>';
+      }).join('');
+    $('stSub').textContent = 'Click a column to sort. RSI-2 under 5 while above the 200-day average = dip-buy signal (blue). *12-month return skipping the last month, used by Momentum. ' + D.stocks.filter(function (s) { return s.up200; }).length + ' of 50 are above their 200-day average.';
+    [].forEach.call(document.querySelectorAll('#stocks th.s'), function (th) { th.onclick = function () { var k = th.dataset.k; SORT = { k: k, d: SORT.k === k ? -SORT.d : (k === 'sym' || k === 'name' ? 1 : -1) }; render(); }; });
+
+    // trades
+    var T = [];
+    keys.forEach(function (k) { R[k].trades.forEach(function (t) { T.push([k, t]); }); });
+    T.sort(function (a, b) { return a[1].out < b[1].out ? 1 : -1; });
+    $('trades').innerHTML = T.length ? '<tr><th>Rule</th><th>Stock</th><th>Bought</th><th>Price</th><th>Sold</th><th>Price</th><th>Return</th></tr>' + T.slice(0, 40).map(function (x) {
+      var t = x[1]; return '<tr><td>' + NAMES[x[0]] + '</td><td><b>' + t.sym + '</b></td><td class="n">' + t.in + '</td><td class="n">' + t.pin.toFixed(2) + '</td><td class="n">' + t.out + '</td><td class="n">' + t.pout.toFixed(2) + '</td><td class="n ' + cls(t.ret) + '">' + pc(t.ret) + '</td></tr>';
+    }).join('') : '<tr><td class="empty">No closed trades yet.</td></tr>';
+
+    chart();
+  }
+
+  function chart() {
+    var el = $('eqChart'), series = [['bench', 'Hold all 50', D.bench.equity]].concat(['dip', 'mom', 'rev'].map(function (k) { return [k, NAMES[k], D.rules[k].equity]; }));
+    $('leg').innerHTML = series.map(function (s) { return '<span><i style="background:' + COL[s[0]] + '"></i>' + s[1] + '</span>'; }).join('');
+    var n = D.bench.equity.length;
+    if (n < 2) { el.innerHTML = '<p class="empty">The first paper results appear after the first US close following the start (' + (n ? 'one day so far' : 'none yet') + ').</p>'; return; }
+    var W = Math.max(320, el.clientWidth || 800), H = 280, L = 56, Rr = 12, Tp = 10, B = 26;
+    var all = []; series.forEach(function (s) { s[2].forEach(function (p) { all.push(p[1]); }); }); all.push(D.capital);
+    var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all), pad = (hi - lo) * 0.08 || 500; lo -= pad; hi += pad;
+    var x = function (i) { return L + (W - L - Rr) * i / (n - 1); }, y = function (v) { return Tp + (H - Tp - B) * (hi - v) / (hi - lo); };
+    var g = '';
+    for (var k = 0; k <= 4; k++) { var v = lo + (hi - lo) * k / 4; g += '<line x1="' + L + '" x2="' + (W - Rr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--grid)"/><text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + (v / 1000).toFixed(1) + 'k</text>'; }
+    g += '<line x1="' + L + '" x2="' + (W - Rr) + '" y1="' + y(D.capital) + '" y2="' + y(D.capital) + '" stroke="var(--muted)" stroke-dasharray="3 3"/>';
+    var dates = D.bench.equity.map(function (p) { return p[0]; });
+    g += '<text x="' + L + '" y="' + (H - 6) + '">' + dates[0] + '</text><text x="' + (W - Rr) + '" y="' + (H - 6) + '" text-anchor="end">' + dates[n - 1] + '</text>';
+    series.forEach(function (s) { g += '<polyline fill="none" stroke="' + COL[s[0]] + '" stroke-width="2"' + (s[0] === 'bench' ? ' stroke-dasharray="5 4"' : '') + ' points="' + s[2].map(function (p, i) { return x(i) + ',' + y(p[1]); }).join(' ') + '"/>'; });
+    g += '<line id="cx" y1="' + Tp + '" y2="' + (H - B) + '" stroke="var(--muted)" visibility="hidden"/><rect class="hit" x="' + L + '" y="0" width="' + (W - L - Rr) + '" height="' + H + '" fill="transparent"/>';
+    el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Paper value of each rule">' + g + '</svg>';
+    var svg = el.querySelector('svg'), tip = $('tip'), cx = el.querySelector('#cx');
+    el.querySelector('.hit').addEventListener('mousemove', function (e) {
+      var r = svg.getBoundingClientRect(), mx = (e.clientX - r.left) * W / r.width, i = Math.max(0, Math.min(n - 1, Math.round((mx - L) / (W - L - Rr) * (n - 1))));
+      cx.setAttribute('x1', x(i)); cx.setAttribute('x2', x(i)); cx.setAttribute('visibility', 'visible');
+      tip.innerHTML = dates[i] + series.map(function (s) { var p = s[2][i]; return p ? '<br>' + s[1] + ': ' + money(p[1]) + ' (' + pc(p[1] / D.capital - 1) + ')' : ''; }).join('');
+      tip.style.display = 'block'; tip.style.left = Math.min(e.clientX + 14, innerWidth - 240) + 'px'; tip.style.top = (e.clientY + 14) + 'px';
+    });
+    el.querySelector('.hit').addEventListener('mouseleave', function () { tip.style.display = 'none'; cx.setAttribute('visibility', 'hidden'); });
+  }
+
+  fetch('../data/stock_bot.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
+    D = d; render();
+    var t; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(chart, 150); });
+  }).catch(function (e) { $('verdict').textContent = 'Could not load the bot’s data (' + e.message + '). Try again later.'; });
+})();
+</script>
+</body>
+</html>

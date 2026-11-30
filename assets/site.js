@@ -114,6 +114,7 @@
       ['etf-trend/', 'ETF Trend Allocator', 'Monthly ETF plan: hold the strongest trends, share orders'],
       ['funding-carry/', 'Funding Carry Desk', 'Crypto cash-and-carry: live funding, entry/exit, sizing'],
       ['put-write/', 'Put-Write Desk', 'Sell monthly SPY puts: live chain, ticket, test since 1991'],
+      ['stock-paper-bot/', 'Stock Paper Bot', 'Top 50 US stocks: 3 rules traded on paper daily, go-live test'],
       ['trading-desk/', 'Trading Desk', 'Today’s actions across the four trading plans, capital split, stress test']]],
     ['Stocks & AI', [
       ['bursa-monitor/', 'Bursa Malaysia Monitor', 'KLCI and about 50 large companies'],
@@ -139,6 +140,7 @@
     'funding-carry/': ['crypto-vol-desk/', 'etf-trend/', 'hedge-calculator/', 'monte-carlo/'],
     'put-write/': ['option-calculator/', 'option-strategy/', 'etf-trend/', 'volatility/'],
     'trading-desk/': ['etf-trend/', 'put-write/', 'funding-carry/', 'crypto-vol-desk/'],
+    'stock-paper-bot/': ['crypto-vol-desk/', 'trading-desk/', 'sp500-monitor/', 'strategy-lab/'],
     'fcpo-model/': ['fcpo-drivers/', 'bmd-fcpo/', 'cftc-positions/', 'mpob-nowcast/'],
     'fcpo-drivers/': ['fcpo-model/', 'bmd-fcpo/', 'mpob-nowcast/', 'palm-oil-fundamentals/'],
     'dce-report/': ['dce-positions/', 'bmd-fcpo/', 'cftc-positions/', 'palm-hub/'],
