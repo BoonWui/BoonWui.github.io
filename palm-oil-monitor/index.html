@@ -103,6 +103,7 @@
       <li><a href="#prices">Prices</a></li>
       <li><a href="#spreads">Spreads</a></li>
       <li><a href="#malaysia">Malaysia</a></li>
+      <li><a href="#indonesia">Indonesia</a></li>
       <li><a href="#valuation">Valuation</a></li>
       <li><a href="#elnino">El Niño</a></li>
       <li><a href="#sources">Sources</a></li>
@@ -170,6 +171,24 @@
         <svg class="chart" id="cStu" role="img" aria-label="Malaysian stock-to-usage ratio"></svg>
       </section>
     </div>
+  </section>
+
+  <section class="block" id="indonesia">
+    <div class="sh"><h2>Indonesian supply and demand</h2><p id="idText">GAPKI monthly balance for Indonesia, the largest producer, in thousand tonnes (CPO plus palm kernel oil). GAPKI publishes about two months after the month, so it runs behind the Malaysian data.</p></div>
+    <div class="table-wrap"><table><thead><tr><th>Month</th><th>Production</th><th>Exports</th><th>Domestic</th><th>End-stocks</th><th>Stock-to-usage</th><th>Production y/y</th><th>Exports y/y</th></tr></thead><tbody id="iTable"><tr><td colspan="8">Loading…</td></tr></tbody></table></div>
+    <div class="grid2">
+      <section class="card">
+        <h3>End-stocks, Indonesia and Malaysia, Mt</h3>
+        <div class="legend"><span><i style="background:var(--accent)"></i>Indonesia</span><span><i style="background:var(--blue)"></i>Malaysia</span><span><i style="background:var(--muted)"></i>Both</span></div>
+        <svg class="chart" id="cIdStock" role="img" aria-label="End-stocks in Indonesia, Malaysia and both"></svg>
+      </section>
+      <section class="card">
+        <h3>Indonesia: where the oil goes, Mt</h3>
+        <div class="legend"><span><i style="background:var(--accent)"></i>Production</span><span><i style="background:var(--blue)"></i>Exports</span><span><i style="background:var(--gold)"></i>Domestic (food, biodiesel, oleochemicals)</span></div>
+        <svg class="chart" id="cIdUse" role="img" aria-label="Indonesian production, exports and domestic use"></svg>
+      </section>
+    </div>
+    <p class="note" id="idSrc"></p>
   </section>
 
   <section class="block" id="valuation">
@@ -255,7 +274,7 @@
     $('edSel').value = ED || '';
   }).catch(function () {});
   $('edSel').addEventListener('change', function () { location.search = this.value ? '?edition=' + this.value : ''; });
-  (ED ? Promise.all([getJ('archive/' + ED + '.json'), getJ('data.json')]) : getJ('data.json').then(function (d) { return [d, null]; })).then(function (x) { render(x[0]); nowBox(x[0]); if (x[1]) edition(x[0], x[1]); }).catch(function (e) {
+  (ED ? Promise.all([getJ('archive/' + ED + '.json'), getJ('data.json')]) : getJ('data.json').then(function (d) { return [d, null]; })).then(function (x) { render(x[0]); nowBox(x[0]); indonesia(x[1] || x[0]); if (x[1]) edition(x[0], x[1]); }).catch(function (e) {
     $('bullets').innerHTML = '<li>The data file could not be loaded (' + e.message + '). Refresh the page to try again.</li>';
   });
 
@@ -285,6 +304,38 @@
         '<p class="note">How: FCPO from Bursa daily closes' + (F ? ' (' + F.from.slice(8) + '–' + F.to.slice(8) + ' ' + ml(E.month) + ')' : '') + '. World Bank price = ' + ml(E.prevMonth) + '’s price × FCPO’s US$ change' + (W ? '; over the last ' + W.checkedMonths + ' months this rule missed by ' + W.errPct + '% on average' : '') + '. Exports: latest AmSpec and ITS flashes' + (X ? ' (' + X.flashes.map(function (f) { return '<a href="' + f.url + '">' + f.who + '</a>'; }).join(', ') + ')' : '') + '. Stocks and production: the <a href="../mpob-nowcast/">MPOB nowcast</a>' + (N ? ' made ' + N.made : '') + '. Updated ' + E.updated + '.</p>';
       box.hidden = false;
     }).catch(function () {});
+  }
+
+  // ---------- Indonesia (GAPKI, data/gapki_indonesia.csv; shown with the latest data in every edition) ----------
+  function indonesia(D) {
+    fetch('../data/gapki_indonesia.csv', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(function (t) {
+      var L = t.trim().split(/\r?\n/), H = L[0].split(',');
+      var R = L.slice(1).map(function (l) { var c = l.split(','), o = {}; H.forEach(function (h, i) { o[h] = c[i]; }); return { month: o.month, prod: +o.production_cpo_pko_kt, exp: +o.exports_kt, dom: +o.domestic_kt, stock: o.end_stocks_kt ? +o.end_stocks_kt : null, src: o.source }; })
+        .filter(function (r) { return r.month && r.prod; }).sort(function (a, b) { return a.month < b.month ? -1 : 1; });
+      var by = {}; R.forEach(function (r) { by[r.month] = r; });
+      var k0 = function (v) { return Math.round(v).toLocaleString(); }, yy = function (a, b) { if (!b) return { t: '–', c: '' }; var v = Math.round((a / b - 1) * 1000) / 10; return { t: (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + '%', c: v >= 0 ? 'pos' : 'neg' }; };
+      var h = '';
+      R.slice(-12).reverse().forEach(function (r) { var p = by[addMonths(r.month, -12)], a = yy(r.prod, p && p.prod), b = yy(r.exp, p && p.exp);
+        h += '<tr><td>' + ml(r.month) + '</td><td>' + k0(r.prod) + '</td><td>' + k0(r.exp) + '</td><td>' + k0(r.dom) + '</td><td>' + (r.stock == null ? '–' : k0(r.stock)) + '</td><td>' + (r.stock == null ? '–' : (r.stock / (r.exp + r.dom)).toFixed(2)) + '</td><td class="' + a.c + '">' + a.t + '</td><td class="' + b.c + '">' + b.t + '</td></tr>'; });
+      $('iTable').innerHTML = h;
+      var mm = function (v) { var y = Math.floor(v + 1e-6), m = Math.round((v - y) * 12); return MON[m % 12] + ' ' + String(y).slice(2); };
+      // one line per run of consecutive months, so gaps in GAPKI's releases show as gaps
+      var runs = function (rows, f, color) { var out = [], cur = []; rows.forEach(function (r, i) { var v = f(r);
+        if (v == null || (i && cur.length && addMonths(rows[i - 1].month, 1) !== r.month)) { if (cur.length) out.push(cur); cur = []; }
+        if (v != null) cur.push([tnum(r.month), v]); }); if (cur.length) out.push(cur);
+        return out.map(function (p) { return { pts: p, color: color, width: 2 }; }); };
+      var my = {}; D.mpob.forEach(function (r) { my[r.month] = r.stock / 1e6; });
+      var both = R.filter(function (r) { return my[r.month] != null; });
+      MiniChart.draw($('cIdStock'), { height: 230, xLabel: mm, yFmt: function (v) { return v.toFixed(1); }, series: runs(both, function (r) { return r.stock == null ? null : r.stock / 1e3 + my[r.month]; }, 'var(--muted)').concat(
+        runs(R, function (r) { return r.stock == null ? null : r.stock / 1e3; }, 'var(--accent)'), [
+        { pts: D.mpob.filter(function (r) { return r.month >= R[0].month; }).map(function (r) { return [tnum(r.month), r.stock / 1e6]; }), color: 'var(--blue)', width: 2 }]) });
+      MiniChart.draw($('cIdUse'), { height: 230, xLabel: mm, yFmt: function (v) { return v.toFixed(1); }, series: runs(R, function (r) { return r.prod / 1e3; }, 'var(--accent)').concat(runs(R, function (r) { return r.exp / 1e3; }, 'var(--blue)'), runs(R, function (r) { return r.dom / 1e3; }, 'var(--gold)')) });
+      var l = R[R.length - 1], pm = by[addMonths(l.month, -1)], mL = D.mpob[D.mpob.length - 1], cmb = my[l.month];
+      $('idText').textContent = 'GAPKI monthly balance for Indonesia, the largest producer, in thousand tonnes (CPO plus palm kernel oil). Latest is ' + ml(l.month) + ': stocks ' +
+        (pm ? (l.stock < pm.stock ? 'fell ' : 'rose ') + k0(Math.abs(l.stock - pm.stock)) + ' to ' : '') + k0(l.stock) + (cmb != null ? ', and with Malaysia the two hold ' + (l.stock / 1e3 + cmb).toFixed(2) + ' Mt' : '') +
+        '. GAPKI publishes about two months after the month, so it runs behind Malaysia (' + ml(mL.month) + ').';
+      $('idSrc').innerHTML = 'Source: <a href="' + l.src + '">GAPKI, ' + ml(l.month) + ' release</a>; earlier months from the monthly GAPKI releases since ' + ml(R[0].month) + ' (GAPKI published nothing for Nov–Dec 2025 and no January 2026 stock figure, so those show as gaps). More on the <a href="../indonesia/">Indonesia page</a>.';
+    }).catch(function (e) { $('iTable').innerHTML = '<tr><td colspan="8">Indonesia data could not be loaded (' + e.message + ').</td></tr>'; });
   }
 
   function render(D) {

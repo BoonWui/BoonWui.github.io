@@ -1,0 +1,37 @@
+name: Restart skipped jobs
+
+# GitHub sometimes skips a scheduled run without telling anyone. Every hour this starts any job whose
+# latest slot (75 minutes to 4 hours ago) never ran, and logs it to data/watchdog.json for the status page.
+on:
+  schedule:
+    - cron: "50 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: watchdog
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install requests croniter
+      - run: python scripts/watchdog.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Save the restart log
+        run: |
+          if [ -z "$(git status --porcelain data/watchdog.json)" ]; then echo "nothing restarted"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add data/watchdog.json
+          git commit -m "Watchdog: restarted skipped jobs"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; sleep 15; done
