@@ -69,6 +69,9 @@
   .edtag:empty { display: none; }
   tr.est td { background: var(--accent-soft); font-style: italic; }
   tr.est small { color: var(--ink-2); font-style: normal; }
+  .hv-tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font: 12.5px/1.45 var(--mono); box-shadow: 0 4px 14px rgba(0,0,0,.12); white-space: nowrap; z-index: 3; }
+  .hv-tip b { font-family: var(--body); }
+  .hv-tip i { display: inline-block; width: 9px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
   .edbanner[hidden], .nowbox[hidden] { display: none; }
   .edbanner b { font-family: var(--display); font-size: 17px; }
   .edbanner a { color: var(--accent); font-weight: 600; }
@@ -198,6 +201,12 @@
   <section class="block" id="year" hidden>
     <div class="sh"><h2 id="yHead">This year so far</h2><p id="yText"></p></div>
     <div class="table-wrap"><table><thead><tr><th>Thousand tonnes</th><th>Production so far</th><th>vs same months last year</th><th>Full-year projection</th><th>Last year</th><th>Change</th><th>Opening stocks</th><th>Total supply, projected</th><th>vs last year</th></tr></thead><tbody id="yTable"></tbody></table></div>
+    <section class="card">
+      <h3>Malaysia + Indonesia by calendar year, Mt</h3>
+      <p>Both countries added together, January to December. Consumption is domestic use (food, biodiesel, oleochemicals); exports are not included. End-stocks are at 31 December. The current year (lighter bars) is our projection, built the same way as the table above.</p>
+      <div class="legend"><span><i style="background:var(--accent)"></i>Production</span><span><i style="background:var(--gold)"></i>Consumption</span><span><i style="background:var(--blue)"></i>End-stocks</span><span><i style="background:var(--ink-2);opacity:.45"></i>Projection</span></div>
+      <svg class="chart" id="cYear" role="img" aria-label="Malaysia plus Indonesia production, consumption and end-stocks by calendar year"></svg>
+    </section>
     <p class="note" id="yNote"></p>
   </section>
 
@@ -480,7 +489,87 @@
       (id ? 'Indonesia’s ' + y0 + ' total and year-end stocks are from GAPKI’s annual release (its monthly releases skip November–December ' + y0 + '); its imports are a few thousand tonnes a year and left out. ' : '') +
       'Malaysia is MPOB palm oil; Indonesia is GAPKI CPO plus palm kernel oil, so the two are not quite like for like. USDA’s season forecasts (October–September years, palm oil only) are on the <a href="../world-demand/">World Demand page</a>.';
     $('year').hidden = false;
+
+    // yearly chart: calendar-year production, consumption (domestic use) and end-stocks, both countries added (Mt)
+    // Indonesia's past years come from GAPKI's annual releases (CPO + PKO); Malaysia's from MPOB's monthly figures.
+    var GAPKI_ANNUAL = { '2022': { prod: 51249, dom: 21240, stock: 3565 }, '2023': { prod: 54840, dom: 23130, stock: 3146 },
+      '2024': { prod: 52762, dom: 23859, exp: 29535, stock: 2577 }, '2025': { prod: 56553, dom: 24772, exp: 32343, stock: 2068 } };
+    // a whole year: actual months, then forecasts, then last year's months x this year's change so far (per item)
+    function projYear(get, keys, fc, lyTotals) {
+      var lm = 0; for (var q = 1; q <= 12; q++) if (get(mo(y1, q))) lm = q;
+      var out = { rem: {}, last: lm };
+      keys.forEach(function (k) {
+        var ytd = 0, ytdP = 0, known = 0, miss = 0;
+        for (var a = 1; a <= lm; a++) { var r = get(mo(y1, a)), p = get(mo(y0, a)); ytd += r[k] || 0; if (p && p[k] != null) ytdP += p[k]; }
+        for (var b = 1; b <= 12; b++) { var p2 = get(mo(y0, b)); if (p2 && p2[k] != null) known += p2[k]; else miss++; }
+        var fill = miss && lyTotals && lyTotals[k] != null ? (lyTotals[k] - known) / miss : 0, ratio = ytdP ? ytd / ytdP : 1, tot = ytd;
+        var rem = 0;
+        for (var c = lm + 1; c <= 12; c++) { var f = fc[mo(y1, c)], v; if (f && f[k] != null) v = f[k]; else { var p3 = get(mo(y0, c)); v = (p3 && p3[k] != null ? p3[k] : fill) * ratio; } tot += v; rem += v; }
+        out[k] = tot; out.rem[k] = rem;
+      });
+      return out;
+    }
+    var myGet = function (m) { var r = myB[m]; return r ? { prod: r.prod / 1e3, imp: r.imp / 1e3, exp: r.exp / 1e3, dom: r.dom / 1e3 } : null; };
+    var myFc = {}; if (NC) myFc[NC.month] = { prod: NC.est.prod / 1e3, imp: NC.est.imp / 1e3, exp: NC.est.exp / 1e3, dom: NC.est.dom / 1e3 };
+    var myP = projYear(myGet, ['prod', 'imp', 'exp', 'dom'], myFc, null);
+    // year-end stocks: the latest reported stock plus the projected balance of the months after it
+    myP.stock = myB[mo(y1, myP.last)].stock / 1e3 + myP.rem.prod + myP.rem.imp - myP.rem.exp - myP.rem.dom;
+    var idGet = function (m) { var r = idB[m]; return r && r.prod != null ? { prod: r.prod, exp: r.exp, dom: r.dom } : null; };
+    var idA0 = GAPKI_ANNUAL[y0], idP = projYear(idGet, ['prod', 'exp', 'dom'], {}, idA0);
+    var idS = idB[mo(y1, idP.last)];
+    idP.stock = (idS && idS.stock != null ? idS.stock : 0) + idP.rem.prod - idP.rem.exp - idP.rem.dom;
+    var years = [], YR = [];
+    for (var yy = Y - 4; yy <= Y; yy++) years.push(String(yy));
+    years.forEach(function (yk) {
+      var myA = { prod: 0, dom: 0, n: 0 };
+      M.forEach(function (r) { if (r.month.slice(0, 4) === yk) { myA.prod += r.prod / 1e3; myA.dom += r.dom / 1e3; myA.n++; } });
+      myA.stock = myB[yk + '-12'] ? myB[yk + '-12'].stock / 1e3 : null;
+      var proj = yk === y1;
+      var a = proj ? { prod: myP.prod, dom: myP.dom, stock: myP.stock } : (myA.n === 12 ? myA : null);
+      var b = proj ? idP : GAPKI_ANNUAL[yk];
+      if (!a || !b) return;
+      YR.push({ y: yk, proj: proj, my: a, id: b, prod: (a.prod + b.prod) / 1e3, dom: (a.dom + b.dom) / 1e3, stock: (a.stock + b.stock) / 1e3 });
+    });
+    var off = { prod: -0.27, dom: 0, stock: 0.27 }, col = { prod: 'var(--accent)', dom: 'var(--gold)', stock: 'var(--blue)' }, nm = { prod: 'Production', dom: 'Consumption', stock: 'End-stocks' };
+    var bars = [];
+    YR.forEach(function (r) { ['prod', 'dom', 'stock'].forEach(function (k) {
+      bars.push({ x: +r.y + off[k], y: r[k], color: col[k], opacity: r.proj ? 0.5 : 1, title: r.y + (r.proj ? ' projected' : '') + ' ' + nm[k] + ': ' + r[k].toFixed(1) + ' Mt' }); }); });
+    var svgY = $('cYear');
+    MiniChart.draw(svgY, { height: 260, bars: bars, barW: 0.24, barPad: 0.1, xLabel: function () { return ''; }, yFmt: function (v) { return v.toFixed(0); } });
+    // year labels under each group (same x mapping as the chart helper: 58px left, 12px right margin, 640 wide)
+    if (YR.length) {
+      var bx0 = +YR[0].y - 0.27 - 0.12 - 0.1, bx1 = +YR[YR.length - 1].y + 0.27 + 0.12 + 0.1, Xp = function (v) { return 58 + (v - bx0) / (bx1 - bx0) * (640 - 70); };
+      svgY.querySelectorAll('text').forEach(function (t) { if (t.getAttribute('y') === String(260 - 8) && t.textContent === '') t.remove(); });
+      YR.forEach(function (r) { var tx = document.createElementNS('http://www.w3.org/2000/svg', 'text'); tx.setAttribute('x', Xp(+r.y).toFixed(1)); tx.setAttribute('y', 252); tx.setAttribute('text-anchor', 'middle'); tx.textContent = r.y + (r.proj ? ' (proj.)' : ''); svgY.appendChild(tx); });
+      hoverChart(svgY, YR.map(function (r) { return +r.y; }), function (i) { var r = YR[i];
+        var line = function (k) { return '<div><i style="background:' + col[k] + '"></i>' + nm[k] + ' ' + r[k].toFixed(1) + ' Mt <small>(MY ' + (r.my[k] / 1e3).toFixed(1) + ' · ID ' + (r.id[k] / 1e3).toFixed(1) + ')</small></div>'; };
+        return '<b>' + r.y + (r.proj ? ' · projection' : '') + '</b>' + line('prod') + line('dom') + line('stock'); }, 640, [bx0, bx1]);
+    }
   }
+
+  // hover read-out for a MiniChart: a guide line and a box with the nearest month's values.
+  // xs: the x values (same units the chart was drawn with); label(i) returns the box's HTML. Works with mouse and touch.
+  function hoverChart(svg, xs, label, W, dom) {
+    W = W || 640; var ml0 = 58, mr0 = 12, x0 = dom ? dom[0] : Math.min.apply(null, xs), x1 = dom ? dom[1] : Math.max.apply(null, xs);
+    var card = svg.parentNode; card.style.position = 'relative'; card.style.overflow = 'hidden';
+    var tip = card.querySelector('.hv-tip') || card.appendChild(Object.assign(document.createElement('div'), { className: 'hv-tip' })); tip.hidden = true;
+    var NS = 'http://www.w3.org/2000/svg', vb = svg.viewBox.baseVal, H = vb && vb.height ? vb.height : 260;
+    var ln = document.createElementNS(NS, 'line'); ln.setAttribute('y1', 14); ln.setAttribute('y2', H - 28); ln.setAttribute('style', 'stroke:var(--ink-2);stroke-width:1;stroke-dasharray:3 3'); ln.style.display = 'none'; svg.appendChild(ln);
+    function at(ev) {
+      var r = svg.getBoundingClientRect(), vx = (ev.clientX - r.left) / r.width * W, t = x0 + (vx - ml0) / (W - ml0 - mr0) * (x1 - x0), best = 0;
+      xs.forEach(function (x, i) { if (Math.abs(x - t) < Math.abs(xs[best] - t)) best = i; });
+      var html = label(best); if (!html) { hide(); return; }
+      var px = ml0 + (xs[best] - x0) / (x1 - x0 || 1) * (W - ml0 - mr0);
+      ln.setAttribute('x1', px); ln.setAttribute('x2', px); ln.style.display = '';
+      tip.innerHTML = html; tip.hidden = false;
+      var cr = card.getBoundingClientRect(), left = r.left - cr.left + px / W * r.width + 12, top = r.top - cr.top + 10;
+      if (left + tip.offsetWidth > card.clientWidth - 4) left -= tip.offsetWidth + 24;
+      tip.style.left = Math.max(4, left) + 'px'; tip.style.top = top + 'px';
+    }
+    function hide() { tip.hidden = true; ln.style.display = 'none'; }
+    svg.addEventListener('pointermove', at); svg.addEventListener('pointerdown', at); svg.addEventListener('pointerleave', hide);
+  }
+  var tipRow = function (color, name, v, est) { return '<div><i style="background:' + color + '"></i>' + name + ' ' + (v == null ? '–' : v.toFixed(2) + ' Mt') + (est ? ' <small>(est.)</small>' : '') + '</div>'; };
 
   function render(D) {
     var P = D.prices, L = P[P.length - 1], O = D.oni, o = O[O.length - 1], M = D.mpob, mL = M[M.length - 1];
