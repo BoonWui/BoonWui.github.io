@@ -116,7 +116,7 @@ def oer(old):
     H = {**UA, "X-Requested-With": "XMLHttpRequest"}          # the header MPOB's own page sends with this request
     months = []
     y, m = NOW.year, NOW.month
-    for _ in range(36 if not have else 4):
+    for _ in range(36 if not have or not any("st" in v for v in have.values()) else 4):
         months.append((y, m))
         m -= 1
         if m == 0:
@@ -135,7 +135,8 @@ def oer(old):
         reg = {"pm": [s for s in st if s["negeri"] not in (SABAH, SARAWAK)], "sabah": [s for s in st if s["negeri"] == SABAH], "sarawak": [s for s in st if s["negeri"] == SARAWAK]}
         rec = {"oer": {"my": p["oer_malaysia"], "pm": p["oer_peninsular"], "sabah": p["oer_sabah"], "sarawak": p["oer_sarawak"]}, "mills": p.get("mill_count"),
                "cpo": {k: round(sum(s["cpo_proc"] or 0 for s in v)) for k, v in reg.items()},
-               "ffb": {k: round(sum(s["ffb_proc"] or 0 for s in v)) for k, v in reg.items()}}
+               "ffb": {k: round(sum(s["ffb_proc"] or 0 for s in v)) for k, v in reg.items()},
+               "st": {s["negeri"]: [s["oer_cpo"], round(s["cpo_proc"] or 0)] for s in st}}   # by state: OER %, CPO tonnes
         have[f"{y}-{m:02d}"] = rec
         time.sleep(1.2)
     return dict(sorted(have.items()))
