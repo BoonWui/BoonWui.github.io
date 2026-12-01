@@ -65,6 +65,8 @@
   .eds select { width: auto; padding: 5px 8px; font-size: 14px; }
   .eds a { color: var(--accent); font-weight: 600; }
   .edbanner { background: color-mix(in srgb, var(--gold) 16%, var(--surface)); border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); border-radius: 12px; padding: 12px 16px; font-size: 14.5px; display: grid; gap: 4px; }
+  .edtag { display: inline-block; vertical-align: middle; font: 700 15px var(--body); color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 99px; padding: 4px 12px; margin-left: 6px; white-space: nowrap; }
+  .edtag:empty { display: none; }
   .edbanner[hidden], .nowbox[hidden] { display: none; }
   .edbanner b { font-family: var(--display); font-size: 17px; }
   .edbanner a { color: var(--accent); font-weight: 600; }
@@ -79,7 +81,7 @@
   <p class="disclaimer" role="note"><b>Disclaimer:</b> Data may be delayed, incomplete or inaccurate. For education and research only. Use at your own risk. <b>Not financial advice.</b></p>
   <header style="display:grid;gap:8px">
     <span class="asof" id="asof">Loading data…</span>
-    <h1>Palm Oil Market Monitor</h1>
+    <h1>Palm Oil Market Monitor <span class="edtag" id="edTag"></span></h1>
     <p class="lede">A monthly palm oil report built only from public data, refreshed automatically. It covers what moved, which factors point up or down, how Malaysian supply and demand stand, what stocks imply for price, and what El Niño means for output over the next nine months.</p>
     <div class="eds"><label for="edSel">Edition</label><select id="edSel" aria-label="Report edition"><option value="">Latest</option></select><a href="archive/">Past reports and how their calls turned out →</a><a href="../mpob-nowcast/">Next MPOB report countdown →</a><a href="../weather-monitor/">Rainfall in the palm belts →</a><a href="../energy-monitor/">POGO and the ringgit →</a></div>
   </header>
@@ -220,6 +222,7 @@
   var OILS = [['palm','Palm oil'],['soy','Soybean oil'],['sun','Sunflower oil'],['rape','Rapeseed oil'],['coco','Coconut oil'],['brent','Brent crude ($/bbl)']];
   var $ = function (id) { return document.getElementById(id); };
   var tnum = function (m) { var p = m.split('-'); return +p[0] + (+p[1] - 1) / 12; };
+  var MONF = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var ml = function (m) { var p = m.split('-'); return MON[+p[1] - 1] + ' ' + p[0]; };
   var mshort = function (m) { var p = m.split('-'); return MON[+p[1] - 1] + ' ' + p[0].slice(2); };
   var yl = function (v) { return String(Math.floor(v + 1e-6)); };
@@ -291,6 +294,8 @@
     var oniBy = {}; O.forEach(function (r) { oniBy[r.year + '-' + ('0' + r.i).slice(-2)] = r.anom; });
     var last5 = P.filter(function (r) { return r.month > addMonths(L.month, -60); });
     var ago = function (k) { return byP[addMonths(L.month, -k)] || {}; };
+    var edM = ED || (mL.month > L.month ? mL.month : L.month);
+    $('edTag').textContent = MONF[+edM.slice(5) - 1] + ' ' + edM.slice(0, 4) + ' edition';
     $('asof').textContent = 'Prices to ' + ml(L.month) + ' · El Niño to ' + o.season + ' ' + o.year + ' · Malaysia to ' + ml(mL.month);
     $('wbUpd').textContent = 'File updated ' + D.sources.world_bank_updated + '.';
 
