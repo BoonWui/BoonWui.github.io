@@ -28,6 +28,8 @@ jobs:
       - run: python scripts/build_palm_notes.py
         env:
           PALM_NOTES_PASSWORD: ${{ secrets.PALM_NOTES_PASSWORD }}   # page data is published only in encrypted form
+      - name: Palm Supply & Policy data (MPOB OER, World Bank fertiliser, SEA origins, GAPKI destinations, Malaysia duty)
+        run: pip install pypdf openpyxl && python scripts/update_palm_supply.py || echo "::warning::palm supply data failed; page keeps the last data"
       - name: Save today's estimates (for the track record)
         run: python scripts/log_estimates.py || echo "::warning::estimate log failed"
       - name: Warn if the password secret is missing
@@ -38,7 +40,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/palm_surveys_log.json data/palm_month_estimate.json data/gapki_indonesia.csv data/estimate_log.json data/indonesia_ref_forecast.json data/indonesia_ref_log.json
+          git add data/palm_surveys_log.json data/palm_month_estimate.json data/gapki_indonesia.csv data/estimate_log.json data/palm_supply.json data/indonesia_ref_forecast.json data/indonesia_ref_log.json
           if [ -f data/palm_notes.enc.json ]; then git add data/palm_notes.enc.json; fi
           if git diff --cached --quiet; then echo "No change."; exit 0; fi
           git commit -m "Update palm daily notes"
