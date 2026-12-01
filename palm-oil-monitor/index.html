@@ -106,6 +106,7 @@
       <li><a href="#spreads">Spreads</a></li>
       <li><a href="#malaysia">Malaysia</a></li>
       <li><a href="#indonesia">Indonesia</a></li>
+      <li><a href="#year">Year so far</a></li>
       <li><a href="#valuation">Valuation</a></li>
       <li><a href="#elnino">El Niño</a></li>
       <li><a href="#sources">Sources</a></li>
@@ -192,6 +193,12 @@
       </section>
     </div>
     <p class="note" id="idSrc"></p>
+  </section>
+
+  <section class="block" id="year" hidden>
+    <div class="sh"><h2 id="yHead">This year so far</h2><p id="yText"></p></div>
+    <div class="table-wrap"><table><thead><tr><th>Thousand tonnes</th><th>Production so far</th><th>vs same months last year</th><th>Full-year projection</th><th>Last year</th><th>Change</th><th>Opening stocks</th><th>Total supply, projected</th><th>vs last year</th></tr></thead><tbody id="yTable"></tbody></table></div>
+    <p class="note" id="yNote"></p>
   </section>
 
   <section class="block" id="valuation">
@@ -400,7 +407,79 @@
         'We tested simpler and fancier rules (adding Malaysia’s month-on-month change, last year’s seasonal pattern) on GAPKI’s own history since 2021, leaving out the 2022 export ban; these were the most accurate. ' +
         'The ± is an 80% range from those tests: exports are the hard part (they swing about ' + Math.round(rmse(err[1].exp) * 100) + '% a month), so the stock estimate is only good to about ±' + k0(EST[0].rng.stock) + ' kt one month ahead' + (EST[1] ? ' and ±' + k0(EST[1].rng.stock) + ' kt two months ahead' : '') + '. They are replaced as soon as GAPKI publishes. ' : '';
       $('idSrc').innerHTML = est + 'Source: <a href="' + last.src + '">GAPKI, ' + ml(last.month) + ' release</a>; earlier months from the monthly GAPKI releases since ' + ml(R[0].month) + ' (some months were never published or lack a figure, so those show as gaps). More on the <a href="../indonesia/">Indonesia page</a>.';
+      try { yearTracker(D, R, EST); } catch (e) { console.error(e); }
     }).catch(function (e) { $('iTable').innerHTML = '<tr><td colspan="8">Indonesia data could not be loaded (' + e.message + ').</td></tr>'; });
+  }
+
+  // ---------- the year so far: Malaysia + Indonesia production and total supply (kt) ----------
+  // GAPKI's annual release (CPO + PKO, kt), used where monthly releases are missing (Nov-Dec 2025) and for year-end stocks.
+  var GAPKI_YEAR = { '2024': { prod: 52762, stock: 2577 }, '2025': { prod: 56553, stock: 2068 } };
+  function yearTracker(D, R, EST) {
+    var M = D.mpob, mL = M[M.length - 1], Y = +mL.month.slice(0, 4), y0 = String(Y - 1), y1 = String(Y);
+    var mo = function (y, m) { return y + '-' + ('0' + m).slice(-2); };
+    var k0 = function (v) { return v == null || !isFinite(v) ? '–' : Math.round(v).toLocaleString(); };
+    var pct = function (a, b) { if (!b || a == null) return { t: '–', c: '' }; var v = Math.round((a / b - 1) * 1000) / 10; return { t: (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + '%', c: v >= 0 ? 'pos' : 'neg' }; };
+    var sq = function (a) { return Math.sqrt(a.reduce(function (s, x) { return s + x * x; }, 0)); };
+
+    // Malaysia (MPOB, tonnes -> kt)
+    var myB = {}; M.forEach(function (r) { myB[r.month] = r; });
+    var NC = (D.nowcastLog || []).filter(function (e) { return e.month === addMonths(mL.month, 1); }).pop() || null;
+    function country(get, lastMonth, fc, lastYearTotal, open, openPrev, impOf) {
+      // get(month) -> {prod, imp} actual or null; fc: {month: {prod, rng, imp}}; lastYearTotal: full prior-year production
+      var lm = +lastMonth.slice(5), ytd = 0, ytdP = 0, imp = 0, impP = 0, n = 0;
+      for (var m = 1; m <= lm; m++) { var a = get(mo(y1, m)), b = get(mo(y0, m)); if (a && a.prod != null) { ytd += a.prod; imp += a.imp || 0; n++; } if (b && b.prod != null) ytdP += b.prod; if (b) impP += b.imp || 0; }
+      var ratio = ytdP ? ytd / ytdP : 1, proj = ytd, rng = [], used = [], impProj = imp, lyRest = 0;
+      // last year's months after lastMonth (monthly where published, else the annual total minus the published months)
+      var lyKnown = 0, lyMissing = [];
+      for (var k = 1; k <= 12; k++) { var b2 = get(mo(y0, k)); if (b2 && b2.prod != null) lyKnown += b2.prod; else lyMissing.push(k); }
+      var lyFill = lyMissing.length && lastYearTotal ? (lastYearTotal - lyKnown) / lyMissing.length : 0;
+      var ly = function (k) { var b3 = get(mo(y0, k)); return b3 && b3.prod != null ? b3.prod : lyFill; };
+      for (var j = lm + 1; j <= 12; j++) {
+        var key = mo(y1, j), f = fc[key];
+        if (f) { proj += f.prod; rng.push(f.rng); impProj += f.imp || 0; used.push(ml(key) + ' forecast'); }
+        else { var v = ly(j) * ratio; proj += v; rng.push(v * 0.09); impProj += impOf ? impOf(j) : 0; used.push(ml(key) + ' = ' + ml(mo(y0, j)).slice(0, 3) + ' ' + y0 + ' × year-to-date change'); }
+      }
+      var total = lastYearTotal || (function () { var s = 0; for (var q = 1; q <= 12; q++) { var b4 = get(mo(y0, q)); s += b4 && b4.prod != null ? b4.prod : 0; } return s; })();
+      var impLY = 0; for (var q2 = 1; q2 <= 12; q2++) { var b5 = get(mo(y0, q2)); impLY += b5 ? b5.imp || 0 : 0; }
+      return { ytd: ytd, ytdP: ytdP, n: n, last: lastMonth, proj: proj, rng: sq(rng), total: total, open: open, openPrev: openPrev,
+        supply: open + proj + impProj, supplyPrev: openPrev != null ? openPrev + total + impLY : null, used: used };
+    }
+    var fcMY = {}; if (NC) fcMY[NC.month] = { prod: NC.est.prod / 1e3, rng: (NC.range80.prod[1] - NC.range80.prod[0]) / 2e3, imp: NC.est.imp / 1e3 };
+    var my = country(function (m) { var r = myB[m]; return r ? { prod: r.prod / 1e3, imp: r.imp / 1e3 } : null; }, mL.month, fcMY, null,
+      myB[mo(y0, 12)] ? myB[mo(y0, 12)].stock / 1e3 : null, myB[mo(Y - 2, 12)] ? myB[mo(Y - 2, 12)].stock / 1e3 : null,
+      function (j) { var r = myB[mo(y0, j)]; return r ? r.imp / 1e3 : 0; });
+    // Indonesia (GAPKI, kt; imports are tiny and not in the monthly data)
+    var idB = {}; R.forEach(function (r) { idB[r.month] = r; });
+    var idLast = R.filter(function (r) { return r.prod != null && r.month.slice(0, 4) === y1; }).pop();
+    // full-year total: Indonesia's remaining months use last year's months x this year's change so far, not the monthly
+    // estimates above (those hold the last month flat, fine one month ahead but it overstates a whole quarter)
+    var fcID = {};
+    var GY0 = GAPKI_YEAR[y0], GY1 = GAPKI_YEAR[String(Y - 2)];
+    var id = idLast ? country(function (m) { var r = idB[m]; return r && r.prod != null ? { prod: r.prod } : null; }, idLast.month, fcID, GY0 ? GY0.prod : null,
+      GY0 ? GY0.stock : (idB[mo(y0, 12)] || {}).stock, GY1 ? GY1.stock : null, null) : null;
+
+    var row = function (name, c, sub) {
+      var a = pct(c.ytd, c.ytdP), b = pct(c.proj, c.total), s = pct(c.supply, c.supplyPrev);
+      return '<tr' + (sub ? '' : ' style="font-weight:700"') + '><td>' + name + '</td><td>' + k0(c.ytd) + '<br><small>Jan–' + ml(c.last).slice(0, 3) + '</small></td><td class="' + a.c + '">' + a.t + '</td>' +
+        '<td>' + k0(c.proj) + '<br><small>±' + k0(c.rng) + '</small></td><td>' + k0(c.total) + '</td><td class="' + b.c + '">' + b.t + '</td>' +
+        '<td>' + k0(c.open) + '</td><td>' + k0(c.supply) + '</td><td class="' + s.c + '">' + s.t + '</td></tr>';
+    };
+    var h = row('Malaysia', my, true);
+    if (id) {
+      h += row('Indonesia', id, true);
+      var both = { ytd: my.ytd + id.ytd, ytdP: my.ytdP + id.ytdP, last: my.last < id.last ? my.last : id.last, proj: my.proj + id.proj, rng: Math.sqrt(my.rng * my.rng + id.rng * id.rng),
+        total: my.total + id.total, open: my.open + id.open, supply: my.supply + id.supply, supplyPrev: my.supplyPrev != null && id.supplyPrev != null ? my.supplyPrev + id.supplyPrev : null };
+      both.ytd = null; both.ytdP = null;   // different months published: no like-for-like year-to-date sum
+      h += row('Both', both, false).replace('<td>–<br><small>Jan–' + ml(both.last).slice(0, 3) + '</small></td>', '<td>–<br><small>months differ</small></td>');
+    }
+    $('yTable').innerHTML = h;
+    $('yHead').textContent = y1 + ' so far: production and total supply';
+    $('yText').textContent = 'Running totals for ' + y1 + ' in thousand tonnes, with a full-year projection: published months, then our forecasts, then last year’s remaining months scaled by this year’s change so far. Total supply is stocks at the end of ' + y0 + ' plus ' + y1 + ' production plus imports.';
+    $('yNote').innerHTML = '<b>How the projection is built.</b> Malaysia: ' + my.used.join('; ') + '. ' + (id ? 'Indonesia: ' + id.used.join('; ') + ' (not the monthly estimates in the Indonesia table, which hold the latest month flat: fine one month ahead, too high for a whole quarter when that month was a record). ' : '') +
+      '± is an 80% range (the forecast months’ ranges combined; about ±9% a month for months further out). ' +
+      (id ? 'Indonesia’s ' + y0 + ' total and year-end stocks are from GAPKI’s annual release (its monthly releases skip November–December ' + y0 + '); its imports are a few thousand tonnes a year and left out. ' : '') +
+      'Malaysia is MPOB palm oil; Indonesia is GAPKI CPO plus palm kernel oil, so the two are not quite like for like. USDA’s season forecasts (October–September years, palm oil only) are on the <a href="../world-demand/">World Demand page</a>.';
+    $('year').hidden = false;
   }
 
   function render(D) {
