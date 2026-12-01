@@ -1,4 +1,44 @@
 month,production_cpo_pko_kt,cpo_kt,exports_kt,domestic_kt,end_stocks_kt,source,note
+2021-03,4020,,3232,1589,3267,https://gapki.id/news/2021/06/22/harga-bertahan-tinggi-produksi-seret/,Backfilled from the April 2021 release (prior month)
+2021-04,4097,,2636,1590,3144,https://gapki.id/news/2021/06/22/harga-bertahan-tinggi-produksi-seret/,Backfilled
+2021-05,4354,3966,2952,1645,2884,https://gapki.id/news/2021/07/14/nilai-ekspor-mencapai-rekor-tertinggi/,Backfilled; exports from the June release (June was 926 lower)
+2021-06,4908,4482,2026,1584,4150,https://gapki.id/news/2021/08/23/produksi-mulai-naik-stok-menunjukkan-pemulihan/,Backfilled
+2021-07,4441,4056,2742,1444,4549,https://gapki.id/news/2021/09/11/ekspor-kembali-bergairah/,Backfilled
+2021-08,4618,4218,,1465,3433,https://gapki.id/news/2021/10/08/ekspor-melonjak-akibat-krisis-energi-di-india-china/,Backfilled; exports not stated
+2021-09,,4176,2983,1475,,https://gapki.id/news/2021/11/11/produksi-rendah-harga-minyak-sawit-bertahan-tinggi/,Backfilled; exports from the October release (October was 230 higher)
+2021-10,4040,,3213,1499,,https://gapki.id/news/2021/12/19/harga-bertahan-tinggi-ekspor-2021-berpeluang-capai-lebih-us-35-miliar/,Backfilled
+2022-01,4228,3863,2179,1497,,https://gapki.id/news/2022/03/14/produksi-turun-dorong-harga-naik/,Backfilled; domestic from the January 2023 release
+2022-02,3834,3505,2098,1377,5051,https://gapki.id/news/2022/04/20/produksi-masih-lesu-harga-bertahan-tinggi/,Backfilled; PKO 329 per the March release
+2022-03,4150,3782,2018,1507,5683,https://gapki.id/news/2022/05/19/produksi-stok-meningkat/,Backfilled
+2022-04,4255,3882,2089,1751,6103,https://gapki.id/news/2022/06/24/ekspor-masih-rendah-stok-meningkat/,Backfilled
+2022-05,,,678,1610,7233,https://gapki.id/news/2022/08/11/ekspor-mulai-naik-stok-masih-tinggi/,Backfilled; export ban month; domestic from the June release (June was 225 higher)
+2022-06,3619,3297,2334,1835,6688,https://gapki.id/news/2022/08/11/ekspor-mulai-naik-stok-masih-tinggi/,Backfilled; stock 6688 per the July release
+2022-07,3803,3465,2705,,5905,https://gapki.id/news/2022/09/15/ekspor-naik-stok-dalam-negeri-mulai-menurun/,Backfilled
+2022-08,,,,1841,4036,https://gapki.id/news/2022/11/21/ekspor-turun-stok-bertahan/,Backfilled from the September release (prior month)
+2022-09,4987,4545,3183,1821,4025,https://gapki.id/news/2022/11/21/ekspor-turun-stok-bertahan/,Backfilled; exports from the October release
+2022-10,5000,4554,3654,2000,3376,https://gapki.id/news/2022/12/15/ekspor-naik-stok-mulai-normal/,Backfilled
+2022-12,,4300,2754,1936,3565,https://gapki.id/news/2023/03/27/kinerja-industri-minyak-sawit-januari-2023-produksi-stagnan-stok-turun/,Backfilled from the January 2023 release (prior month)
+2023-01,4262,3892,2946,1786,3100,https://gapki.id/news/2023/03/27/kinerja-industri-minyak-sawit-januari-2023-produksi-stagnan-stok-turun/,Backfilled; stock stated as about 3.1 Mt
+2023-02,,3883,,1803,2765,https://gapki.id/news/2023/05/12/produksi-membaik-stok-meningkat/,Backfilled from the March release (prior month)
+2023-03,4762,4349,,1812,3138,https://gapki.id/news/2023/05/12/produksi-membaik-stok-meningkat/,Backfilled
+2023-05,,,2230,1818,,https://gapki.id/news/2023/08/25/kinerja-industri-minyak-sawit-juni-2023-produksi-naik-stok-meningkat/,Backfilled from the June release (prior month)
+2023-06,4421,,3450,1963,,https://gapki.id/news/2023/08/25/kinerja-industri-minyak-sawit-juni-2023-produksi-naik-stok-meningkat/,Backfilled
+2023-07,4771,4357,3519,1757,,https://gapki.id/news/2023/09/29/kinerja-industri-minyak-sawit-juli-2023-ekspor-meningkat-stok-melemah/,Backfilled
+2023-08,4221,3855,2073,2037,3238,https://gapki.id/news/2023/10/27/kinerja-industri-sawit-agustus-2023-produksi-turun-konsumsi-dalam-negeri-tetap-naik-konsisten/,Backfilled; stock from the September release
+2023-09,4537,4143,2693,1979,3103,https://gapki.id/news/2023/11/21/kinerja-industri-sawit-september-2023-ekspor-olahan-sawit-naik-stok-menurun/,Backfilled
+2023-10,4953,4523,3001,2181,2874,https://gapki.id/news/2023/12/19/kinerja-industri-minyak-sawit-oktober-2023-produksi-konsumsi-dan-ekspor-naik/,Backfilled
+2023-12,,3996,2451,1995,3146,https://gapki.id/news/2024/03/31/ekspor-januari-ke-pakistan-eu-afrika-india-meningkat/,Backfilled from the January 2024 release (prior month)
+2024-01,4634,4232,2810,1942,3032,https://gapki.id/news/2024/03/31/ekspor-januari-ke-pakistan-eu-afrika-india-meningkat/,Backfilled; exports and stock as revised in the February release
+2024-02,4252,3883,2166,1864,3259,https://gapki.id/news/2024/05/01/produksi-ekspor-turun-stok-naik/,Backfilled
+2024-03,4493,4102,2560,1898,3300,https://gapki.id/news/2024/05/29/produksi-ekspor-hingga-konsumsi-cpo-meningkat-begini-kata-gapki/,Backfilled; stock from the April release
+2024-04,4508,4115,2178,1893,3741,https://gapki.id/news/2024/06/24/ekspor-turun-stok-meningkat/,Backfilled
+2024-05,4253,3885,1966,1943,4092,https://gapki.id/news/2024/07/30/produksi-ekspor-turun-stok-meningkat/,Backfilled
+2024-06,4045,3691,3385,1940,2818,https://gapki.id/news/2024/08/29/ekspor-melonjak-stok-turun/,Backfilled
+2024-07,3961,3617,2241,2030,2513,https://gapki.id/news/2024/09/25/produksi-turun-stok-kembali-turun/,Backfilled
+2024-08,4377,3986,2384,2060,2450,https://gapki.id/news/2024/10/22/produksi-ekspor-naik-stok-berkurang/,Backfilled
+2024-09,4415,4021,2260,1989,2622,https://gapki.id/news/2024/11/21/ekspor-menurun-stok-bertambah/,Backfilled; exports and stock as revised in the October release
+2024-10,4843,4423,2888,2083,2502,https://gapki.id/news/2024/12/24/produksi-dan-ekspor-naik-stok-berkurang/,Backfilled
+2024-11,4745,4333,2637,2030,2583,https://gapki.id/news/2025/01/24/produksi-dan-ekspor-turun-stok-meningkat/,Backfilled
 2025-01,4184,3828,1960,1871,2936,https://gapki.id/news/2025/03/27/konsumsi-ekspor-turun-stok-naik/,
 2025-02,4144,3789,2803,2030,2249,https://gapki.id/news/2025/04/30/sawit-februari-2025-produksi-turun-ekspor-melejit/,"Domestic restated as 2,083 in the March release"
 2025-03,4808,4391,2878,2146,2036,https://gapki.id/news/2025/05/31/stok-cpo-turun-produksi-dan-konsumsi-dalam-negeri-naik-tajam-di-maret-2025/,"Exports restated as 2,876 in the April release"
