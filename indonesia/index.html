@@ -94,7 +94,8 @@
 
   Promise.all([fetch('../data/gapki_indonesia.csv', { cache: 'no-cache' }).then(function (r) { return r.text(); }),
                fetch('../palm-oil-monitor/data.json', { cache: 'no-cache' }).then(function (r) { return r.json(); })]).then(function (res) {
-    var G = csv(res[0]).map(function (r) { return { m: r.month, prod: +r.production_cpo_pko_kt, cpo: +r.cpo_kt, exp: +r.exports_kt, dom: +r.domestic_kt, stock: r.end_stocks_kt === '' ? null : +r.end_stocks_kt, src: r.source, note: r.note }; });
+    var nv = function (x) { return x === '' || x == null ? null : +x; };
+    var G = csv(res[0]).map(function (r) { return { m: r.month, prod: nv(r.production_cpo_pko_kt), cpo: nv(r.cpo_kt), exp: nv(r.exports_kt), dom: nv(r.domestic_kt), stock: nv(r.end_stocks_kt), src: r.source, note: r.note }; });
     var by = {}; G.forEach(function (r) { by[r.m] = r; });
     var my = {}; res[1].mpob.forEach(function (r) { my[r.month] = r.stock / 1000; });
     var L = G[G.length - 1], prev = by[add(L.m, -1)], yago = by[add(L.m, -12)];
