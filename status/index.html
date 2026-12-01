@@ -88,6 +88,18 @@
     return Promise.all(urls.map(function (u) { return fetch('../' + u, { method: 'HEAD', cache: 'no-cache' }).then(function (r) { return r.ok ? null : u; }).catch(function () { return u; }); }))
       .then(function (down) { down = down.filter(function (u) { return u !== null; }); return [!down.length, (urls.length - down.length) + ' of ' + urls.length + ' pages OK' + (down.length ? '; down: ' + down.join(', ') : '')]; });
   }));
+  // skipped scheduled runs restarted by the hourly watchdog (data/watchdog.json; missing until the first restart)
+  check('Restart skipped jobs', null, Promise.all([
+    J('../data/watchdog.json').catch(function () { return { restarts: [] }; }),
+    J('https://api.github.com/repos/BoonWui/BoonWui.github.io/actions/workflows/watchdog.yml/runs?per_page=1').catch(function () { return {}; })
+  ]).then(function (x) {
+    var R = (x[0].restarts || []).filter(function (r) { return age(r.at) <= 7; }), run = (x[1].workflow_runs || [])[0];
+    var h = run ? age(run.created_at.replace('T', ' ').replace('Z', ' UTC')) * 24 : null;
+    var nm = function (w) { return w.replace(/^update-/, '').replace(/\.yml$/, '').replace(/-/g, ' '); };
+    var txt = (h == null ? 'watchdog not run yet' : 'last hourly check ' + (h < 1 ? Math.round(h * 60) + ' min' : h.toFixed(1) + ' h') + ' ago') + ' · ' +
+      (R.length ? R.length + ' restart' + (R.length > 1 ? 's' : '') + ' in 7 days: ' + R.slice(-4).reverse().map(function (r) { return nm(r.workflow) + ' (' + r.at.slice(5, 16) + (r.ok ? '' : ', FAILED') + ')'; }).join(', ') : 'no skipped runs in 7 days');
+    return [h == null ? 'warn' : h <= 3 && R.every(function (r) { return r.ok; }) ? true : 'warn', txt];
+  }));
   // the automatic update jobs: latest finished run of each
   check('Update jobs', null, J('https://api.github.com/repos/BoonWui/BoonWui.github.io/actions/runs?per_page=80').then(function (d) {
     var last = {}; (d.workflow_runs || []).forEach(function (r) { if (r.status === 'completed' && r.conclusion !== 'cancelled' && r.conclusion !== 'skipped' && !last[r.name]) last[r.name] = r.conclusion; });
