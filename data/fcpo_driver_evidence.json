@@ -1,45 +1,45 @@
 {
- "tested": "2026-11-27",
+ "tested": "2026-12-01",
  "weeks": 156,
- "from": "2023-12-08",
- "to": "2026-11-27",
- "months": 35,
- "r2_market": 0.2521811304992597,
+ "from": "2023-12-15",
+ "to": "2026-12-04",
+ "months": 34,
+ "r2_market": 0.25283947670055484,
  "rows": [
   {
    "id": "soy",
    "name": "Soybean oil price (CBOT)",
    "basis": "weekly returns",
-   "corr": 0.476,
-   "r2": 0.226
+   "corr": 0.477,
+   "r2": 0.227
   },
   {
    "id": "oil",
    "name": "Crude oil (Brent)",
    "basis": "weekly returns",
-   "corr": 0.289,
-   "r2": 0.083
+   "corr": 0.286,
+   "r2": 0.082
   },
   {
    "id": "myr",
    "name": "Ringgit (USD/MYR)",
    "basis": "weekly returns",
-   "corr": 0.075,
+   "corr": 0.077,
    "r2": 0.006
   },
   {
    "id": "prd",
    "name": "Malaysian production (MPOB)",
    "basis": "monthly change vs FCPO in the report month",
-   "corr": -0.401,
-   "r2": 0.161
+   "corr": -0.399,
+   "r2": 0.159
   },
   {
    "id": "stk",
    "name": "Malaysian stocks (MPOB)",
    "basis": "monthly change vs FCPO in the report month",
-   "corr": -0.227,
-   "r2": 0.051
+   "corr": -0.222,
+   "r2": 0.049
   },
   {
    "id": "exp",
