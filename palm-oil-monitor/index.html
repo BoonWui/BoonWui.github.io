@@ -295,7 +295,8 @@
     var last5 = P.filter(function (r) { return r.month > addMonths(L.month, -60); });
     var ago = function (k) { return byP[addMonths(L.month, -k)] || {}; };
     var edM = ED || (mL.month > L.month ? mL.month : L.month);
-    $('edTag').textContent = MONF[+edM.slice(5) - 1] + ' ' + edM.slice(0, 4) + ' edition';
+    var pubM = addMonths(edM, 1);
+    $('edTag').textContent = MONF[+pubM.slice(5) - 1] + ' ' + pubM.slice(0, 4) + ' edition · ' + MONF[+edM.slice(5) - 1] + ' data';
     $('asof').textContent = 'Prices to ' + ml(L.month) + ' · El Niño to ' + o.season + ' ' + o.year + ' · Malaysia to ' + ml(mL.month);
     $('wbUpd').textContent = 'File updated ' + D.sources.world_bank_updated + '.';
 
