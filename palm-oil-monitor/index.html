@@ -72,6 +72,13 @@
   .hv-tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font: 12.5px/1.45 var(--mono); box-shadow: 0 4px 14px rgba(0,0,0,.12); white-space: nowrap; z-index: 3; }
   .hv-tip b { font-family: var(--body); }
   .hv-tip i { display: inline-block; width: 9px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+  .glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: 10px; }
+  .glance a { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; display: grid; gap: 2px; color: var(--ink); text-decoration: none; min-width: 0; }
+  .glance a:hover { border-color: var(--accent); }
+  .glance .k { font-size: 12.5px; color: var(--ink-2); }
+  .glance .v { font: 700 22px/1.15 var(--display); }
+  .glance .s { font-size: 12.5px; color: var(--ink-2); }
+  .glance[hidden] { display: none; }
   .edbanner[hidden], .nowbox[hidden] { display: none; }
   .edbanner b { font-family: var(--display); font-size: 17px; }
   .edbanner a { color: var(--accent); font-weight: 600; }
@@ -91,6 +98,7 @@
     <div class="eds"><label for="edSel">Edition</label><select id="edSel" aria-label="Report edition"><option value="">Latest</option></select><a href="archive/">Past reports and how their calls turned out →</a><a href="../mpob-nowcast/">Next MPOB report countdown →</a><a href="../weather-monitor/">Rainfall in the palm belts →</a><a href="../energy-monitor/">POGO and the ringgit →</a></div>
   </header>
   <div class="edbanner" id="edBanner" hidden></div>
+  <div class="glance" id="glance" hidden aria-label="At a glance"><a id="gFcpo" href="../bmd-fcpo/" hidden></a><a id="gMy" href="#malaysia" hidden></a><a id="gId" href="#indonesia" hidden></a><a id="gYear" href="#year" hidden></a><a id="gWorld" href="#year" hidden></a><a id="gOni" href="#elnino" hidden></a></div>
 
   <section class="nowbox" id="nowBox" hidden aria-live="polite"></section>
 
@@ -195,6 +203,7 @@
         <svg class="chart" id="cIdUse" role="img" aria-label="Indonesian production, exports and domestic use"></svg>
       </section>
     </div>
+    <p class="note" id="idTrack" hidden></p>
     <p class="note" id="idSrc"></p>
   </section>
 
@@ -214,6 +223,7 @@
       <svg class="chart" id="cWorld" role="img" aria-label="World palm oil production by country, consumption and end-stocks by USDA season"></svg>
     </section>
     <p class="note" id="yNote"></p>
+    <p class="note" id="yTrack" hidden></p>
   </section>
 
   <section class="block" id="valuation">
@@ -387,31 +397,32 @@
       R.filter(function (r) { return r.prod != null; }).slice(-12).reverse().forEach(function (r) { var p = by[addMonths(r.month, -12)], a = yy(r.prod, p && p.prod), b = yy(r.exp, p && p.exp);
         h1 += '<tr><td>' + ml(r.month) + '</td><td>' + k0(r.prod) + '</td><td>' + k0(r.exp) + '</td><td>' + k0(r.dom) + '</td><td>' + k0(r.stock) + '</td><td>' + (r.stock == null || r.exp == null || r.dom == null ? '–' : (r.stock / (r.exp + r.dom)).toFixed(2)) + '</td><td class="' + a.c + '">' + a.t + '</td><td class="' + b.c + '">' + b.t + '</td></tr>'; });
       $('iTable').innerHTML = h1;
+      glance('Id', 'Indonesia stocks (GAPKI)', (last.stock / 1e3).toFixed(2) + ' Mt', 'end-' + ml(last.month).slice(0, 3) + (EST.length ? ' · ' + ml(EST[EST.length - 1].month).slice(0, 3) + ' est. ' + (EST[EST.length - 1].stock / 1e3).toFixed(2) : ''));
 
       // ---- charts: published lines, estimates dotted ----
       var mm = function (v) { var y = Math.floor(v + 1e-6), m = Math.round((v - y) * 12); return MON[m % 12] + ' ' + String(y).slice(2); };
-      var runs = function (rows, f, color) { var out = [], cur = []; rows.forEach(function (r, i) { var v = f(r);
+      var runs = function (rows, f, color, name) { var out = [], cur = []; rows.forEach(function (r, i) { var v = f(r);
         if (v == null || (i && cur.length && addMonths(rows[i - 1].month, 1) !== r.month)) { if (cur.length) out.push(cur); cur = []; }
         if (v != null) cur.push([tnum(r.month), v]); }); if (cur.length) out.push(cur);
-        return out.map(function (p) { return { pts: p, color: color, width: 2 }; }); };
-      var dotted = function (k, color, scale, extra) { if (!EST.length) return [];
+        return out.map(function (p) { return { name: name, pts: p, color: color, width: 2 }; }); };
+      var dotted = function (k, color, scale, extra, name) { if (!EST.length) return [];
         var pts = [[tnum(last.month), (last[k] + (extra ? extra(last.month) : 0)) / scale]].concat(EST.map(function (e) { return [tnum(e.month), (e[k] + (extra ? extra(e.month) : 0)) / scale]; }));
         if (extra && EST.some(function (e) { return extra(e.month) == null; })) return [];
-        return [{ pts: pts, color: color, width: 2, dash: '4 4' }]; };
+        return [{ name: name ? name + ' (est.)' : undefined, pts: pts, color: color, width: 2, dash: '4 4' }]; };
       var my = {}; D.mpob.forEach(function (r) { my[r.month] = r.stock / 1e6; });
       var myk = function (m) { return my[m] != null ? my[m] * 1e3 : null; };
       var R1 = R.filter(function (r) { return r.month >= addMonths(last.month, -30); });   // charts: last 2.5 years so the estimates are visible
       var both = R1.filter(function (r) { return my[r.month] != null; });
-      MiniChart.draw($('cIdStock'), { height: 230, xLabel: mm, yFmt: function (v) { return v.toFixed(1); }, series:
-        runs(both, function (r) { return r.stock == null ? null : r.stock / 1e3 + my[r.month]; }, 'var(--muted)')
-        .concat(runs(R1, function (r) { return r.stock == null ? null : r.stock / 1e3; }, 'var(--accent)'),
-          [{ pts: D.mpob.filter(function (r) { return r.month >= R1[0].month; }).map(function (r) { return [tnum(r.month), r.stock / 1e6]; }), color: 'var(--blue)', width: 2 }],
-          dotted('stock', 'var(--accent)', 1e3), dotted('stock', 'var(--muted)', 1e3, myk)) });
-      MiniChart.draw($('cIdUse'), { height: 230, xLabel: mm, yFmt: function (v) { return v.toFixed(1); }, series:
-        runs(R1, function (r) { return r.prod == null ? null : r.prod / 1e3; }, 'var(--accent)').concat(
-          runs(R1, function (r) { return r.exp == null ? null : r.exp / 1e3; }, 'var(--blue)'),
-          runs(R1, function (r) { return r.dom == null ? null : r.dom / 1e3; }, 'var(--gold)'),
-          dotted('prod', 'var(--accent)', 1e3), dotted('exp', 'var(--blue)', 1e3), dotted('dom', 'var(--gold)', 1e3)) });
+      MiniChart.draw($('cIdStock'), { height: 230, xLabel: mm, yFmt: function (v) { return v.toFixed(1); }, hover: { fmt: function (v) { return v.toFixed(2) + ' Mt'; }, x: monX }, series:
+        runs(both, function (r) { return r.stock == null ? null : r.stock / 1e3 + my[r.month]; }, 'var(--muted)', 'Both')
+        .concat(runs(R1, function (r) { return r.stock == null ? null : r.stock / 1e3; }, 'var(--accent)', 'Indonesia'),
+          [{ name: 'Malaysia', pts: D.mpob.filter(function (r) { return r.month >= R1[0].month; }).map(function (r) { return [tnum(r.month), r.stock / 1e6]; }), color: 'var(--blue)', width: 2 }],
+          dotted('stock', 'var(--accent)', 1e3, null, 'Indonesia'), dotted('stock', 'var(--muted)', 1e3, myk, 'Both')) });
+      MiniChart.draw($('cIdUse'), { height: 230, xLabel: mm, yFmt: function (v) { return v.toFixed(1); }, hover: { fmt: function (v) { return v.toFixed(2) + ' Mt'; }, x: monX }, series:
+        runs(R1, function (r) { return r.prod == null ? null : r.prod / 1e3; }, 'var(--accent)', 'Production').concat(
+          runs(R1, function (r) { return r.exp == null ? null : r.exp / 1e3; }, 'var(--blue)', 'Exports'),
+          runs(R1, function (r) { return r.dom == null ? null : r.dom / 1e3; }, 'var(--gold)', 'Domestic'),
+          dotted('prod', 'var(--accent)', 1e3, null, 'Production'), dotted('exp', 'var(--blue)', 1e3, null, 'Exports'), dotted('dom', 'var(--gold)', 1e3, null, 'Domestic')) });
 
       // ---- text ----
       var pm = by[addMonths(last.month, -1)], mL = D.mpob[D.mpob.length - 1], cmb = my[last.month];
@@ -424,6 +435,7 @@
       $('idSrc').innerHTML = est + 'Source: <a href="' + last.src + '">GAPKI, ' + ml(last.month) + ' release</a>; earlier months from the monthly GAPKI releases since ' + ml(R[0].month) + ' (some months were never published or lack a figure, so those show as gaps). More on the <a href="../indonesia/">Indonesia page</a>.';
       try { yearTracker(D, R, EST); } catch (e) { console.error(e); }
       try { worldChart(); } catch (e) { console.error(e); }
+      getJ('../data/estimate_log.json').then(function (LG) { trackRecord(LG, R, by); }).catch(function () {});
     }).catch(function (e) { $('iTable').innerHTML = '<tr><td colspan="8">Indonesia data could not be loaded (' + e.message + ').</td></tr>'; });
   }
 
@@ -490,6 +502,7 @@
       h += row('Both', both, false).replace('<td>–<br><small>Jan–' + ml(both.last).slice(0, 3) + '</small></td>', '<td>–<br><small>months differ</small></td>');
     }
     $('yTable').innerHTML = h;
+    if (id) glance('Year', 'MY + ID production ' + y1, ((my.proj + id.proj) / 1e3).toFixed(1) + ' Mt', 'projected · ' + (function (v) { return (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1); })(((my.proj + id.proj) / (my.total + id.total) - 1) * 100) + '% on ' + y0);
     $('yHead').textContent = y1 + ' so far: production and total supply';
     $('yText').textContent = 'Running totals for ' + y1 + ' in thousand tonnes, with a full-year projection: published months, then our forecasts, then last year’s remaining months scaled by this year’s change so far. Total supply is stocks at the end of ' + y0 + ' plus ' + y1 + ' production plus imports.';
     $('yNote').innerHTML = '<b>How the projection is built.</b> Malaysia: ' + my.used.join('; ') + '. ' + (id ? 'Indonesia: ' + id.used.join('; ') + ' (not the monthly estimates in the Indonesia table, which hold the latest month flat: fine one month ahead, too high for a whole quarter when that month was a record). ' : '') +
@@ -589,6 +602,8 @@
       var bars = [];
       rows.forEach(function (r) { var o = r.fc ? 0.5 : 1;
         bars.push({ x: r.y, y: r.w, color: 'var(--muted)', opacity: o * 0.7 }, { x: r.y, y: r.id + r.my, color: 'var(--blue)', opacity: o }, { x: r.y, y: r.id, color: 'var(--accent)', opacity: o }); });
+      var rl = rows[rows.length - 1], rp = rows[rows.length - 2];
+      glance('World', 'World end-stocks (USDA)', rl.stock.toFixed(1) + ' Mt', rl.lab + (rl.fc ? ' forecast' : '') + ' · ' + rp.lab + ' ' + rp.stock.toFixed(1));
       var svg = $('cWorld');
       MiniChart.draw(svg, { height: 280, bars: bars, barW: 0.62, barPad: 0.15, xLabel: function () { return ''; }, yFmt: function (v) { return v.toFixed(0); },
         series: [{ pts: rows.map(function (r) { return [r.y, r.cons]; }), color: 'var(--gold)', width: 2.4 }, { pts: rows.map(function (r) { return [r.y, r.stock]; }), color: 'var(--ink-2)', width: 2.4, dash: '6 4' }],
@@ -606,6 +621,68 @@
           '<div><i style="background:var(--ink-2)"></i>World end-stocks ' + f(r.stock) + '</div>'; }, 640, [bx0, bx1]);
     }).catch(function (e) { $('cWorld').outerHTML = '<p class="note">USDA data could not be loaded (' + e.message + ').</p>'; });
   }
+
+  // ---------- track record of the estimates (data/estimate_log.json, saved daily before the official figures) ----------
+  function trackRecord(LG, R, by) {
+    var k0 = function (v) { return Math.round(v).toLocaleString(); }, sgn = function (v) { return (v >= 0 ? '+' : '−') + k0(Math.abs(v)); };
+    // Indonesia: the last estimate saved for each month, against GAPKI's figure once it is out
+    var lastFor = {}; (LG.indonesia || []).forEach(function (e) { lastFor[e.month] = e; });
+    var done = Object.keys(lastFor).sort().filter(function (m) { return by[m] && by[m].stock != null; });
+    var t = $('idTrack');
+    if (done.length) {
+      t.innerHTML = '<b>Track record.</b> Our last estimate before GAPKI published, against GAPKI: ' + done.slice(-6).map(function (m) { var e = lastFor[m], a = by[m];
+        return ml(m) + ': stocks ' + k0(e.stock) + ' vs ' + k0(a.stock) + ' (' + sgn(e.stock - a.stock) + ' kt), production ' + k0(e.prod) + ' vs ' + k0(a.prod); }).join('; ') + '.';
+    } else {
+      var pend = Object.keys(lastFor).sort();
+      t.innerHTML = '<b>Track record.</b> Each estimate is saved daily before GAPKI publishes' + (pend.length ? ' (first saved ' + lastFor[pend[0]].made + ')' : '') + '; the first check comes when GAPKI publishes ' + (pend.length ? ml(pend[0]) : 'the next month') + ', usually in the middle of the following month.';
+    }
+    t.hidden = false;
+    // full-year projection: how it has moved as monthly data came in
+    var Y = (LG.year || []).filter(function (e) { return e.year === String(new Date().getUTCFullYear()) || e.year === (LG.year[LG.year.length - 1] || {}).year; });
+    if (Y.length) {
+      $('yTrack').innerHTML = '<b>How the ' + Y[0].year + ' projection has moved</b> (Malaysia + Indonesia production, saved each time new monthly data arrives): ' +
+        Y.slice(-6).map(function (e) { return e.made + ' (MPOB to ' + ml(e.myTo).slice(0, 3) + ', GAPKI to ' + ml(e.idTo).slice(0, 3) + '): ' + k0(e.both) + ' kt'; }).join(' → ') + '. At the end of the year it is checked against the published totals.';
+      $('yTrack').hidden = false;
+    }
+  }
+
+  // automatic hover read-out: any MiniChart drawn with { hover: { fmt, x } } and named series gets a guide line and value box
+  (function () {
+    var draw0 = MiniChart.draw;
+    MiniChart.draw = function (svg, o) {
+      draw0(svg, o);
+      if (!o.hover) return;
+      var named = (o.series || []).filter(function (sr) { return sr.name; }), all = [];
+      (o.series || []).forEach(function (sr) { sr.pts.forEach(function (p) { all.push(p[0]); }); if (sr.fill) sr.fill.forEach(function (p) { all.push(p[0]); }); });
+      if (!named.length || !all.length) return;
+      var xs = []; named.forEach(function (sr) { sr.pts.forEach(function (p) { if (xs.every(function (x) { return Math.abs(x - p[0]) > 1e-6; })) xs.push(p[0]); }); });
+      xs.sort(function (a, b) { return a - b; });
+      var names = []; named.forEach(function (sr) { if (names.indexOf(sr.name) < 0) names.push(sr.name); });
+      var fmt = o.hover.fmt || function (v) { return v.toFixed(2); }, xf = o.hover.x || function (v) { return String(v); };
+      hoverChart(svg, xs, function (i) {
+        var x = xs[i], got = {}, html = '<b>' + xf(x) + '</b>';
+        names.forEach(function (nm) { named.forEach(function (sr) { if (sr.name !== nm || got[nm] != null) return; sr.pts.forEach(function (p) { if (Math.abs(p[0] - x) < 1e-6) got[nm] = { v: p[1], c: sr.color }; }); }); });
+        var rows = 0;
+        names.forEach(function (nm) { var g = got[nm]; if (!g) return; var base = nm.replace(/ \(est\.\)$/, ''); if (base !== nm && got[base]) return;
+          html += '<div><i style="background:' + g.c + '"></i>' + nm + ' ' + fmt(g.v) + '</div>'; rows++; });
+        return rows ? html : null;
+      }, o.width || 640, [Math.min.apply(null, all), Math.max.apply(null, all)]);
+    };
+  })();
+  var monX = function (v) { var y = Math.floor(v + 1e-6), m = Math.round((v - y) * 12); return MON[m % 12] + ' ' + y; };
+
+  // ---------- at a glance: the latest key numbers, filled in as each part of the page loads ----------
+  function glance(id, k, v, sub) {
+    if (ED) return;
+    var a = $('g' + id); if (!a) return;
+    a.innerHTML = '<span class="k">' + k + '</span><span class="v">' + v + '</span><span class="s">' + sub + '</span>';
+    a.hidden = false; $('glance').hidden = false;
+  }
+  if (!ED) getJ('../data/bmd_fcpo.json').then(function (F) {
+    var b = F.bars, l = b[b.length - 1], p = b[b.length - 2], ch = l[4] - p[4];
+    var d = new Date(l[0] + 'T00:00:00Z');
+    glance('Fcpo', 'FCPO 3rd month', 'RM' + Math.round(l[4]).toLocaleString(), '<span class="' + (ch >= 0 ? 'pos' : 'neg') + '">' + (ch >= 0 ? '+' : '−') + Math.abs(Math.round(ch)) + '</span> · close ' + d.getUTCDate() + ' ' + MON[d.getUTCMonth()]);
+  }).catch(function () {});
 
   function render(D) {
     var P = D.prices, L = P[P.length - 1], O = D.oni, o = O[O.length - 1], M = D.mpob, mL = M[M.length - 1];
@@ -647,9 +724,9 @@
     $('sTable').innerHTML = sRow('Palm minus soybean oil', sN, spr(ago(12)), s5, true) + sRow('Palm minus sunflower oil', L.palm - L.sun, ago(12).palm - ago(12).sun, last5.map(function (r) { return r.palm - r.sun; }), true) + sRow('Palm minus Brent (per tonne)', gN, pogo(ago(12)), g5, true);
     var p15 = P.filter(function (r) { return r.month >= '2015-01'; });
     var band = function (h) { return { lo: quant(h, 0.25), hi: quant(h, 0.75) }; }, b1 = band(s5), b2 = band(g5), x0 = tnum(last5[0].month), x1 = tnum(L.month);
-    MiniChart.draw($('cSpread'), { height: 240, xLabel: yl, zero: true, hlines: [{ y: 0 }], series: [{ pts: [[x0, b1.hi], [x1, b1.hi]], fill: [[x0, b1.lo], [x1, b1.lo]], color: 'var(--accent)', opacity: 0.14 }, { pts: p15.map(function (r) { return [tnum(r.month), spr(r)]; }), color: 'var(--accent)', width: 2 }] });
-    MiniChart.draw($('cPogo'), { height: 240, xLabel: yl, zero: true, hlines: [{ y: 0 }], series: [{ pts: [[x0, b2.hi], [x1, b2.hi]], fill: [[x0, b2.lo], [x1, b2.lo]], color: 'var(--gold)', opacity: 0.16 }, { pts: p15.map(function (r) { return [tnum(r.month), pogo(r)]; }), color: 'var(--gold)', width: 2 }] });
-    MiniChart.draw($('cPrices'), { height: 280, xLabel: yl, series: ['rape', 'sun', 'soy', 'palm'].map(function (k, j) { return { pts: P.filter(function (r) { return r.month >= '2019-01' && r[k] != null; }).map(function (r) { return [tnum(r.month), r[k]]; }), color: ['var(--loss)', 'var(--gold)', 'var(--blue)', 'var(--accent)'][j], width: k === 'palm' ? 2.8 : 1.6 }; }) });
+    MiniChart.draw($('cSpread'), { height: 240, xLabel: yl, zero: true, hover: { fmt: function (v) { return (v < 0 ? '−' : '') + 'US$' + Math.abs(Math.round(v)).toLocaleString(); }, x: monX }, hlines: [{ y: 0 }], series: [{ pts: [[x0, b1.hi], [x1, b1.hi]], fill: [[x0, b1.lo], [x1, b1.lo]], color: 'var(--accent)', opacity: 0.14 }, { name: 'Palm minus soybean', pts: p15.map(function (r) { return [tnum(r.month), spr(r)]; }), color: 'var(--accent)', width: 2 }] });
+    MiniChart.draw($('cPogo'), { height: 240, xLabel: yl, zero: true, hover: { fmt: function (v) { return (v < 0 ? '−' : '') + 'US$' + Math.abs(Math.round(v)).toLocaleString(); }, x: monX }, hlines: [{ y: 0 }], series: [{ pts: [[x0, b2.hi], [x1, b2.hi]], fill: [[x0, b2.lo], [x1, b2.lo]], color: 'var(--gold)', opacity: 0.16 }, { name: 'Palm minus Brent', pts: p15.map(function (r) { return [tnum(r.month), pogo(r)]; }), color: 'var(--gold)', width: 2 }] });
+    MiniChart.draw($('cPrices'), { height: 280, xLabel: yl, hover: { fmt: function (v) { return (v < 0 ? '−' : '') + 'US$' + Math.abs(Math.round(v)).toLocaleString(); }, x: monX }, series: ['rape', 'sun', 'soy', 'palm'].map(function (k, j) { return { name: { rape: 'Rapeseed', sun: 'Sunflower', soy: 'Soybean', palm: 'Palm' }[k], pts: P.filter(function (r) { return r.month >= '2019-01' && r[k] != null; }).map(function (r) { return [tnum(r.month), r[k]]; }), color: ['var(--loss)', 'var(--gold)', 'var(--blue)', 'var(--accent)'][j], width: k === 'palm' ? 2.8 : 1.6 }; }) });
 
     // ---------- Malaysia ----------
     var mh = '';
@@ -665,25 +742,33 @@
       $('mNote').innerHTML = 'Shaded row: our forecast for ' + ml(ncM) + ', made ' + NC.made.slice(0, 10) + ' before MPOB’s release, from the same seasonal rules as the <a href="../mpob-nowcast/">MPOB nowcast page</a> (production: last month × the usual change into that month over the last five years; exports: half that rule, half last year’s month × the recent year-on-year trend; imports and domestic use: three-month averages; stocks: the balance). ± is the 80% range from testing the rules on the previous ' + (NC.backtest_months || 36) + ' months. Dotted lines on the charts below. It is replaced when MPOB publishes (about the 10th).';
       $('mNote').hidden = false;
     }
+    var NCp = !ED && D.nowcastLog ? D.nowcastLog.filter(function (e) { return e.month === mL.month; }).pop() : null;
+    if (NCp) {
+      var dS = NCp.est.stock - mL.stock, inR = mL.stock >= NCp.range80.stock[0] && mL.stock <= NCp.range80.stock[1];
+      $('mNote').innerHTML += ' <b>Track record:</b> the nowcast for ' + ml(mL.month) + ' said stocks ' + k0(NCp.est.stock) + ', MPOB reported ' + k0(mL.stock) + ' (' + (dS >= 0 ? '+' : '−') + k0(Math.abs(dS)) + ' kt, ' + (inR ? 'inside' : 'outside') + ' its 80% range); production ' + k0(NCp.est.prod) + ' vs ' + k0(mL.prod) + '. Full record on the <a href="../mpob-nowcast/">nowcast page</a>.';
+      $('mNote').hidden = false;
+    }
     $('mTable').innerHTML = mh;
+    glance('My', 'Malaysia stocks (MPOB)', (mL.stock / 1e6).toFixed(2) + ' Mt', 'end-' + ml(mL.month).slice(0, 3) + (NC ? ' · ' + ml(ncM).slice(0, 3) + ' nowcast ' + (NC.est.stock / 1e6).toFixed(2) : ''));
+    glance('Oni', 'El Niño index (ONI)', (o.anom >= 0 ? '+' : '') + o.anom.toFixed(2) + '°C', o.season + ' ' + o.year + (o.anom >= 1.5 ? ' · strong' : o.anom >= 0.5 ? ' · El Niño' : o.anom <= -0.5 ? ' · La Niña' : ' · neutral'));
     function seasonal(id, key, a, b) {
       var Y = +mL.month.slice(0, 4), by = function (y) { return M.filter(function (r) { return +r.month.slice(0, 4) === y; }).map(function (r) { return [+r.month.slice(5), r[key] / 1e6]; }); }, lo = [], hi = [];
       for (var m = 1; m <= 12; m++) { var v = M.filter(function (r) { var y = +r.month.slice(0, 4); return +r.month.slice(5) === m && y >= Y - 5 && y <= Y - 1; }).map(function (r) { return r[key] / 1e6; }); if (v.length) { lo.push([m, Math.min.apply(null, v)]); hi.push([m, Math.max.apply(null, v)]); } }
       $(a).textContent = String(Y); $(b).textContent = String(Y - 1);
-      MiniChart.draw($(id), { height: 230, xLabel: function (v) { return MON[Math.round(v) - 1] || ''; }, yFmt: function (v) { return v.toFixed(1); }, series: [{ pts: hi, fill: lo, color: 'var(--muted)', opacity: 0.18 }, { pts: by(Y - 1), color: 'var(--blue)', width: 1.8 }, { pts: by(Y), color: 'var(--accent)', width: 2.8 }].concat(NC && +ncM.slice(0, 4) === Y ? [{ pts: [[+mL.month.slice(5), mL[key] / 1e6], [+ncM.slice(5), NC.est[key] / 1e6]], color: 'var(--accent)', width: 2.4, dash: '4 4' }] : []) });
+      MiniChart.draw($(id), { height: 230, xLabel: function (v) { return MON[Math.round(v) - 1] || ''; }, yFmt: function (v) { return v.toFixed(1); }, hover: { fmt: function (v) { return v.toFixed(2) + ' Mt'; }, x: function (v) { return MON[Math.round(v) - 1]; } }, series: [{ pts: hi, fill: lo, color: 'var(--muted)', opacity: 0.18 }, { name: String(Y - 1), pts: by(Y - 1), color: 'var(--blue)', width: 1.8 }, { name: String(Y), pts: by(Y), color: 'var(--accent)', width: 2.8 }].concat(NC && +ncM.slice(0, 4) === Y ? [{ name: Y + ' (est.)', pts: [[+mL.month.slice(5), mL[key] / 1e6], [+ncM.slice(5), NC.est[key] / 1e6]], color: 'var(--accent)', width: 2.4, dash: '4 4' }] : []) });
     }
     seasonal('cStock', 'stock', 'lgY', 'lgY1'); seasonal('cProd', 'prod', 'lgP', 'lgP1');
     var m19 = M.filter(function (r) { return r.month >= '2019-01'; });
-    MiniChart.draw($('cExp'), { height: 220, xLabel: yl, yFmt: function (v) { return v.toFixed(1); }, series: [{ pts: m19.map(function (r, j) { var w = m19.slice(Math.max(0, j - 2), j + 1); return [tnum(r.month), mean(w.map(function (x) { return x.exp; })) / 1e6]; }), color: 'var(--blue)', width: 2 }] });
-    MiniChart.draw($('cStu'), { height: 220, xLabel: yl, yFmt: function (v) { return v.toFixed(1); }, hlines: [{ y: 2, color: 'var(--loss)', label: 'heavy' }, { y: 1.2, color: 'var(--gain)', label: 'tight' }], series: [{ pts: m19.map(function (r) { return [tnum(r.month), r.stu]; }), color: 'var(--accent)', width: 2 }] });
+    MiniChart.draw($('cExp'), { height: 220, xLabel: yl, yFmt: function (v) { return v.toFixed(1); }, hover: { fmt: function (v) { return v.toFixed(2) + ' Mt'; }, x: monX }, series: [{ name: 'Exports, 3-month average', pts: m19.map(function (r, j) { var w = m19.slice(Math.max(0, j - 2), j + 1); return [tnum(r.month), mean(w.map(function (x) { return x.exp; })) / 1e6]; }), color: 'var(--blue)', width: 2 }] });
+    MiniChart.draw($('cStu'), { height: 220, xLabel: yl, yFmt: function (v) { return v.toFixed(1); }, hover: { fmt: function (v) { return v.toFixed(2); }, x: monX }, hlines: [{ y: 2, color: 'var(--loss)', label: 'heavy' }, { y: 1.2, color: 'var(--gain)', label: 'tight' }], series: [{ name: 'Stock-to-usage', pts: m19.map(function (r) { return [tnum(r.month), r.stu]; }), color: 'var(--accent)', width: 2 }] });
 
     // ---------- valuation ----------
     var vm = M.filter(function (r) { return byP[r.month]; }), X = vm.map(function (r) { return [1, r.stu, tnum(r.month) - 2014]; }), Yv = vm.map(function (r) { return Math.log(byP[r.month].palm); });
     var fit = ols(X, Yv), B = fit.beta, fairOf = function (r) { return Math.exp(B[0] + B[1] * r.stu + B[2] * (tnum(r.month) - 2014)); };
     var lastV = vm[vm.length - 1], fairNow = fairOf(lastV), prem = pc(byP[lastV.month].palm, fairNow);
     $('valText').textContent = 'Palm oil prices are regressed on Malaysian stock-to-usage and a time trend since 2014 (' + vm.length + ' months, R² ' + fit.r2.toFixed(2) + '). Each extra 0.1 of stock-to-usage goes with about ' + sg((Math.exp(B[1] * 0.1) - 1) * 100) + '% on price. In ' + ml(lastV.month) + ' the model put fair value at about $' + Math.round(fairNow).toLocaleString('en') + ' against a market price of $' + Math.round(byP[lastV.month].palm).toLocaleString('en') + ', a premium of ' + sg(prem, 0) + '%.';
-    MiniChart.draw($('cFair'), { height: 250, xLabel: yl, series: [{ pts: vm.map(function (r) { return [tnum(r.month), fairOf(r)]; }), color: 'var(--gold)', width: 2, dash: '5 4' }, { pts: vm.map(function (r) { return [tnum(r.month), byP[r.month].palm]; }), color: 'var(--accent)', width: 2.4 }] });
-    MiniChart.draw($('cPrem'), { height: 250, xLabel: yl, zero: true, yFmt: function (v) { return v.toFixed(0) + '%'; }, hlines: [{ y: 0 }, { y: 15, dash: '2 4', color: 'var(--loss)' }, { y: -15, dash: '2 4', color: 'var(--gain)' }], series: [{ pts: vm.map(function (r) { return [tnum(r.month), pc(byP[r.month].palm, fairOf(r))]; }), color: 'var(--accent)', width: 2 }] });
+    MiniChart.draw($('cFair'), { height: 250, xLabel: yl, hover: { fmt: function (v) { return (v < 0 ? '−' : '') + 'US$' + Math.abs(Math.round(v)).toLocaleString(); }, x: monX }, series: [{ name: 'Fair value', pts: vm.map(function (r) { return [tnum(r.month), fairOf(r)]; }), color: 'var(--gold)', width: 2, dash: '5 4' }, { name: 'Palm price', pts: vm.map(function (r) { return [tnum(r.month), byP[r.month].palm]; }), color: 'var(--accent)', width: 2.4 }] });
+    MiniChart.draw($('cPrem'), { height: 250, xLabel: yl, zero: true, yFmt: function (v) { return v.toFixed(0) + '%'; }, hover: { fmt: function (v) { return (v >= 0 ? '+' : '') + v.toFixed(1) + '%'; }, x: monX }, hlines: [{ y: 0 }, { y: 15, dash: '2 4', color: 'var(--loss)' }, { y: -15, dash: '2 4', color: 'var(--gain)' }], series: [{ name: 'Premium to fair value', pts: vm.map(function (r) { return [tnum(r.month), pc(byP[r.month].palm, fairOf(r))]; }), color: 'var(--accent)', width: 2 }] });
 
     // ---------- El Niño projection ----------
     var lagPts = [];
@@ -693,8 +778,8 @@
     MiniChart.draw($('cLag'), { height: 240, zero: true, xLabel: function (v) { return v.toFixed(1) + '°'; }, yFmt: function (v) { return v.toFixed(0) + '%'; }, hlines: [{ y: 0 }],
       series: [{ pts: lagPts, color: 'transparent' }, { pts: [[lx0, la + lb * lx0], [lx1, la + lb * lx1]], color: 'var(--loss)', width: 2 }], points: lagPts.map(function (p) { return { x: p[0], y: p[1], color: 'var(--accent)', r: 3 }; }) });
     var o10 = O.filter(function (r) { return r.year >= 2010; });
-    MiniChart.draw($('cOni'), { height: 240, xLabel: yl, yFmt: function (v) { return v.toFixed(1); }, hlines: [{ y: 1.5, color: 'var(--loss)', label: 'strong El Niño' }, { y: 0.5, color: 'var(--gold)', dash: '2 4' }, { y: -0.5, color: 'var(--blue)', dash: '2 4' }],
-      series: [{ pts: o10.map(function (r) { return [r.year + (r.i - 1) / 12, r.anom]; }), color: 'var(--ink-2)', width: 1.8 }], points: [{ x: o.year + (o.i - 1) / 12, y: o.anom, color: o.anom >= 0.5 ? 'var(--loss)' : 'var(--accent)', r: 5 }] });
+    MiniChart.draw($('cOni'), { height: 240, xLabel: yl, yFmt: function (v) { return v.toFixed(1); }, hover: { fmt: function (v) { return (v >= 0 ? '+' : '') + v.toFixed(2) + ' °C'; }, x: monX }, hlines: [{ y: 1.5, color: 'var(--loss)', label: 'strong El Niño' }, { y: 0.5, color: 'var(--gold)', dash: '2 4' }, { y: -0.5, color: 'var(--blue)', dash: '2 4' }],
+      series: [{ name: 'ONI', pts: o10.map(function (r) { return [r.year + (r.i - 1) / 12, r.anom]; }), color: 'var(--ink-2)', width: 1.8 }], points: [{ x: o.year + (o.i - 1) / 12, y: o.anom, color: o.anom >= 0.5 ? 'var(--loss)' : 'var(--accent)', r: 5 }] });
     var nh = '', proj = [], m = addMonths(mL.month, 1);
     for (var g = 0; g < 12; g++, m = addMonths(m, 1)) {
       var on = oniBy[addMonths(m, -9)], ly = byM[addMonths(m, -12)]; if (on == null || !ly) continue;

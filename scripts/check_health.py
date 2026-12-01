@@ -57,7 +57,7 @@ def main():
         with open(ROOT / path, encoding="utf-8") as f:
             return max(r[col] for r in _csv.DictReader(f))
     g = csv_last("data/gapki_indonesia.csv")
-    check("GAPKI Indonesia (by hand)", g >= months_back(3), f"data to {g}; GAPKI publishes about 2 months after the month - ask Claude to update Indonesia")
+    check("GAPKI Indonesia (auto)", g >= months_back(3), f"data to {g}; GAPKI publishes about 2 months after the month and the daily palm job reads it - if stale, the release wording may have changed (see the job log) or GAPKI is late")
     sm = csv_last("data/sea_india_imports.csv")
     check("SEA India imports (auto)", sm >= months_back(2 if NOW.day >= 20 else 3), f"data to {sm}; SEA publishes mid-month and the SEA job reads it - if stale, the circular layout may have changed: ask Claude")
     sd = csv_last("data/sea_daily_prices.csv", "date")
