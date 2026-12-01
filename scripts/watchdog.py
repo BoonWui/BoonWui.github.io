@@ -26,7 +26,9 @@ SKIP = {"update-bursa-live.yml"}   # intraday snapshots: a late run adds nothing
 DISPATCH_INPUTS = {                # workflows whose inputs depend on which slot was missed
     ("update-sp500.yml", "30 22 * * 1-5"): {"mode": "full"},
 }
-SKIP_SLOTS = {("update-sp500.yml", "45 15,18 * * 1-5"), ("update-putwrite.yml", "0 16,19 * * 1-5")}
+SKIP_SLOTS = {("update-sp500.yml", "45 15,18 * * 1-5"), ("update-putwrite.yml", "0 16,19 * * 1-5"),
+              # stock odds: the 07:50 run covers the whole session; the later slots are only backups for it
+              ("update-stock-odds.yml", "20 13 * * 1-5"), ("update-stock-odds.yml", "50 13 * * 1-5"), ("update-stock-odds.yml", "20 14 * * 1-5")}
 
 
 def crons(path):

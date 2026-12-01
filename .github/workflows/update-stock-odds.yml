@@ -1,14 +1,21 @@
 name: Update US stock odds desk
 
+# One job runs the whole US session (scripts/stock_odds_session.py): snapshots and paper bets every 20 minutes
+# from 09:00 to 16:25 New York, saved after each round. GitHub drops many frequent scheduled runs, so the session
+# is not split into one cron per snapshot any more. Several start times guard against a dropped start; extra
+# copies queue behind the running one and exit quickly. Near GitHub's 6-hour limit the job starts its own successor.
 on:
   schedule:
-    - cron: "*/20 13-20 * * 1-5"   # snapshots and paper bets during the US session (the script skips times outside 09:35-16:00 New York)
-    - cron: "40 21 * * 1-5"        # settle the day's bets, save the next session's reference closes
-    - cron: "0 12 * * 1-5"         # backup: reference closes before the open
+    - cron: "50 12 * * 1-5"   # 07:50 / 08:50 New York (winter / summer): refs, then the loop waits for 09:00
+    - cron: "20 13 * * 1-5"   # backup starts
+    - cron: "50 13 * * 1-5"
+    - cron: "20 14 * * 1-5"
+    - cron: "40 21 * * 1-5"   # after the close: settle the day's bets, save the next session's reference closes
   workflow_dispatch:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: stock-odds-data
@@ -17,19 +24,17 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: pip install yfinance pandas requests
-      - run: python scripts/update_stock_odds.py
-      - name: Commit if anything changed
+      - name: Run the session
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/stock_odds.json
-          if git diff --cached --quiet; then echo "No change."; exit 0; fi
-          git commit -m "Update stock odds desk"
-          for i in 1 2 3; do git pull --rebase && git push && break; sleep 10; done
+          python scripts/stock_odds_session.py
+        env:
+          GH_TOKEN: ${{ github.token }}
