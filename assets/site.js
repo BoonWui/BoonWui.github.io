@@ -93,6 +93,7 @@
       ['mpob-nowcast/', 'MPOB Countdown & Nowcast', 'Our estimate before MPOB reports'],
       ['seasonality/', 'Palm Oil Seasonality', 'This year against the last five'],
       ['indonesia/', 'Indonesia Palm Oil Tracker', 'GAPKI production, exports and stocks'],
+      ['palm-supply/', 'Palm Supply & Policy', 'Calendar, policy, OER by region, fertiliser, duty'],
       ['world-demand/', 'World Palm Oil Demand', 'Imports and use by country (USDA)'],
       ['india-imports/', 'India Veg Oil Imports', 'Palm against soybean and sunflower (SEA)'],
       ['import-margins/', 'Palm Import Margins', 'India and China: do importers make money?'],

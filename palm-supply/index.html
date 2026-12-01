@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Palm Supply &amp; Policy</title>
+<meta name="description" content="Palm oil calendar, policy tracker, Malaysian production and OER by region, fertiliser costs, where palm oil goes, Malaysia's export duty, physical prices and replanting. Public data only. Not financial advice.">
+<link rel="canonical" href="https://boonwui.github.io/palm-supply/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="BoonWui">
+<meta property="og:title" content="Palm Supply &amp; Policy">
+<meta property="og:description" content="The dates, policies and supply details that move palm oil, from public data.">
+<meta property="og:url" content="https://boonwui.github.io/palm-supply/">
+<meta property="og:image" content="https://boonwui.github.io/assets/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#1f6f4a">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/site.js"></script>
+<style>
+  .wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 32px; }
+  .asof { font: 500 13px var(--mono); color: var(--accent); }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 10px; }
+  .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 2px; color: var(--ink); text-decoration: none; }
+  a.kpi:hover { border-color: var(--accent); }
+  .kpi .k { font-size: 12.5px; color: var(--ink-2); } .kpi .v { font: 700 22px/1.15 var(--display); } .kpi .s { font-size: 12.5px; color: var(--ink-2); }
+  section.block { display: grid; gap: 14px; scroll-margin-top: 64px; }
+  .sh { display: grid; gap: 4px; max-width: 78ch; } .sh h2 { font: 800 25px/1.15 var(--display); margin: 0; } .sh p { margin: 0; color: var(--ink-2); }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 14px; }
+  nav.toc { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); min-width: 0; }
+  nav.toc ul { list-style: none; margin: 0; padding: 9px 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  nav.toc a { display: block; white-space: nowrap; font-size: 13.5px; font-weight: 600; color: var(--ink-2); text-decoration: none; padding: 5px 11px; border-radius: 99px; }
+  nav.toc a:hover { background: var(--accent-soft); color: var(--ink); }
+  .note { font-size: 13.5px; color: var(--ink-2); margin: 0; max-width: 90ch; } .note a { color: var(--accent); }
+  .pos { color: var(--gain); } .neg { color: var(--loss); }
+  td small { color: var(--muted); }
+  .cal { display: grid; gap: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
+  .cal .r { display: grid; grid-template-columns: 112px 1fr; gap: 12px; padding: 9px 14px; border-top: 1px solid var(--grid); align-items: baseline; }
+  .cal .r:first-child { border-top: 0; }
+  .cal .d { font: 600 13px var(--mono); } .cal .d small { display: block; font-weight: 400; color: var(--muted); }
+  .cal .e b { font-weight: 600; } .cal .e span { color: var(--ink-2); font-size: 14px; }
+  .cal .r.today { background: var(--accent-soft); }
+  .tag { display: inline-block; font: 600 11px var(--body); padding: 1px 7px; border-radius: 99px; border: 1px solid var(--line); color: var(--ink-2); margin-left: 6px; vertical-align: 1px; }
+  .pol td:first-child { font-weight: 600; } .pol td { vertical-align: top; } .pol td:nth-child(4) { min-width: 220px; }
+  .bars { display: grid; gap: 6px; } .bars .b { display: grid; grid-template-columns: 110px 1fr 120px; gap: 10px; align-items: center; font-size: 13.5px; }
+  .bars .b i { display: block; height: 12px; border-radius: 3px; background: var(--accent); } .bars .b span:last-child { font: 500 12.5px var(--mono); text-align: right; color: var(--ink-2); }
+  .grid2 > * { min-width: 0; } .card { grid-template-columns: minmax(0, 1fr); } .note, .facts { overflow-wrap: anywhere; }
+  .facts { margin: 0; padding-left: 20px; display: grid; gap: 7px; max-width: 86ch; }
+  .facts a { color: var(--accent); }
+  .hv-tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font: 12.5px/1.45 var(--mono); box-shadow: 0 4px 14px rgba(0,0,0,.12); white-space: nowrap; z-index: 3; }
+  .hv-tip b { font-family: var(--body); } .hv-tip i { display: inline-block; width: 9px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+  @media (max-width: 560px) { .cal .r { grid-template-columns: 1fr; gap: 2px; } .bars .b { grid-template-columns: 84px 1fr 96px; font-size: 12px; } }
+</style>
+<link rel="stylesheet" href="../assets/palm-neutral.css">
+</head>
+<body>
+<div class="app"><div class="wrap">
+  <div class="top"><a href="../">← BoonWui portfolio</a><span><a href="../palm-oil-monitor/">Palm Oil Market Monitor</a> · <a href="../palm-hub/">Palm Oil Hub</a></span></div>
+  <p class="disclaimer" role="note"><b>Disclaimer:</b> Dates marked "estimated" follow each publisher's usual timing and can move. Policy notes summarise public reports and may be out of date. For education and research only. Use at your own risk. <b>Not financial advice.</b></p>
+  <header style="display:grid;gap:8px">
+    <span class="asof" id="asof">Loading data…</span>
+    <h1>Palm Supply &amp; Policy</h1>
+    <p class="lede">The dates, rules and supply details behind palm oil prices: what is coming up, which policies matter, how Malaysia's estates are producing region by region, what fertiliser costs, where the oil goes, Malaysia's export duty, physical prices and the slow problem of ageing trees.</p>
+  </header>
+  <div class="kpis" id="kpis"></div>
+
+  <nav class="toc" aria-label="Sections"><ul>
+    <li><a href="#calendar">Calendar</a></li><li><a href="#policy">Policy</a></li><li><a href="#regions">Malaysia by region</a></li><li><a href="#fert">Fertiliser</a></li>
+    <li><a href="#where">Where it goes</a></li><li><a href="#duty">Malaysia duty</a></li><li><a href="#physical">Physical prices</a></li><li><a href="#replant">Replanting</a></li>
+  </ul></nav>
+
+  <section class="block" id="calendar">
+    <div class="sh"><h2>Palm oil calendar: the next six weeks</h2><p>Every regular release that moves palm oil, in Malaysia time. Fixed dates come from the publishers' schedules; the rest follow their usual timing and are marked estimated.</p></div>
+    <div class="cal" id="cal"></div>
+    <p class="note">Cargo surveyors (ITS, AmSpec) publish Malaysia's month-to-date exports on the 10th, 15th, 20th, 25th and the last day (next working day when that falls on a weekend). CFTC positions come out on Fridays (US holidays move them). USDA's 2027 WASDE dates are not out yet; January follows the usual second-week pattern.</p>
+  </section>
+
+  <section class="block" id="policy">
+    <div class="sh"><h2>Policy tracker</h2><p>The rules that shift palm oil supply, demand or trade, with where each stands and what it means for price. Checked against public reports on 1 Dec 2026.</p></div>
+    <div class="table-wrap"><table class="pol"><thead><tr><th>Policy</th><th>Where it stands</th><th>Key dates</th><th>What it means for palm oil</th></tr></thead><tbody>
+      <tr><td>Indonesia B50 biodiesel</td><td>In force since 1 Jul 2026; nationwide rollout targeted by October after 75–80% coverage at end-August</td><td>1 Jul 2026 start; B40 stocks allowed until 30 Sep</td><td>Lifts Indonesian domestic use (biodiesel took about 1.3 Mt a month in September, up from about 1.0 Mt a year earlier), leaving less to export: supportive for price</td></tr>
+      <tr><td>EU deforestation rule (EUDR)</td><td>Applies; no further delay enacted</td><td>30 Dec 2026 large and medium firms · 30 Jun 2027 micro and small · 30 Dec 2027 newly added derivatives (fatty acids, glycerol, soaps)</td><td>Palm sold into the EU must be traceable to deforestation-free land. Expect EU buyers to favour certified supply and some oil to divert to other markets; a cost and compliance issue more than a volume shock (the EU took about 3.7 Mt of Indonesian palm in 2023)</td></tr>
+      <tr><td>India import duty</td><td>Cut on 24 Sep 2026: crude palm oil basic duty 10% → 5% (about 11% with cess and surcharge); refined palm oil 32.5% → 27.5%</td><td>Effective 24 Sep 2026</td><td>Cheaper landed palm for the largest buyer and a wider crude-over-refined gap that favours crude imports: supportive for demand. See the <a href="../import-margins/">import margins</a> page</td></tr>
+      <tr><td>Indonesia export levy and duty</td><td>Levy 12.5% of the reference price; duty by US$50 bracket, set monthly</td><td>New reference price at the end of each month</td><td>Raises the cost of Indonesian exports when prices are high; our <a href="../indonesia-export-tax/">Indonesia export tax</a> page estimates the next two months</td></tr>
+      <tr><td>Malaysia export duty</td><td>At the 10% maximum since June 2026 (reference price above RM4,050)</td><td>Set mid-month for the next month</td><td>See <a href="#duty">below</a>. At 10% Malaysian crude exports carry their highest tax; refiners exporting processed oil are favoured</td></tr>
+      <tr><td>US Renewable Fuel Standard</td><td>Final rule (1 Apr 2026): biomass-based diesel 8.86 bn RINs for 2026 and 8.95 bn for 2027 (about 9.07 and 9.20 bn with exemption reallocation); half-RIN for imported feedstock delayed to 2028 or later</td><td>2026–2027 volumes set</td><td>Record US biofuel demand keeps soybean oil firm, which supports palm through the soy–palm spread</td></tr>
+      <tr><td>Malaysia replanting push</td><td>RM1.4 bn proposed for 2026–2030; TSPKS 2.0 smallholder scheme active</td><td>Budget cycles</td><td>Replanting cuts output for 3–4 years before it raises it; see <a href="#replant">replanting</a></td></tr>
+      <tr><td>Indonesia smallholder replanting (PSR)</td><td>2026 target cut to 50,000 ha (from 185,000 ha planned); about 40,000 ha done in 2025 against 120,000 ha</td><td>Annual targets</td><td>Slow replanting means ageing smallholder trees and weaker yields after 2027</td></tr>
+    </tbody></table></div>
+    <p class="note">Sources: <a href="https://gapki.id/en/news/2026/07/06/ri-formally-starts-b50-implementation-since-1-july/">GAPKI (B50 start)</a>, <a href="https://bioenergytimes.com/indonesias-b50-biodiesel-rollout-reaches-75-80-nationwide-full-coverage-targeted-by-october/">BioEnergy Times (B50 rollout)</a>, <a href="https://www.palmoilmagazine.com/eudr/2026/09/23/european-parliament-simplifies-eudr-palm-oil-compliance-deadline-extended-to-2027/">Palm Oil Magazine</a> and <a href="https://www.mpoc.org.my/eu-updates-eudr-product-scope-additional-palm-oil-derivatives-to-be-covered-from-december-2027/">MPOC</a> (EUDR), <a href="https://www.gktoday.in/india-cuts-import-duty-on-palm-and-soybean-oils/">GKToday</a> (India duty), <a href="https://www.federalregister.gov/documents/2026/04/01/2026-06275/renewable-fuel-standard-rfs-program-standards-for-2026-and-2027-partial-waiver-of-2025-cellulosic">Federal Register</a> (US RFS), <a href="https://prestasisawit.mpob.gov.my/en/palmnews/news/38425">MPOB palm news</a> and <a href="https://www.palmoilmagazine.com/bpdp/2026/02/15/bpdp-targets-50000-hectares-replanting-to-boost-smallholder-yields-and-regional-growth/">Palm Oil Magazine</a> (replanting). Status is reviewed by hand; check the source before acting on it.</p>
+  </section>
+
+  <section class="block" id="regions">
+    <div class="sh"><h2>Malaysia by region: production, OER and yield</h2><p id="regText">MPOB's monthly figures by region: crude palm oil produced, fresh fruit bunches (FFB) processed and the oil extraction rate (OER, oil per tonne of fruit). Production can rise because more fruit is harvested or because more oil is pressed from each tonne; this shows which.</p></div>
+    <div class="grid2">
+      <section class="card"><h3>CPO production by region, thousand tonnes</h3>
+        <div class="legend"><span><i style="background:var(--accent)"></i>Peninsular</span><span><i style="background:var(--blue)"></i>Sabah</span><span><i style="background:var(--gold)"></i>Sarawak</span></div>
+        <svg class="chart" id="cReg" role="img" aria-label="Malaysian CPO production by region by month"></svg></section>
+      <section class="card"><h3>Oil extraction rate by region, %</h3>
+        <div class="legend"><span><i style="background:var(--ink-2)"></i>Malaysia</span><span><i style="background:var(--accent)"></i>Peninsular</span><span><i style="background:var(--blue)"></i>Sabah</span><span><i style="background:var(--gold)"></i>Sarawak</span></div>
+        <svg class="chart" id="cOer" role="img" aria-label="Oil extraction rate by region by month"></svg></section>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>Year</th><th>Planted area, Mha</th><th>CPO production, Mt</th><th>FFB yield, t/ha</th><th>OER, %</th><th>Peninsular yield</th><th>Sabah yield</th><th>Sarawak yield</th></tr></thead><tbody id="annTable"></tbody></table></div>
+    <p class="note" id="regNote">Monthly data: MPOB Prestasi Sawit (OER page). Yearly data: MPOB's "Overview of the Malaysian Oil Palm Industry" for each year. From 2024 MPOB reports the FFB yield of estates only, so those two years are not directly comparable with earlier ones.</p>
+  </section>
+
+  <section class="block" id="fert">
+    <div class="sh"><h2>Fertiliser: the cost that shows up in yields a year later</h2><p id="fertText">Fertiliser is the largest cash cost on an estate. When it is expensive relative to palm oil, smallholders cut back, and yields fall 12–24 months later.</p></div>
+    <div class="grid2">
+      <section class="card"><h3>Fertiliser and palm oil prices, US$/t</h3>
+        <div class="legend"><span><i style="background:var(--accent)"></i>Palm oil</span><span><i style="background:var(--blue)"></i>Urea</span><span><i style="background:var(--gold)"></i>Potash</span></div>
+        <svg class="chart" id="cFert" role="img" aria-label="Palm oil, urea and potash prices"></svg></section>
+      <section class="card"><h3>Tonnes of urea one tonne of palm oil buys</h3>
+        <p>Higher is better for estates: fertiliser is cheap relative to what they sell.</p>
+        <svg class="chart" id="cRatio" role="img" aria-label="Palm oil price divided by urea price"></svg></section>
+    </div>
+    <p class="note" id="fertNote">Source: World Bank Commodity Price Data (Pink Sheet), monthly averages.</p>
+  </section>
+
+  <section class="block" id="where">
+    <div class="sh"><h2>Where palm oil goes</h2><p>No free source publishes Malaysia's exports by destination each month, so this pieces it together from the buyers' side and from GAPKI. Annual imports for every country are on the <a href="../world-demand/">World Demand</a> page.</p></div>
+    <div class="grid2">
+      <section class="card"><h3 id="inTitle">India's palm oil imports by origin</h3><p id="inText">From the Solvent Extractors' Association of India, oil year to date (crude, refined olein and kernel oil).</p><div class="bars" id="inBars"></div></section>
+      <section class="card"><h3 id="idTitle">Indonesia: biggest changes in exports by destination</h3><p id="idText">From GAPKI's latest monthly release (thousand tonnes, change on the month).</p><div class="table-wrap"><table><thead><tr><th>Destination</th><th>This month</th><th>Change</th></tr></thead><tbody id="idTable"></tbody></table></div></section>
+    </div>
+  </section>
+
+  <section class="block" id="duty">
+    <div class="sh"><h2>Malaysia's export duty and reference price</h2><p>Each month MPOB sets a reference price for crude palm oil from recent prices; the export duty for the next month follows from it in bands. Malaysia's counterpart to the <a href="../indonesia-export-tax/">Indonesia export tax</a>.</p></div>
+    <div class="grid2">
+      <section class="card"><h3>Reference price and duty, 2026</h3><div class="table-wrap"><table><thead><tr><th>Month</th><th>Reference price, RM/t</th><th>Export duty</th><th>Duty per tonne</th></tr></thead><tbody id="dutyTable"></tbody></table></div></section>
+      <section class="card"><h3>How the duty is set</h3>
+        <div class="table-wrap"><table><thead><tr><th>Reference price, RM/t</th><th>Duty</th></tr></thead><tbody>
+          <tr><td>Below 2,250</td><td>0%</td></tr><tr><td>2,250–2,400</td><td>3%</td></tr><tr><td>2,401–2,550</td><td>4.5%</td></tr><tr><td>2,551–3,750</td><td>5% rising 0.5% per RM150</td></tr>
+          <tr><td>3,751–3,900</td><td>9%</td></tr><tr><td>3,901–4,050</td><td>9.5%</td></tr><tr><td>Above 4,050</td><td>10% (maximum)</td></tr></tbody></table></div>
+        <p class="note">The duty applies to crude palm oil exports only; processed palm oil is exempt, which is why refiners favour exporting refined products when the duty is high.</p></section>
+    </div>
+    <p class="note" id="dutyNote"></p>
+  </section>
+
+  <section class="block" id="physical">
+    <div class="sh"><h2>Physical prices: from the fruit to the refined product</h2><p>Futures (FCPO) are what trades on screens; physical prices are what mills, refiners and shippers actually pay. MPOB's yearly averages show the chain from fruit to export product. No free source publishes these daily, so daily comparisons on this site use India's landed prices instead.</p></div>
+    <div class="table-wrap"><table><thead><tr><th>RM per tonne (yearly average)</th><th id="ph0"></th><th id="ph1"></th><th id="ph2"></th><th>Change</th></tr></thead><tbody id="phTable"></tbody></table></div>
+    <p class="note">FFB is the price of fresh fruit at the mill gate (about 20% of it becomes oil); CPO local delivered is the domestic crude price; RBD palm olein FOB is the main refined export product; PFAD is the by-product sold to oleochemicals and biodiesel. Daily: <a href="../india-imports/">India landed prices (SEA)</a>, <a href="../import-margins/">India and China import margins</a>, <a href="../bmd-fcpo/">FCPO futures</a>.</p>
+  </section>
+
+  <section class="block" id="replant">
+    <div class="sh"><h2>Replanting and ageing trees</h2><p>Oil palms peak at around 10–18 years and decline after 20–25. Replanting cuts output for three to four years before new trees bear, so slow replanting today means weaker yields later, and fast replanting means a dip first.</p></div>
+    <div class="grid2">
+      <section class="card"><h3>Malaysia's planted area by region, million hectares</h3>
+        <div class="legend"><span><i style="background:var(--accent)"></i>Peninsular</span><span><i style="background:var(--blue)"></i>Sabah</span><span><i style="background:var(--gold)"></i>Sarawak</span></div>
+        <svg class="chart" id="cArea" role="img" aria-label="Malaysian oil palm planted area by region"></svg></section>
+      <section class="card"><h3>What is known</h3>
+        <ul class="facts">
+          <li><b>Malaysia:</b> about 1.7 million ha, roughly 30% of the planted area, is 19 years or older, heading towards 35% by 2027 (MPOB figures cited by MPOC).</li>
+          <li>Malaysia replanted about 2% of its area a year in 2014–2024 against the 4% needed to keep the age profile steady; independent smallholders only about 0.7% a year.</li>
+          <li>The government has proposed RM1.4 billion for replanting over 2026–2030, aimed mainly at smallholders; Malaysia keeps a zero-expansion policy, so output can only grow from yields.</li>
+          <li>Planted area rose 1.6% in 2025 to 5.70 million ha, which MPOB attributes to more immature (replanted) area, a sign replanting picked up.</li>
+          <li><b>Indonesia:</b> the smallholder replanting scheme (PSR) managed about 40,000 ha in 2025 against a 120,000 ha target; the 2026 target was cut to 50,000 ha as farmers struggle with land eligibility rules.</li>
+          <li>GAPKI warns El Niño could cost up to 3 million tonnes, mostly in 2027, on top of the ageing problem.</li>
+        </ul>
+        <p class="note">Sources: <a href="https://prestasisawit.mpob.gov.my/en/palmnews/news/38425">MPOB palm news</a>, <a href="https://www.ukm.my/kursimpobukm/research-custom/economic-implications-of-low-replanting-rates-and-aging-oil-palm-trees-challenges-and-strategies-for-sustainable-productivity/">UKM–MPOB research chair</a>, <a href="https://prestasisawit.mpob.gov.my/en/palmnews/news/38827">MPOB (zero expansion)</a>, <a href="https://www.palmoilmagazine.com/bpdp/2026/02/15/bpdp-targets-50000-hectares-replanting-to-boost-smallholder-yields-and-regional-growth/">Palm Oil Magazine</a>, <a href="https://gapki.id/news/2026/11/17/el-nino-ancam-produksi-sawit-indonesia-2027-gapki-proyeksikan-kehilangan-3-juta-ton/">GAPKI</a>.</p>
+      </section>
+    </div>
+  </section>
+
+  <p class="note" id="src"></p>
+</div></div>
+<script src="../assets/chart.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var MONF = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var ml = function (m) { return MON[+m.slice(5) - 1] + ' ' + m.slice(0, 4); };
+  var tnum = function (m) { return +m.slice(0, 4) + (+m.slice(5) - 1) / 12; };
+  var monX = function (v) { var y = Math.floor(v + 1e-6), m = Math.round((v - y) * 12); return MON[m % 12] + ' ' + y; };
+  var yl = function (v) { return String(Math.floor(v + 1e-6)); };
+  var k0 = function (v) { return v == null ? '–' : Math.round(v).toLocaleString(); };
+
+  // ---------- hover read-out for charts drawn with named series ----------
+  function hoverChart(svg, xs, label, dom) {
+    var W = 640, card = svg.parentNode; card.style.position = 'relative'; card.style.overflow = 'hidden';
+    var tip = card.appendChild(Object.assign(document.createElement('div'), { className: 'hv-tip' })); tip.hidden = true;
+    var vb = svg.viewBox.baseVal, H = vb && vb.height ? vb.height : 240;
+    var ln = document.createElementNS('http://www.w3.org/2000/svg', 'line'); ln.setAttribute('y1', 14); ln.setAttribute('y2', H - 28); ln.setAttribute('style', 'stroke:var(--ink-2);stroke-width:1;stroke-dasharray:3 3'); ln.style.display = 'none'; svg.appendChild(ln);
+    var x0 = dom[0], x1 = dom[1];
+    function at(ev) {
+      var r = svg.getBoundingClientRect(), t = x0 + ((ev.clientX - r.left) / r.width * W - 58) / (W - 70) * (x1 - x0), best = 0;
+      xs.forEach(function (x, i) { if (Math.abs(x - t) < Math.abs(xs[best] - t)) best = i; });
+      var px = 58 + (xs[best] - x0) / (x1 - x0 || 1) * (W - 70);
+      ln.setAttribute('x1', px); ln.setAttribute('x2', px); ln.style.display = '';
+      tip.innerHTML = label(best); tip.hidden = false;
+      var cr = card.getBoundingClientRect(), left = r.left - cr.left + px / W * r.width + 12;
+      if (left + tip.offsetWidth > card.clientWidth - 4) left -= tip.offsetWidth + 24;
+      tip.style.left = Math.max(4, left) + 'px'; tip.style.top = (r.top - cr.top + 10) + 'px';
+    }
+    svg.addEventListener('pointermove', at); svg.addEventListener('pointerdown', at);
+    svg.addEventListener('pointerleave', function () { tip.hidden = true; ln.style.display = 'none'; });
+  }
+  function draw(id, o, fmt) {
+    MiniChart.draw($(id), o);
+    var S = o.series.filter(function (s) { return s.name; }), all = [];
+    o.series.forEach(function (s) { s.pts.forEach(function (p) { all.push(p[0]); }); });
+    var xs = []; S.forEach(function (s) { s.pts.forEach(function (p) { if (xs.indexOf(p[0]) < 0) xs.push(p[0]); }); }); xs.sort(function (a, b) { return a - b; });
+    hoverChart($(id), xs, function (i) { var x = xs[i], h = '<b>' + (o.hoverX || monX)(x) + '</b>';
+      S.forEach(function (s) { s.pts.forEach(function (p) { if (p[0] === x) h += '<div><i style="background:' + s.color + '"></i>' + s.name + ' ' + fmt(p[1]) + '</div>'; }); });
+      return h; }, [Math.min.apply(null, all), Math.max.apply(null, all)]);
+  }
+  var kpi = function (k, v, s, href) { return '<' + (href ? 'a href="' + href + '"' : 'div') + ' class="kpi"><span class="k">' + k + '</span><span class="v">' + v + '</span><span class="s">' + s + '</span></' + (href ? 'a' : 'div') + '>'; };
+
+  // ---------- calendar (computed in the browser, Malaysia time) ----------
+  function calendar() {
+    var now = new Date(), d0 = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())), ev = [];
+    var wk = function (d) { while (d.getUTCDay() === 0 || d.getUTCDay() === 6) d = new Date(d.getTime() + 864e5); return d; };
+    var D = function (y, m, d) { return new Date(Date.UTC(y, m, d)); };
+    var last = function (y, m) { return new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); };
+    var prevM = function (y, m) { return MONF[(m + 11) % 12]; };
+    for (var k = 0; k < 3; k++) {
+      var y = d0.getUTCFullYear(), m = d0.getUTCMonth() + k; y += Math.floor(m / 12); m = m % 12;
+      ev.push({ d: wk(D(y, m, 10)), t: '12:30', e: 'MPOB monthly report', s: prevM(y, m) + ' production, exports and stocks for Malaysia; the biggest scheduled mover for FCPO', h: '../mpob-nowcast/', est: true });
+      [10, 15, 20, 25, last(y, m)].forEach(function (dd) { ev.push({ d: wk(D(y, m, dd)), t: '', e: 'Cargo surveyors (ITS, AmSpec)', s: 'Malaysia’s exports for ' + MONF[m] + ' 1–' + dd, h: '../palm-oil-monitor/', minor: true, est: true }); });
+      ev.push({ d: D(y, m, 15), t: '', e: 'India tariff value', s: 'India resets the base price its import duty is charged on (also on the last day of the month)', h: '../import-margins/', minor: true });
+      ev.push({ d: D(y, m, last(y, m)), t: '', e: 'India tariff value', s: 'Fortnightly reset of India’s import tariff values', h: '../import-margins/', minor: true });
+      ev.push({ d: wk(D(y, m, 13)), t: '', e: 'Malaysia reference price and export duty', s: 'Set for ' + MONF[(m + 1) % 12] + ' (usually announced between the 10th and 16th)', h: '#duty', est: true });
+      ev.push({ d: wk(D(y, m, 18)), t: '', e: 'GAPKI Indonesia release', s: 'Indonesia’s balance for ' + MONF[(m + 10) % 12] + ' (timing varies, mid to late month)', h: '../indonesia/', est: true });
+      ev.push({ d: D(y, m, last(y, m) - 1), t: '', e: 'Indonesia reference price', s: 'Sets the export levy and duty for ' + MONF[(m + 1) % 12], h: '../indonesia-export-tax/', est: true });
+      ev.push({ d: wk(D(y, m, 3)), t: '', e: 'World Bank monthly prices', s: MONF[(m + 11) % 12] + ' averages for palm, soy, sunflower and fertiliser (usually the 2nd or 3rd working day)', h: '../palm-oil-monitor/', est: true, minor: true });
+    }
+    var WASDE = ['2026-12-10', '2027-01-12'];
+    WASDE.forEach(function (s, i) { var p = s.split('-'); ev.push({ d: D(+p[0], +p[1] - 1, +p[2]), t: '01:00 next day', e: 'USDA WASDE', s: 'World supply and demand, including palm oil and soybean oil' + (i ? ' (date estimated; 2027 calendar not out yet)' : ''), h: '../world-demand/', est: !!i }); });
+    [['2026-12-30', 'EUDR applies to large and medium operators', 'EU deforestation rule: palm sold into the EU must be traceable'], ['2027-06-30', 'EUDR applies to micro and small firms', ''], ['2027-12-30', 'EUDR covers palm derivatives', 'Fatty acids, glycerol and soaps added']]
+      .forEach(function (x) { var p = x[0].split('-'); ev.push({ d: D(+p[0], +p[1] - 1, +p[2]), t: '', e: x[1], s: x[2], h: '#policy', policy: true }); });
+    var end = new Date(d0.getTime() + 45 * 864e5);
+    ev = ev.filter(function (e) { return e.d >= d0 && e.d <= end; }).sort(function (a, b) { return a.d - b.d || (a.minor ? 1 : 0) - (b.minor ? 1 : 0); });
+    var seen = {}; ev = ev.filter(function (e) { var k = e.d.getTime() + e.e; if (seen[k]) return false; seen[k] = 1; return true; });
+    var DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    $('cal').innerHTML = ev.map(function (e) {
+      var today = e.d.getTime() === d0.getTime();
+      return '<div class="r' + (today ? ' today' : '') + '"><span class="d">' + e.d.getUTCDate() + ' ' + MON[e.d.getUTCMonth()] + '<small>' + DOW[e.d.getUTCDay()] + (e.t ? ' · ' + e.t : '') + (today ? ' · today' : '') + '</small></span>' +
+        '<span class="e"><b><a href="' + e.h + '" style="color:inherit">' + e.e + '</a></b>' + (e.est ? '<span class="tag">estimated</span>' : '') + (e.policy ? '<span class="tag">policy</span>' : '') + (e.s ? '<br><span>' + e.s + '</span>' : '') + '</span></div>';
+    }).join('');
+    var nx = ev.filter(function (e) { return !e.minor && e.d >= d0; })[0];
+    return nx;
+  }
+
+  var nextEv = calendar();
+  fetch('../data/palm_supply.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (D) {
+    $('asof').textContent = 'Data updated ' + D.updated + ' · OER to ' + ml(Object.keys(D.oer).pop()) + ' · fertiliser to ' + ml(D.fert.rows[D.fert.rows.length - 1].m);
+    // ---------- regions ----------
+    var O = D.oer, om = Object.keys(O).sort(), oL = O[om[om.length - 1]], oP = O[om[om.length - 13]] || null, lastM = om[om.length - 1];
+    var series = function (f, color, name) { return { name: name, color: color, width: 2, pts: om.map(function (m) { return [tnum(m), f(O[m])]; }).filter(function (p) { return p[1] != null; }) }; };
+    draw('cReg', { height: 240, xLabel: yl, yFmt: function (v) { return Math.round(v).toLocaleString(); }, series: [series(function (r) { return r.cpo.pm / 1e3; }, 'var(--accent)', 'Peninsular'), series(function (r) { return r.cpo.sabah / 1e3; }, 'var(--blue)', 'Sabah'), series(function (r) { return r.cpo.sarawak / 1e3; }, 'var(--gold)', 'Sarawak')] }, function (v) { return Math.round(v).toLocaleString() + ' kt'; });
+    draw('cOer', { height: 240, xLabel: yl, yFmt: function (v) { return v.toFixed(1); }, series: [series(function (r) { return r.oer.my; }, 'var(--ink-2)', 'Malaysia'), series(function (r) { return r.oer.pm; }, 'var(--accent)', 'Peninsular'), series(function (r) { return r.oer.sabah; }, 'var(--blue)', 'Sabah'), series(function (r) { return r.oer.sarawak; }, 'var(--gold)', 'Sarawak')] }, function (v) { return v.toFixed(2) + '%'; });
+    var tot = function (r) { return r.cpo.pm + r.cpo.sabah + r.cpo.sarawak; }, ffb = function (r) { return r.ffb.pm + r.ffb.sabah + r.ffb.sarawak; };
+    if (oP) $('regText').textContent = 'MPOB’s monthly figures by region. In ' + ml(lastM) + ' Malaysia produced ' + k0(tot(oL) / 1e3) + ' thousand tonnes of crude palm oil, ' + (tot(oL) >= tot(oP) ? 'up ' : 'down ') + Math.abs((tot(oL) / tot(oP) - 1) * 100).toFixed(1) + '% on a year: fruit processed was ' + (ffb(oL) >= ffb(oP) ? 'up ' : 'down ') + Math.abs((ffb(oL) / ffb(oP) - 1) * 100).toFixed(1) + '% and the oil extraction rate ' + oL.oer.my.toFixed(2) + '% against ' + oP.oer.my.toFixed(2) + '%. So the change came mostly from ' + (Math.abs(ffb(oL) / ffb(oP) - 1) > Math.abs(oL.oer.my / oP.oer.my - 1) ? (ffb(oL) >= ffb(oP) ? 'more fruit being harvested' : 'less fruit being harvested') : (oL.oer.my >= oP.oer.my ? 'a higher extraction rate' : 'a lower extraction rate')) + '.';
+    var A = D.annual, ay = Object.keys(A).sort();
+    $('annTable').innerHTML = ay.slice().reverse().map(function (y) { var a = A[y], g = function (p, k) { return a[p] && a[p][k] != null ? a[p][k] : null; };
+      return '<tr><td>' + y + (+y >= 2024 ? '<br><small>estates</small>' : '') + '</td><td>' + (g('area', 'my') ? (g('area', 'my') / 1e6).toFixed(2) : '–') + '</td><td>' + (g('cpo', 'my') ? (g('cpo', 'my') / 1e6).toFixed(2) : '–') + '</td><td>' + (g('yield', 'my') || '–') + '</td><td>' + (g('oer', 'my') || '–') + '</td><td>' + (g('yield', 'pm') || '–') + '</td><td>' + (g('yield', 'sabah') || '–') + '</td><td>' + (g('yield', 'sarawak') || '–') + '</td></tr>'; }).join('');
+    // ---------- fertiliser ----------
+    var F = D.fert.rows.filter(function (r) { return r.m >= '2015-01'; }), fL = F[F.length - 1];
+    var fs = function (k, color, name) { return { name: name, color: color, width: k === 'palm' ? 2.6 : 1.8, pts: F.filter(function (r) { return r[k] != null; }).map(function (r) { return [tnum(r.m), r[k]]; }) }; };
+    draw('cFert', { height: 240, xLabel: yl, series: [fs('urea', 'var(--blue)', 'Urea'), fs('potash', 'var(--gold)', 'Potash'), fs('palm', 'var(--accent)', 'Palm oil')] }, function (v) { return 'US$' + Math.round(v).toLocaleString(); });
+    var rat = F.filter(function (r) { return r.urea; }).map(function (r) { return [tnum(r.m), r.palm / r.urea]; }), rv = rat.map(function (p) { return p[1]; }), ravg = rv.reduce(function (a, b) { return a + b; }, 0) / rv.length;
+    draw('cRatio', { height: 240, xLabel: yl, yFmt: function (v) { return v.toFixed(1); }, hlines: [{ y: ravg, dash: '3 4', label: 'average since 2015' }], series: [{ name: 'Urea per tonne of palm', color: 'var(--accent)', width: 2, pts: rat }] }, function (v) { return v.toFixed(2) + ' t'; });
+    var rNow = fL.palm / fL.urea, f12 = F[F.length - 13];
+    $('fertText').textContent = 'Fertiliser is the largest cash cost on an estate. When it is expensive relative to palm oil, smallholders cut back and yields fall 12–24 months later. In ' + ml(fL.m) + ' urea cost US$' + k0(fL.urea) + '/t and potash US$' + k0(fL.potash) + '/t, so a tonne of palm oil (US$' + k0(fL.palm) + ') bought ' + rNow.toFixed(2) + ' t of urea, ' + (Math.abs(rNow / ravg - 1) < 0.05 ? 'close to' : rNow >= ravg ? 'more than' : 'less than') + ' the ' + ravg.toFixed(2) + ' t average since 2015' + (f12 ? ' (a year earlier: ' + (f12.palm / f12.urea).toFixed(2) + ' t)' : '') + '. ' + (Math.abs(rNow / ravg - 1) < 0.05 ? 'That is a normal cost level, neither a boost nor a drag on yields into ' + (+fL.m.slice(0, 4) + 1) + '–' + (+fL.m.slice(0, 4) + 2) + '.' : rNow >= ravg ? 'Fertiliser is affordable, which supports yields into ' + (+fL.m.slice(0, 4) + 1) + '–' + (+fL.m.slice(0, 4) + 2) + '.' : 'Fertiliser is relatively dear, a risk for yields in ' + (+fL.m.slice(0, 4) + 1) + '–' + (+fL.m.slice(0, 4) + 2) + '.');
+    $('fertNote').textContent = 'Source: World Bank Commodity Price Data (Pink Sheet), monthly averages, file of ' + D.fert.updated + '. Urea is Middle East granular; potash is potassium chloride.';
+    // ---------- where it goes ----------
+    var I = D.india, ir = Object.keys(I.rows).map(function (c) { return [c, I.rows[c].palm]; }).filter(function (x) { return x[1] > 0; }).sort(function (a, b) { return b[1] - a[1]; }), itot = ir.reduce(function (s, x) { return s + x[1]; }, 0), imx = ir[0][1];
+    $('inTitle').textContent = 'India’s palm oil imports by origin, ' + (I.period || 'oil year to date');
+    $('inBars').innerHTML = ir.map(function (x) { return '<div class="b"><span>' + x[0] + '</span><span><i style="width:' + Math.max(1, x[1] / imx * 100) + '%"></i></span><span>' + (x[1] / 1e6).toFixed(2) + ' Mt · ' + Math.round(x[1] / itot * 100) + '%</span></div>'; }).join('');
+    $('inText').innerHTML = 'From the <a href="' + I.source + '">Solvent Extractors’ Association of India</a>, oil year to date (crude palm oil, refined olein and kernel oil): ' + (itot / 1e6).toFixed(2) + ' Mt in all.';
+    var X = D.indo;
+    $('idTitle').textContent = 'Indonesia: biggest changes in exports by destination, ' + ml(X.month);
+    $('idTable').innerHTML = X.rows.map(function (r) { return '<tr><td>' + r.c + '</td><td>' + k0(r.now) + '</td><td class="' + (r.chg >= 0 ? 'pos' : 'neg') + '">' + (r.chg >= 0 ? '+' : '−') + k0(Math.abs(r.chg)) + ' (' + (r.pct >= 0 ? '+' : '−') + Math.abs(r.pct) + '%)</td></tr>'; }).join('');
+    $('idText').innerHTML = 'From <a href="' + X.source + '">GAPKI’s latest release</a>, thousand tonnes. GAPKI names only the countries with the biggest moves; "this month" is worked out from the change and the percentage it gives.';
+    // ---------- duty ----------
+    var L = D.duty.log, lm = Object.keys(L).sort();
+    $('dutyTable').innerHTML = lm.slice().reverse().map(function (m) { var r = L[m]; return '<tr><td>' + ml(m) + '</td><td>' + r.ref.toLocaleString(undefined, { minimumFractionDigits: 2 }) + '</td><td>' + r.duty + '%</td><td>RM' + k0(r.ref * r.duty / 100) + '</td></tr>'; }).join('');
+    var dL = L[lm[lm.length - 1]];
+    $('dutyNote').innerHTML = 'Months missing from the table were not found in public reports; new months are added automatically from MPOB’s palm news. Source: MPOB circulars as reported by <a href="https://www.thestar.com.my/business/business-news/2026/11/11/malaysia-lowers-december-crude-palm-oil-reference-price-maintains-duty-at-10">The Star</a> and The Edge.';
+    // ---------- physical prices ----------
+    var y2 = ay[ay.length - 1], y1 = ay[ay.length - 2], y0 = ay[ay.length - 6] || ay[0];
+    $('ph0').textContent = y0; $('ph1').textContent = y1; $('ph2').textContent = y2;
+    var PN = [['ffb', 'FFB at the mill gate'], ['cpo', 'CPO, local delivered'], ['olein', 'RBD palm olein, FOB'], ['pfad', 'PFAD, FOB'], ['pk', 'Palm kernel, ex-mill']];
+    $('phTable').innerHTML = PN.map(function (p) { var a = A[y0].price || {}, b = A[y1].price || {}, c = A[y2].price || {}, ch = b[p[0]] && c[p[0]] ? (c[p[0]] / b[p[0]] - 1) * 100 : null;
+      return '<tr><td>' + p[1] + '</td><td>' + k0(a[p[0]]) + '</td><td>' + k0(b[p[0]]) + '</td><td>' + k0(c[p[0]]) + '</td><td class="' + (ch >= 0 ? 'pos' : 'neg') + '">' + (ch == null ? '–' : (ch >= 0 ? '+' : '−') + Math.abs(ch).toFixed(1) + '%') + '</td></tr>'; }).join('') +
+      '<tr><td>Refining margin: olein FOB minus CPO</td><td>' + k0((A[y0].price || {}).olein - (A[y0].price || {}).cpo) + '</td><td>' + k0(A[y1].price.olein - A[y1].price.cpo) + '</td><td>' + k0(A[y2].price.olein - A[y2].price.cpo) + '</td><td></td></tr>';
+    // ---------- replanting: planted area ----------
+    var ar = function (k, color, name) { return { name: name, color: color, width: 2, pts: ay.filter(function (y) { return A[y].area && A[y].area[k]; }).map(function (y) { return [+y, A[y].area[k] / 1e6]; }) }; };
+    draw('cArea', { height: 240, xLabel: function (v) { return String(Math.round(v)); }, hoverX: function (v) { return String(v); }, yFmt: function (v) { return v.toFixed(1); }, series: [ar('pm', 'var(--accent)', 'Peninsular'), ar('sabah', 'var(--blue)', 'Sabah'), ar('sarawak', 'var(--gold)', 'Sarawak')] }, function (v) { return v.toFixed(2) + ' Mha'; });
+    // ---------- headline tiles ----------
+    var aL = A[y2];
+    $('kpis').innerHTML = (nextEv ? kpi('Next big release', nextEv.d.getUTCDate() + ' ' + MON[nextEv.d.getUTCMonth()], nextEv.e, '#calendar') : '') +
+      kpi('Malaysia OER, ' + ml(lastM), oL.oer.my.toFixed(2) + '%', oP ? (oL.oer.my >= oP.oer.my ? '+' : '−') + Math.abs(oL.oer.my - oP.oer.my).toFixed(2) + ' pt on a year' : '', '#regions') +
+      kpi('FFB yield, ' + y2, (aL.yield && aL.yield.my) + ' t/ha', 'estates · ' + (A[y1].yield ? A[y1].yield.my + ' in ' + y1 : ''), '#regions') +
+      kpi('Urea per t of palm', rNow.toFixed(2) + ' t', ml(fL.m) + ' · average ' + ravg.toFixed(2), '#fert') +
+      kpi('Malaysia export duty', dL.duty + '%', ml(lm[lm.length - 1]) + ' · ref. RM' + k0(dL.ref), '#duty') +
+      kpi('India’s palm from Indonesia', Math.round((I.rows.Indonesia || {}).palm / itot * 100) + '%', 'Malaysia ' + Math.round((I.rows.Malaysia || {}).palm / itot * 100) + '% · ' + (I.period || ''), '#where');
+    $('src').innerHTML = 'Data: MPOB (monthly OER page and yearly Overview reports), World Bank Pink Sheet, Solvent Extractors’ Association of India, GAPKI, MPOB circulars via news. Refreshed every weekday evening; the policy notes are reviewed by hand.';
+  }).catch(function (e) { $('asof').textContent = 'The data could not be loaded (' + e.message + ').'; });
+})();
+</script>
+</body>
+</html>
