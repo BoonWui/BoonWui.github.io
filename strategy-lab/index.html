@@ -40,6 +40,10 @@
   tbody tr { cursor: pointer; } tbody tr:hover { background: var(--accent-soft, rgba(45,100,168,.06)); }
   tr.sel { background: rgba(45,100,168,.10); }
   .pos { color: var(--ok); } .neg { color: var(--bad); }
+  .bk { display: inline-block; font: 600 11.5px var(--body); padding: 1px 7px; margin: 1px 3px 1px 0; border-radius: 99px; background: var(--accent-soft, #e6edf7); color: var(--ink); white-space: nowrap; }
+  .cat td { vertical-align: top; } .cat td:nth-child(4) { min-width: 210px; }
+  .fit-good { color: var(--ok); font-weight: 700; } .fit-fair { color: var(--warn); font-weight: 700; } .fit-poor { color: var(--bad); font-weight: 700; }
+  .catf { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; } .catf button { border: 1px solid var(--line); background: var(--surface, #fff); color: var(--ink); border-radius: 99px; padding: 4px 11px; font: 600 12.5px var(--body); cursor: pointer; } .catf button[aria-pressed="true"] { background: var(--ink); color: var(--bg, #fff); }
   .chip { display: inline-block; font: 700 11px var(--mono); padding: 2px 8px; border-radius: 999px; color: #fff; }
   .chip.ok { background: var(--ok); } .chip.warn { background: var(--warn); } .chip.bad { background: var(--bad); } .chip.info { background: #64748b; }
   .scroll { overflow-x: auto; }
@@ -106,6 +110,13 @@
       <div class="card"><h2>Settings stability</h2><p class="sub">Cross-validated Sharpe of every setting tried. A robust method works across most settings, not just the chosen one.</p><div class="ch" id="stabChart"></div></div>
       <div class="card"><h2>Costs, regimes and other markets</h2><p class="sub">Walk-forward Sharpe at higher costs, in up/down and calm/volatile markets, and the forward test on the other three markets with the same method.</p><div class="ch" id="miscChart"></div></div>
     </div>
+  </div>
+
+  <div class="card" id="catalogue">
+    <h2>60 forecasting methods</h2>
+    <div class="catf" id="catF"></div>
+    <div class="scroll"><table class="cat"><thead><tr><th>#</th><th class="l">Method</th><th class="l">Family</th><th class="l">Best for</th><th class="l">Daily price signals</th><th class="l">In this lab</th></tr></thead><tbody id="catT"></tbody></table></div>
+    <p class="sub">"Daily price signals" is a general guide from forecasting research and from running these methods here, not a promise: <b>good</b> = a sound baseline worth testing, <b>fair</b> = can help with the right inputs, <b>poor</b> = rarely useful for this job, though it may be excellent elsewhere (for example Croston for spare-parts demand).</p>
   </div>
 
   <div class="card note">
@@ -201,6 +212,61 @@
     { id: 'vt', name: 'Trend with volatility target', grid: [60, 120], lab: function (q) { return q + '-day trend, 15% vol target'; },
       pos: function (M, q) { return hold(M.n, function (i) { if (i < q || !isFinite(M.v20[i])) return null; var lev = Math.min(1.5, 0.15 / (M.v20[i] * Math.sqrt(252) || 1)); return (M.p[i] > M.p[i - q] ? 1 : -1) * lev; }); } }
   ];
+
+  // ---------------- time-series forecasters ----------------
+  // Each forecasts the log return over the next H days (H = the forecast horizon chosen above) from the market's own
+  // price history only, refitted every REFIT days on a trailing window, and trades the sign of the forecast.
+  var amean = function (a) { var t = 0, n = 0; for (var i = 0; i < a.length; i++) if (isFinite(a[i])) { t += a[i]; n++; } return n ? t / n : 0; };
+  var REFIT = 20;
+  function logRets(M) { if (M.lr1) return M.lr1; var o = new Float64Array(M.n).fill(NaN); for (var i = 1; i < M.n; i++) o[i] = Math.log(M.p[i] / M.p[i - 1]); M.lr1 = o; return o; }
+  function olsFit(X, y, lam) { var K = X[0].length, A = [], b = new Array(K).fill(0); for (var i = 0; i < K; i++) A.push(new Array(K).fill(0)); X.forEach(function (x, a) { for (var i = 0; i < K; i++) { b[i] += x[i] * y[a]; for (var k = 0; k < K; k++) A[i][k] += x[i] * x[k]; } }); for (i = 0; i < K; i++) A[i][i] += (lam || 1e-8) * X.length; return solve(A, b); }
+  // rolling refit: fitAt(i) -> predictor g(i) of the H-day log return, refitted every REFIT days
+  function rolling(M, W, fitAt) { var H = CFG.H || 5, g = null, last = -1e9; return hold(M.n, function (i) { if (i < Math.max(W + 30, M.WARM)) return null; if (i - last >= REFIT || !g) { g = fitAt(i, H); last = i; } var f = g ? g(i) : 0; return !isFinite(f) || f === 0 ? 0 : f > 0 ? 1 : -1; }); }
+  function arFit(r, i, lags, W) { var X = [], y = []; for (var t = i - W; t < i; t++) { var x = [1]; for (var k = 0; k < lags.length; k++) x.push(r[t - lags[k] + 1]); if (x.every(isFinite) && isFinite(r[t + 1])) { X.push(x); y.push(r[t + 1]); } } return X.length > lags.length + 10 ? olsFit(X, y) : null; }
+  function arPath(r, i, lags, w, H) { var hist = [], tot = 0, L = Math.max.apply(null, lags); for (var k = L; k >= 0; k--) hist.push(r[i - k]); for (var h = 0; h < H; h++) { var x = w[0], n = hist.length; for (var j = 0; j < lags.length; j++) x += w[j + 1] * hist[n - lags[j]]; hist.push(x); tot += x; } return tot; }
+  var TSM = [
+    { id: 'ar', name: 'AR (autoregressive)', grid: [1, 3, 5], lab: function (q) { return 'AR(' + q + '), 500-day window'; },
+      pos: function (M, q) { var r = logRets(M), lags = []; for (var k = 1; k <= q; k++) lags.push(k); return rolling(M, 500, function (i, H) { var w = arFit(r, i, lags, 500); return w && function (t) { return arPath(r, t, lags, w, H); }; }); } },
+    { id: 'arma', name: 'ARMA(1,1)', grid: [250, 500], lab: function (q) { return q + '-day window (Hannan–Rissanen)'; },
+      pos: function (M, q) { var r = logRets(M); return rolling(M, q, function (i, H) { var lags = []; for (var k = 1; k <= 8; k++) lags.push(k); var w0 = arFit(r, i, lags, q); if (!w0) return null; var e = {};
+        for (var t = i - q - 2; t <= i; t++) { var x = w0[0]; for (var j = 0; j < 8; j++) x += w0[j + 1] * r[t - j - 1]; e[t] = r[t] - x; }
+        var X = [], y = []; for (t = i - q; t < i; t++) if (isFinite(e[t]) && isFinite(r[t]) && isFinite(r[t + 1])) { X.push([1, r[t], e[t]]); y.push(r[t + 1]); } if (X.length < 30) return null; var w = olsFit(X, y);
+        return function (tt) { var ee = isFinite(e[tt]) ? e[tt] : 0, f = w[0] + w[1] * r[tt] + w[2] * ee, tot = f; for (var h = 1; h < H; h++) { f = w[0] + w[1] * f; tot += f; } return tot; }; }); } },
+    { id: 'arima', name: 'ARIMA (order chosen by AIC)', grid: [250, 500], lab: function (q) { return 'ARIMA(p,1,0), p ≤ 5, ' + q + '-day window'; },
+      pos: function (M, q) { var r = logRets(M); return rolling(M, q, function (i, H) { var best = null, bA = Infinity; for (var pp = 0; pp <= 5; pp++) { var lags = []; for (var k = 1; k <= pp; k++) lags.push(k); var w = pp ? arFit(r, i, lags, q) : [amean(Array.from(r.slice(i - q, i)))]; if (!w) continue;
+          var sse = 0, n = 0; for (var t = i - q; t < i; t++) { var x = w[0]; for (var j = 0; j < pp; j++) x += w[j + 1] * r[t - j]; if (isFinite(x) && isFinite(r[t + 1])) { sse += (r[t + 1] - x) * (r[t + 1] - x); n++; } } var aic = n * Math.log(sse / n) + 2 * (pp + 1); if (aic < bA) { bA = aic; best = { w: w, lags: lags }; } }
+        return best && function (t) { return best.lags.length ? arPath(r, t, best.lags, best.w, H) : best.w[0] * H; }; }); } },
+    { id: 'sar', name: 'Seasonal AR (SARIMA-style)', grid: [5, 20], lab: function (q) { return 'lags 1 and ' + q + ' days (' + (q === 5 ? 'weekly' : 'monthly') + ' season)'; },
+      pos: function (M, q) { var r = logRets(M), lags = [1, 2, q]; return rolling(M, 500, function (i, H) { var w = arFit(r, i, lags, 500); return w && function (t) { return arPath(r, t, lags, w, H); }; }); } },
+    { id: 'ses', name: 'Exponential smoothing (of returns)', grid: [0.01, 0.03, 0.1], lab: function (q) { return 'alpha ' + q; },
+      pos: function (M, q) { var r = logRets(M), lv = 0; return hold(M.n, function (i) { if (!isFinite(r[i])) return null; lv = q * r[i] + (1 - q) * lv; return i < M.WARM ? null : lv > 0 ? 1 : -1; }); } },
+    { id: 'holt', name: "Holt's linear trend", grid: [[0.1, 0.01], [0.2, 0.02], [0.3, 0.05]], lab: function (q) { return 'alpha ' + q[0] + ', beta ' + q[1]; },
+      pos: function (M, q) { var L = null, B = 0; return hold(M.n, function (i) { var y = Math.log(M.p[i]); if (L === null) { L = y; return null; } var L0 = L; L = q[0] * y + (1 - q[0]) * (L + B); B = q[1] * (L - L0) + (1 - q[1]) * B; return i < M.WARM ? null : B > 0 ? 1 : -1; }); } },
+    { id: 'hw', name: 'Holt-Winters (weekly season)', grid: [[0.2, 0.02, 0.1]], lab: function () { return 'alpha 0.2, beta 0.02, gamma 0.1, 5-day season'; },
+      pos: function (M, q) { var S = [0, 0, 0, 0, 0], L = null, B = 0, H = CFG.H || 5; return hold(M.n, function (i) { var y = Math.log(M.p[i]), k = i % 5; if (L === null) { L = y; return null; } var L0 = L; L = q[0] * (y - S[k]) + (1 - q[0]) * (L + B); B = q[1] * (L - L0) + (1 - q[1]) * B; S[k] = q[2] * (y - L) + (1 - q[2]) * S[k];
+        var f = H * B + S[(i + H) % 5] - S[k]; return i < M.WARM ? null : f > 0 ? 1 : -1; }); } },
+    { id: 'ets', name: 'ETS (damped trend)', grid: [0.8, 0.9, 0.98], lab: function (q) { return 'damping ' + q + ', alpha 0.2, beta 0.02'; },
+      pos: function (M, q) { var L = null, B = 0, H = CFG.H || 5; return hold(M.n, function (i) { var y = Math.log(M.p[i]); if (L === null) { L = y; return null; } var L0 = L; L = 0.2 * y + 0.8 * (L + q * B); B = 0.02 * (L - L0) + 0.98 * q * B; var f = 0, ph = 1; for (var h = 0; h < H; h++) { ph *= q; f += ph * B; } return i < M.WARM ? null : f > 0 ? 1 : -1; }); } },
+    { id: 'theta', name: 'Theta method', grid: [0.1, 0.3], lab: function (q) { return 'alpha ' + q + ', 250-day drift'; },
+      pos: function (M, q) { var L = null, H = CFG.H || 5; return hold(M.n, function (i) { var y = Math.log(M.p[i]); L = L === null ? y : q * y + (1 - q) * L; if (i < Math.max(250, M.WARM)) return null; var b = (y - Math.log(M.p[i - 250])) / 250, f = L + 0.5 * b * (H + 1 / q - 1) - y; return f > 0 ? 1 : -1; }); } },
+    { id: 'stl', name: 'Trend + AR residual (STL-style)', grid: [20, 60], lab: function (q) { return q + '-day trend, AR(1) on the rest'; },
+      pos: function (M, q) { var lp = Array.from(M.p, Math.log), tr = sma(lp, q), res = lp.map(function (v, i) { return v - tr[i]; }); return rolling(M, 500, function (i, H) { var X = [], y = []; for (var t = i - 500; t < i; t++) if (isFinite(res[t]) && isFinite(res[t + 1])) { X.push([1, res[t]]); y.push(res[t + 1]); } if (X.length < 50) return null; var w = olsFit(X, y);
+        return function (t) { var slope = (tr[t] - tr[t - 5]) / 5, e = res[t], ph = Math.pow(w[1], H); return slope * H + (w[0] * (1 - ph) / (1 - w[1] || 1e-9) + ph * e) - e; }; }); } },
+    { id: 'var', name: 'VAR (with the other three markets)', grid: [0, 1], lab: function (q) { return q ? 'own 1 and 5-day returns + others' : 'own 1-day return + others'; },
+      pos: function (M, q) { var H = CFG.H || 5; return rolling(M, 500, function (i) { var X = [], y = [], cols = q ? [0, 1, 13, 14, 15] : [0, 13, 14, 15]; for (var t = i - 500; t < i - H; t++) if (M.X[t]) { X.push([1].concat(cols.map(function (c) { return M.X[t][c]; }))); y.push(Math.log(M.p[t + H] / M.p[t])); } if (X.length < 60) return null; var w = olsFit(X, y, 1e-4);
+        return function (t) { if (!M.X[t]) return 0; return dot(w, [1].concat(cols.map(function (c) { return M.X[t][c]; }))); }; }); } },
+    { id: 'fuzzy', name: 'Fuzzy time series (Chen)', grid: [5, 7], lab: function (q) { return q + ' fuzzy sets, 500-day window'; },
+      pos: function (M, q) { var r = logRets(M); return rolling(M, 500, function (i) { var v = Array.from(r.slice(i - 500, i + 1)).filter(isFinite); v.sort(function (a, b) { return a - b; }); var edges = []; for (var k = 1; k < q; k++) edges.push(v[Math.floor(k * v.length / q)]); var cls = function (x) { var c = 0; while (c < edges.length && x > edges[c]) c++; return c; }, mid = [];
+        for (k = 0; k < q; k++) { var seg = v.slice(Math.floor(k * v.length / q), Math.floor((k + 1) * v.length / q)); mid.push(amean(seg)); } var rel = []; for (k = 0; k < q; k++) rel.push({});
+        for (var t = i - 499; t < i; t++) if (isFinite(r[t]) && isFinite(r[t + 1])) rel[cls(r[t])][cls(r[t + 1])] = 1;
+        return function (tt) { var g = rel[cls(r[tt])], ks = Object.keys(g); return ks.length ? amean(ks.map(function (k2) { return mid[+k2]; })) : 0; }; }); } },
+    { id: 'dlin', name: 'DLinear (trend + remainder)', grid: [10, 20], lab: function (q) { return q + '-day input window'; },
+      pos: function (M, q) { var r = logRets(M), H = CFG.H || 5, feat = function (t) { var w = Array.from(r.slice(t - q + 1, t + 1)), m = amean(w); return [1, m].concat(w.map(function (x) { return x - m; })); };
+        return rolling(M, 750, function (i) { var X = [], y = []; for (var t = i - 750; t < i - H; t++) { var f = feat(t); if (f.every(isFinite)) { X.push(f); y.push(Math.log(M.p[t + H] / M.p[t])); } } if (X.length < 100) return null; var w = olsFit(X, y, 0.05); return function (t) { var f = feat(t); return f.every(isFinite) ? dot(w, f) : 0; }; }); } },
+    { id: 'nlin', name: 'NLinear (last-value normalised)', grid: [10, 20], lab: function (q) { return q + '-day input window'; },
+      pos: function (M, q) { var H = CFG.H || 5, feat = function (t) { var last = Math.log(M.p[t]), o = [1]; for (var k = q - 1; k >= 1; k--) o.push(Math.log(M.p[t - k]) - last); return o; };
+        return rolling(M, 750, function (i) { var X = [], y = []; for (var t = i - 750; t < i - H; t++) { X.push(feat(t)); y.push(Math.log(M.p[t + H] / M.p[t])); } var w = olsFit(X, y, 0.05); return function (t) { return dot(w, feat(t)); }; }); } }
+  ];
   // machine learning: fit(Z, y, prm) -> predict(z) returning a score (sign = direction)
   var ML = [
     { id: 'ridge', name: 'Ridge regression', grid: [1, 10, 100], lab: function (q) { return 'penalty ' + q; }, fit: function (Z, y, q) { var f = ridgeFit(Z, y, q * Z.length / 250); return function (z) { return f.b + dot(f.w, z); }; } },
@@ -225,9 +291,20 @@
         var W1 = [], b1 = new Float64Array(Hd), W2 = new Float64Array(Hd), b2 = 0; for (var j = 0; j < Hd; j++) W1.push(Float64Array.from({ length: K }, function () { return (rng() * 2 - 1) * Math.sqrt(6 / (K + Hd)); })); for (j = 0; j < Hd; j++) W2[j] = (rng() * 2 - 1) * Math.sqrt(6 / (Hd + 1));
         var lrn = 0.01; for (var ep = 0; ep < q; ep++) { var ord = pick(n, n); for (var t = 0; t < n; t++) { var a = ord[t], z = Z[a], h = new Float64Array(Hd), o = b2; for (j = 0; j < Hd; j++) { h[j] = Math.tanh(b1[j] + dot(W1[j], z)); o += W2[j] * h[j]; } var e = o - y[a] / sd; b2 -= lrn * e; for (j = 0; j < Hd; j++) { var g = e * W2[j] * (1 - h[j] * h[j]); W2[j] -= lrn * (e * h[j] + 1e-4 * W2[j]); b1[j] -= lrn * g; for (var i = 0; i < K; i++) W1[j][i] -= lrn * (g * z[i] + 1e-4 * W1[j][i]); } } }
         return function (z) { var o = b2; for (var j = 0; j < Hd; j++) o += W2[j] * Math.tanh(b1[j] + dot(W1[j], z)); return o * sd; }; } },
+    { id: 'ols', name: 'Linear regression', grid: [0], lab: function () { return 'ordinary least squares'; }, fit: function (Z, y) { var f = ridgeFit(Z, y, 1e-6); return function (z) { return f.b + dot(f.w, z); }; } },
+    { id: 'enet', name: 'Elastic net', grid: [0.02, 0.05], lab: function (q) { return 'penalty ' + q + ', half L1 half L2'; }, fit: function (Z, y, q) { var n = y.length, K = Z[0].length, my = 0; y.forEach(function (v) { my += v / n; }); var sy = Math.sqrt(y.reduce(function (a, v) { return a + (v - my) * (v - my); }, 0) / n) || 1e-9, l1 = 0.5 * q * sy, l2 = 0.5 * q, r = Array.from(y, function (v) { return v - my; }), w = new Float64Array(K), sq = new Float64Array(K); Z.forEach(function (z) { for (var i = 0; i < K; i++) sq[i] += z[i] * z[i] / n; });
+        for (var it = 0; it < 80; it++) { var mx = 0; for (var j = 0; j < K; j++) { var rho = 0; for (var a = 0; a < n; a++) rho += Z[a][j] * r[a]; rho = rho / n + sq[j] * w[j]; var nw = Math.sign(rho) * Math.max(0, Math.abs(rho) - l1) / ((sq[j] || 1e-9) + l2), d = nw - w[j]; if (d) { for (a = 0; a < n; a++) r[a] -= d * Z[a][j]; w[j] = nw; mx = Math.max(mx, Math.abs(d)); } } if (mx < 1e-9) break; }
+        return function (z) { return my + dot(w, z); }; } },
+    { id: 'dtree', name: 'Decision tree', grid: [2, 3, 4], lab: function (q) { return 'depth ' + q; }, fit: function (Z, y, q) { var n = Z.length, K = Z[0].length, all = []; for (var i = 0; i < n; i++) all.push(i); var t = tree(Z, y, all, q, { K: K, mtry: K, leaf: Math.max(15, Math.round(n / 40)) }); return function (z) { return tpred(t, z); }; } },
+    { id: 'xtrees', name: 'Extra trees', grid: [3, 5], lab: function (q) { return 'depth ' + q + ', 50 trees, random splits'; }, fit: function (Z, y, q) { var K = Z[0].length, n = Z.length, all = [], T = []; for (var i = 0; i < n; i++) all.push(i); for (var k = 0; k < 50; k++) T.push(tree(Z, y, all, q, { K: K, mtry: Math.ceil(K / 2), leaf: Math.max(8, Math.round(n / 60)) })); return function (z) { var s = 0; T.forEach(function (t) { s += tpred(t, z); }); return s / T.length; }; } },
+    { id: 'gp', name: 'Gaussian process', grid: [1, 3], lab: function (q) { return 'RBF kernel, length ' + q + ', 200 recent points'; }, fit: function (Z, y, q) { var n = Z.length, m = Math.min(200, n), idx = []; for (var i = n - m; i < n; i++) idx.push(i); var K = function (a, b) { var d = 0; for (var i = 0; i < a.length; i++) d += (a[i] - b[i]) * (a[i] - b[i]); return Math.exp(-d / (2 * q * q * a.length)); };
+        var A = idx.map(function (a, r) { return idx.map(function (b, c) { return K(Z[a], Z[b]) + (r === c ? 1 : 0); }); }), my = amean(idx.map(function (a) { return y[a]; })), al = solve(A, idx.map(function (a) { return y[a] - my; }));
+        return function (z) { var s = my; for (var r = 0; r < m; r++) s += al[r] * K(Z[idx[r]], z); return s; }; } },
+    { id: 'svr', name: 'Support vector regression', grid: [0.001, 0.01], lab: function (q) { return 'linear, penalty ' + q; }, fit: function (Z, y, q) { var K = Z[0].length, n = Z.length, w = new Float64Array(K), b = 0, t = 0, sd = Math.sqrt(Array.from(y).reduce(function (a, v) { return a + v * v; }, 0) / n) || 1e-9, eps = 0.1;
+        for (var ep = 0; ep < 6; ep++) for (var k = 0; k < n; k++) { var a = Math.floor(rng() * n), yy = y[a] / sd, eta = 0.5 / (++t + 200), e = b + dot(w, Z[a]) - yy, g = Math.abs(e) > eps ? Math.sign(e) : 0; for (var i = 0; i < K; i++) w[i] -= eta * (q * w[i] + g * Z[a][i]); b -= eta * g; } return function (z) { return b + dot(w, z); }; } },
     { id: 'ens', name: 'Ensemble vote', grid: [0], lab: function () { return 'ridge + logistic + naive Bayes + forest + kNN'; }, fit: function (Z, y) { var m = ['ridge', 'logit', 'nb', 'rf', 'knn'].map(function (id) { var M = ML.filter(function (x) { return x.id === id; })[0]; return M.fit(Z, y, M.grid[M.grid.length > 2 ? 1 : 0]); }); return function (z) { var s = 0; m.forEach(function (f) { s += Math.sign(f(z)); }); return s / m.length; }; } }
   ];
-  var METHODS = RULES.map(function (m) { m.kind = 'rule'; m.group = 'Rules'; return m; }).concat(ML.map(function (m) { m.kind = 'ml'; m.group = 'Machine learning'; return m; }));
+  var METHODS = RULES.map(function (m) { m.kind = 'rule'; m.group = 'Rules'; return m; }).concat(TSM.map(function (m) { m.kind = 'rule'; m.group = 'Time-series forecasting'; return m; }), ML.map(function (m) { m.kind = 'ml'; m.group = 'Machine learning'; return m; }));
 
   // ---------------- engine ----------------
   var CFG = {};
@@ -336,12 +413,52 @@
     var groups = {}; METHODS.forEach(function (m) { (groups[m.group] = groups[m.group] || []).push(m); });
     $('meths').innerHTML = Object.keys(groups).map(function (g) { return '<fieldset><legend>' + g + '</legend>' + groups[g].map(function (m) { return '<label><input type="checkbox" data-id="' + m.id + '" checked> ' + m.name + ' <small>' + m.grid.length + ' setting' + (m.grid.length > 1 ? 's' : '') + '</small></label>'; }).join('') + '</fieldset>'; }).join('');
   }
+
+  // ---------------- catalogue of forecasting methods ----------------
+  (function () {
+    var F = { s: 'Statistical', m: 'Machine learning', d: 'Deep learning', a: 'Advanced / hybrid', f: 'Foundation model' };
+    // [name, family, best-for brackets, daily-signal fit (g/f/p), lab id or note]
+    var C = [
+      ['AR', 's', ['Short series', 'Fast baseline'], 'g', 'ar'], ['MA', 's', ['Short series', 'Noise smoothing'], 'f', 'inside ARMA(1,1)'], ['ARMA', 's', ['Short series', 'Stationary data'], 'f', 'arma'],
+      ['ARIMA', 's', ['Short series', 'Trend', 'Fast baseline'], 'g', 'arima'], ['SARIMA', 's', ['Seasonal', 'Monthly data'], 'f', 'sar'], ['SARIMAX', 's', ['Seasonal', 'With drivers'], 'f', 'close: VAR, Ridge with drivers'],
+      ['Exponential smoothing', 's', ['Short series', 'Fast baseline'], 'g', 'ses'], ["Holt's linear trend", 's', ['Trend'], 'f', 'holt'], ['Holt-Winters', 's', ['Trend', 'Seasonal'], 'f', 'hw'],
+      ['ETS', 's', ['Trend', 'Seasonal', 'Fast baseline'], 'g', 'ets'], ['Theta method', 's', ['Short series', 'Trend', 'Fast baseline'], 'g', 'theta'], ["Croston's method", 's', ['Intermittent demand'], 'p', 'not run: for sporadic sales, not prices'],
+      ['TBATS', 's', ['Multiple seasonalities', 'Long history'], 'p', 'not run: daily prices have no strong seasonality'], ['STL + ARIMA', 's', ['Seasonal', 'Trend'], 'f', 'stl'], ['VAR', 's', ['Multi-series', 'With drivers'], 'f', 'var'],
+      ['Linear regression', 'm', ['With drivers', 'Explainable'], 'f', 'ols'], ['Ridge regression', 'm', ['With drivers', 'Many correlated drivers'], 'g', 'ridge'], ['Lasso regression', 'm', ['With drivers', 'Feature selection'], 'g', 'lasso'],
+      ['Elastic net', 'm', ['With drivers', 'Many correlated drivers'], 'g', 'enet'], ['Decision tree', 'm', ['Nonlinear', 'Explainable'], 'p', 'dtree'], ['Random forest', 'm', ['Nonlinear', 'With drivers'], 'f', 'rf'],
+      ['Extra trees', 'm', ['Nonlinear', 'Noisy data'], 'f', 'xtrees'], ['XGBoost', 'm', ['Nonlinear', 'Tabular data', 'Many drivers'], 'f', 'same family: gbm'], ['LightGBM', 'm', ['Nonlinear', 'Tabular data', 'Many series'], 'f', 'same family: gbm'],
+      ['CatBoost', 'm', ['Categorical drivers', 'Tabular data'], 'f', 'same family: gbm'], ['ANN / MLP', 'd', ['Nonlinear'], 'p', 'mlp'], ['RNN', 'd', ['Long history', 'Sequences'], 'p', 'deep'],
+      ['LSTM', 'd', ['Long history', 'Sequences'], 'p', 'deep'], ['GRU', 'd', ['Long history', 'Sequences'], 'p', 'deep'], ['BiLSTM', 'd', ['Sequence labelling'], 'p', 'deep: uses the future, so not for forecasting'],
+      ['CNN', 'd', ['Pattern shapes', 'Long history'], 'p', 'deep'], ['TCN', 'd', ['Long history', 'Sequences'], 'p', 'deep'], ['CNN-LSTM', 'd', ['Long history', 'Rich inputs'], 'p', 'deep'],
+      ['Seq2Seq', 'd', ['Multi-step', 'Long history'], 'p', 'deep'], ['Attention-based RNN', 'd', ['Long history', 'Rich inputs'], 'p', 'deep'], ['Transformer', 'd', ['Very long history', 'Many series'], 'p', 'deep'],
+      ['Informer', 'd', ['Very long sequences'], 'p', 'deep'], ['Autoformer', 'd', ['Seasonal', 'Very long sequences'], 'p', 'deep'], ['FEDformer', 'd', ['Seasonal', 'Very long sequences'], 'p', 'deep'],
+      ['PatchTST', 'd', ['Long history', 'Many series'], 'p', 'deep'], ['N-BEATS', 'a', ['Many series', 'Trend', 'Seasonal'], 'f', 'deep'], ['N-HiTS', 'a', ['Many series', 'Long horizons'], 'f', 'deep'],
+      ['DeepAR', 'a', ['Many related series', 'Probabilistic'], 'f', 'deep'], ['Temporal Fusion Transformer', 'a', ['With drivers', 'Multi-horizon', 'Explainable'], 'f', 'deep'], ['TiDE', 'a', ['With drivers', 'Long horizons'], 'f', 'deep'],
+      ['TimeGPT', 'f', ['Zero-shot', 'No training'], 'f', 'not run: paid API'], ['Gaussian process', 'a', ['Short series', 'Probabilistic'], 'f', 'gp'], ['Support vector regression', 'a', ['Short series', 'Nonlinear', 'Noisy data'], 'f', 'svr'],
+      ['Fuzzy time series', 'a', ['Short series', 'Vague data'], 'p', 'fuzzy'], ['Genetic algorithm + forecasting', 'a', ['Tuning other models'], 'p', 'not run: heavy search is what the overfitting tests warn about'],
+      ['TimesFM', 'f', ['Zero-shot', 'Fast baseline'], 'f', 'foundation'], ['Chronos', 'f', ['Zero-shot', 'Probabilistic'], 'f', 'foundation'], ['Moirai', 'f', ['Zero-shot', 'Multi-series'], 'f', 'foundation'],
+      ['Lag-Llama', 'f', ['Zero-shot', 'Probabilistic'], 'f', 'foundation'], ['TimesNet', 'd', ['Seasonal', 'Long history'], 'p', 'deep'], ['iTransformer', 'd', ['Many series', 'Long history'], 'p', 'deep'],
+      ['TimeMixer', 'd', ['Multi-scale', 'Long history'], 'p', 'deep'], ['TSMixer', 'd', ['Many series', 'With drivers'], 'p', 'deep'], ['DLinear', 'a', ['Long horizons', 'Fast baseline'], 'f', 'dlin'], ['NLinear', 'a', ['Shifting levels', 'Fast baseline'], 'f', 'nlin']
+    ];
+    var FIT = { g: ['good', 'fit-good'], f: ['fair', 'fit-fair'], p: ['poor', 'fit-poor'] };
+    var ids = {}; METHODS.forEach(function (m) { ids[m.id] = m.name; });
+    var note = function (x) { if (ids[x]) return '<span class="chip ok">Runs here</span>'; if (x === 'deep') return '<span class="muted">not run: deep learning (Python, GPU, thousands of samples)</span>'; if (x === 'foundation') return '<span class="muted">not run: pretrained model (Python); worth a zero-shot test as a baseline</span>'; var m = /^(same family|close): (.*)$/.exec(x); if (m) return '<span class="chip info">' + (m[1] === 'close' ? 'Close match' : 'Same family') + '</span> <span class="muted">' + m[2].replace('gbm', 'Gradient-boosted trees') + '</span>'; if (/^inside /.test(x)) return '<span class="chip info">Included</span> <span class="muted">' + x + '</span>'; return '<span class="muted">' + x + '</span>'; };
+    var tags = {}; C.forEach(function (c) { c[2].forEach(function (t) { tags[t] = (tags[t] || 0) + 1; }); });
+    var cur = null;
+    function draw() {
+      $('catT').innerHTML = C.map(function (c, i) { if (cur && c[2].indexOf(cur) < 0 && F[c[1]] !== cur && !(cur === 'Runs here' && ids[c[4]])) return ''; return '<tr><td class="n">' + (i + 1) + '</td><td class="l"><b>' + c[0] + '</b></td><td class="l muted">' + F[c[1]] + '</td><td class="l">' + c[2].map(function (t) { return '<span class="bk">[' + t + ']</span>'; }).join('') + '</td><td class="l"><span class="' + FIT[c[3]][1] + '">' + FIT[c[3]][0] + '</span></td><td class="l">' + note(c[4]) + '</td></tr>'; }).join('');
+    }
+    var picks = ['Runs here', 'Statistical', 'Machine learning', 'Deep learning', 'Foundation model'].concat(Object.keys(tags).filter(function (t) { return tags[t] >= 3; }).sort());
+    $('catF').innerHTML = '<button type="button" aria-pressed="true" data-t="">All 60</button>' + picks.map(function (t) { return '<button type="button" aria-pressed="false" data-t="' + t + '">' + t + '</button>'; }).join('');
+    $('catF').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; cur = b.dataset.t || null; [].forEach.call($('catF').children, function (x) { x.setAttribute('aria-pressed', String(x === b)); }); draw(); });
+    draw();
+  })();
   function setProg(f, t) { $('progBar').style.width = Math.round(f * 100) + '%'; $('progTxt').textContent = t; }
   async function runAll() {
     var chosen = METHODS.filter(function (m) { var c = document.querySelector('#meths input[data-id="' + m.id + '"]'); return c && c.checked; });
     if (!chosen.length) { setProg(0, 'Select at least one method.'); return; }
     $('run').disabled = true; seed = 7;
-    CFG.cost = (+$('cost').value || 0) / 1e4; CFG.shorts = $('sh').value === '1'; var H = +$('hz').value, key = $('mk').value; CFG.others = ['fcpo', 'soy', 'brent', 'myr'].filter(function (k) { return k !== key; });
+    CFG.cost = (+$('cost').value || 0) / 1e4; CFG.shorts = $('sh').value === '1'; var H = +$('hz').value, key = $('mk').value; CFG.H = H; CFG.others = ['fcpo', 'soy', 'brent', 'myr'].filter(function (k) { return k !== key; });
     var M = CFG.mk[key], y = labels(M, H), out = [], nTrials = chosen.reduce(function (a, m) { return a + m.grid.length; }, 0);
     try {
       for (var i = 0; i < chosen.length; i++) { setProg(i / (chosen.length * 1.6), 'Testing ' + chosen[i].name + ' (' + (i + 1) + ' of ' + chosen.length + ')…'); await frame(); out.push(await runMethod(M, chosen[i], y, H)); }
@@ -361,7 +478,7 @@
     $('boardSub').innerHTML = 'Ranked by purged cross-validated Sharpe on the development years only. The top row is the <b>selected</b> method; its forward-test result was not used to pick it. Probability that the method choice itself is overfit (PBO across all ' + S.nTrials + ' settings): <b>' + (S.gPBO == null ? 'n/a' : (S.gPBO * 100).toFixed(0) + '%') + '</b>. Sharpe ratios are annualised. Rules have nothing to fit, so their in-sample and cross-validated Sharpe are the same; for machine learning the gap shows how much the model flatters itself. Click a row for its 13 tests.';
     $('board').innerHTML = '<thead><tr><th>#</th><th class="l">Method</th><th class="l">Chosen setting</th><th>In-sample</th><th>Cross-val</th><th>Walk-fwd</th><th>Forward test</th><th>Fwd return</th><th>PBO</th><th>Deflated</th><th>Tests passed</th><th class="l">Verdict</th></tr></thead><tbody>' +
       S.out.map(function (r, i) { var wf = sharpe(r.wf.r), ho = sharpe(r.holdR), vc = /^Robust/.test(r.verdict) ? 'ok' : /^Promising/.test(r.verdict) ? 'warn' : 'bad';
-        return '<tr data-i="' + i + '"><td class="n">' + (i + 1) + (i === 0 ? ' ★' : '') + '</td><td class="l"><b>' + r.meth.name + '</b> <span class="muted" style="font-size:12px">' + (r.meth.kind === 'rule' ? 'rule' : 'ML') + '</span></td><td class="l muted">' + r.meth.lab(r.meth.grid[r.best]) + '</td><td class="n">' + f2(r.is[r.best]) + '</td><td class="n ' + cls(r.cv[r.best]) + '"><b>' + f2(r.cv[r.best]) + '</b></td><td class="n ' + cls(wf) + '">' + f2(wf) + '</td><td class="n ' + cls(ho) + '">' + f2(ho) + '</td><td class="n ' + cls(totRet(r.holdR)) + '">' + pc(totRet(r.holdR)) + '</td><td class="n">' + (r.pbo == null ? '–' : (r.pbo * 100).toFixed(0) + '%') + '</td><td class="n">' + (r.dsr * 100).toFixed(0) + '%</td><td class="n">' + r.passed + ' / 13</td><td class="l"><span class="chip ' + vc + '">' + r.verdict + '</span></td></tr>'; }).join('') + '</tbody>';
+        return '<tr data-i="' + i + '"><td class="n">' + (i + 1) + (i === 0 ? ' ★' : '') + '</td><td class="l"><b>' + r.meth.name + '</b> <span class="muted" style="font-size:12px">' + (r.meth.group === 'Time-series forecasting' ? 'forecast' : r.meth.kind === 'rule' ? 'rule' : 'ML') + '</span></td><td class="l muted">' + r.meth.lab(r.meth.grid[r.best]) + '</td><td class="n">' + f2(r.is[r.best]) + '</td><td class="n ' + cls(r.cv[r.best]) + '"><b>' + f2(r.cv[r.best]) + '</b></td><td class="n ' + cls(wf) + '">' + f2(wf) + '</td><td class="n ' + cls(ho) + '">' + f2(ho) + '</td><td class="n ' + cls(totRet(r.holdR)) + '">' + pc(totRet(r.holdR)) + '</td><td class="n">' + (r.pbo == null ? '–' : (r.pbo * 100).toFixed(0) + '%') + '</td><td class="n">' + (r.dsr * 100).toFixed(0) + '%</td><td class="n">' + r.passed + ' / 13</td><td class="l"><span class="chip ' + vc + '">' + r.verdict + '</span></td></tr>'; }).join('') + '</tbody>';
     Array.prototype.forEach.call($('board').querySelectorAll('tbody tr'), function (tr) { tr.onclick = function () { select(+tr.dataset.i); }; });
   }
   function select(i) {

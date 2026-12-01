@@ -42,6 +42,17 @@
   .pol td:first-child { font-weight: 600; } .pol td { vertical-align: top; } .pol td:nth-child(4) { min-width: 220px; }
   .bars { display: grid; gap: 6px; } .bars .b { display: grid; grid-template-columns: 110px 1fr 120px; gap: 10px; align-items: center; font-size: 13.5px; }
   .bars .b i { display: block; height: 12px; border-radius: 3px; background: var(--accent); } .bars .b span:last-child { font: 500 12.5px var(--mono); text-align: right; color: var(--ink-2); }
+  .mapbar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+  .seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .seg button { border: 0; background: var(--surface); color: var(--ink-2); font: 600 13px var(--body); padding: 6px 13px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .mapbar select { width: auto; padding: 5px 8px; font-size: 13.5px; }
+  #mapSvg { width: 100%; height: auto; display: block; }
+  #mapSvg path { stroke: var(--surface); stroke-width: 0.8; cursor: pointer; }
+  #mapSvg path:hover { stroke: var(--ink); stroke-width: 1.4; }
+  .ramp { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font: 500 12px var(--mono); color: var(--ink-2); }
+  .ramp i { display: block; width: 160px; height: 10px; border-radius: 3px; }
+  .ramp .na { width: 14px; height: 10px; background: var(--grid); border-radius: 2px; display: inline-block; }
   .grid2 > * { min-width: 0; } .card { grid-template-columns: minmax(0, 1fr); } .note, .facts { overflow-wrap: anywhere; }
   .facts { margin: 0; padding-left: 20px; display: grid; gap: 7px; max-width: 86ch; }
   .facts a { color: var(--accent); }
@@ -98,6 +109,14 @@
         <div class="legend"><span><i style="background:var(--ink-2)"></i>Malaysia</span><span><i style="background:var(--accent)"></i>Peninsular</span><span><i style="background:var(--blue)"></i>Sabah</span><span><i style="background:var(--gold)"></i>Sarawak</span></div>
         <svg class="chart" id="cOer" role="img" aria-label="Oil extraction rate by region by month"></svg></section>
     </div>
+    <section class="card" id="mapCard">
+      <h3 id="mapTitle">Map</h3>
+      <div class="mapbar"><div class="seg" role="group" aria-label="Map measure"><button type="button" id="mOer" aria-pressed="true">Oil extraction rate (monthly, by state)</button><button type="button" id="mYld" aria-pressed="false">FFB yield (yearly, by region)</button></div>
+        <label class="mapbar" style="gap:6px"><span style="font-size:13px;color:var(--ink-2)">Period</span><select id="mapPer" aria-label="Map period"></select></label></div>
+      <svg id="mapSvg" role="img" aria-label="Map of Malaysian states shaded by the selected measure"></svg>
+      <div class="ramp"><span id="rLo"></span><i id="rBar"></i><span id="rHi"></span><span class="na"></span><span>no mills / no data</span></div>
+      <p class="note" id="mapNote"></p>
+    </section>
     <div class="table-wrap"><table><thead><tr><th>Year</th><th>Planted area, Mha</th><th>CPO production, Mt</th><th>FFB yield, t/ha</th><th>OER, %</th><th>Peninsular yield</th><th>Sabah yield</th><th>Sarawak yield</th></tr></thead><tbody id="annTable"></tbody></table></div>
     <p class="note" id="regNote">Monthly data: MPOB Prestasi Sawit (OER page). Yearly data: MPOB's "Overview of the Malaysian Oil Palm Industry" for each year. From 2024 MPOB reports the FFB yield of estates only, so those two years are not directly comparable with earlier ones.</p>
   </section>
@@ -243,8 +262,57 @@
     return nx;
   }
 
+  // ---------- map: OER by state (monthly) or FFB yield by region (yearly) ----------
+  function mapView(D, G) {
+    var svg = $('mapSvg'), card = $('mapCard'); svg.setAttribute('viewBox', G.viewBox);
+    var NS = 'http://www.w3.org/2000/svg', paths = {};
+    G.states.forEach(function (st) { var p = document.createElementNS(NS, 'path'); p.setAttribute('d', st.d); p.dataset.name = st.name; svg.appendChild(p); paths[st.name] = { el: p, s: st }; });
+    var tip = card.appendChild(Object.assign(document.createElement('div'), { className: 'hv-tip' })); tip.hidden = true; card.style.position = 'relative'; card.style.overflow = 'hidden';
+    var REG = function (st) { return st.code === '13' ? 'sabah' : st.code === '14' ? 'sarawak' : st.borneo ? null : 'pm'; };
+    var RN = { pm: 'Peninsular Malaysia', sabah: 'Sabah', sarawak: 'Sarawak' };
+    var O = D.oer, om = Object.keys(O).filter(function (m) { return O[m].st; }).sort(), A = D.annual, ay = Object.keys(A).filter(function (y) { return A[y].yield && A[y].yield.pm; }).sort();
+    var mode = 'oer', per = null;
+    // one blue hue, light (low) to dark (high), mixed against the surface so it also works in dark mode
+    var shade = function (t) { return 'color-mix(in srgb, var(--blue) ' + Math.round(18 + t * 82) + '%, var(--surface))'; };
+    function fill() {
+      var vals = {}, info = {};
+      if (mode === 'oer') {
+        var r = O[per];
+        G.states.forEach(function (st) { var v = st.code && r.st[st.code]; if (v && v[1] > 0) { vals[st.name] = v[0]; info[st.name] = 'OER ' + v[0].toFixed(2) + '%<br>CPO ' + Math.round(v[1]).toLocaleString() + ' t'; } });
+        $('mapTitle').textContent = 'Oil extraction rate by state, ' + ml(per);
+        var srt = Object.keys(vals).sort(function (a, b) { return vals[a] - vals[b]; });
+        $('mapNote').innerHTML = 'Oil extracted per tonne of fresh fruit at the mills in ' + ml(per) + '. Highest: ' + srt[srt.length - 1] + ' ' + vals[srt[srt.length - 1]].toFixed(2) + '%; lowest: ' + srt[0] + ' ' + vals[srt[0]].toFixed(2) + '%; Malaysia ' + r.oer.my.toFixed(2) + '%. Source: MPOB. ' + G.note;
+      } else {
+        var y = A[per].yield;
+        G.states.forEach(function (st) { var g = REG(st); if (g && y[g] != null && st.code) { vals[st.name] = y[g]; info[st.name] = RN[g] + '<br>FFB yield ' + y[g].toFixed(2) + ' t/ha'; } });
+        $('mapTitle').textContent = 'FFB yield by region, ' + per;
+        $('mapNote').innerHTML = 'Tonnes of fresh fruit bunches per hectare in ' + per + (+per >= 2024 ? ' (estates only, as MPOB now reports it)' : '') + ': Peninsular ' + y.pm + ', Sabah ' + y.sabah + ', Sarawak ' + y.sarawak + ', Malaysia ' + y.my + '. MPOB publishes yield by region, not by state, so every state in a region has the same shade. Source: MPOB yearly Overview. ' + G.note;
+      }
+      var v = Object.keys(vals).map(function (k) { return vals[k]; }), lo = Math.min.apply(null, v), hi = Math.max.apply(null, v);
+      Object.keys(paths).forEach(function (n) { var p = paths[n].el, x = vals[n];
+        p.style.fill = x == null ? 'var(--grid)' : shade(hi > lo ? (x - lo) / (hi - lo) : 0.5); p.dataset.info = x == null ? 'no oil palm mills reported' : info[n]; });
+      $('rLo').textContent = mode === 'oer' ? lo.toFixed(2) + '%' : lo.toFixed(1) + ' t/ha'; $('rHi').textContent = mode === 'oer' ? hi.toFixed(2) + '%' : hi.toFixed(1) + ' t/ha';
+      $('rBar').style.background = 'linear-gradient(90deg,' + shade(0) + ',' + shade(1) + ')';
+    }
+    function periods() {
+      var list = mode === 'oer' ? om.slice().reverse() : ay.slice().reverse();
+      $('mapPer').innerHTML = list.map(function (q) { return '<option value="' + q + '">' + (mode === 'oer' ? ml(q) : q) + '</option>'; }).join('');
+      per = list[0]; $('mapPer').value = per; fill();
+    }
+    $('mapPer').addEventListener('change', function () { per = this.value; fill(); });
+    [['mOer', 'oer'], ['mYld', 'yld']].forEach(function (b) { $(b[0]).addEventListener('click', function () { mode = b[1]; $('mOer').setAttribute('aria-pressed', String(mode === 'oer')); $('mYld').setAttribute('aria-pressed', String(mode === 'yld')); periods(); }); });
+    function show(ev) { var t = ev.target; if (!t.dataset || !t.dataset.name) { tip.hidden = true; return; }
+      tip.innerHTML = '<b>' + t.dataset.name + '</b><div>' + t.dataset.info + '</div>'; tip.hidden = false;
+      var cr = card.getBoundingClientRect(), left = ev.clientX - cr.left + 14; if (left + tip.offsetWidth > card.clientWidth - 4) left = ev.clientX - cr.left - tip.offsetWidth - 14;
+      tip.style.left = Math.max(4, left) + 'px'; tip.style.top = (ev.clientY - cr.top + 12) + 'px'; }
+    svg.addEventListener('pointermove', show); svg.addEventListener('pointerdown', show); svg.addEventListener('pointerleave', function () { tip.hidden = true; });
+    periods();
+  }
+
   var nextEv = calendar();
+  var mapP = fetch('../data/my_states_map.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
   fetch('../data/palm_supply.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (D) {
+    mapP.then(function (G) { if (G) mapView(D, G); else $('mapCard').hidden = true; });
     $('asof').textContent = 'Data updated ' + D.updated + ' · OER to ' + ml(Object.keys(D.oer).pop()) + ' · fertiliser to ' + ml(D.fert.rows[D.fert.rows.length - 1].m);
     // ---------- regions ----------
     var O = D.oer, om = Object.keys(O).sort(), oL = O[om[om.length - 1]], oP = O[om[om.length - 13]] || null, lastM = om[om.length - 1];
