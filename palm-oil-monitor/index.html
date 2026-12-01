@@ -207,6 +207,12 @@
       <div class="legend"><span><i style="background:var(--accent)"></i>Production</span><span><i style="background:var(--gold)"></i>Consumption</span><span><i style="background:var(--blue)"></i>End-stocks</span><span><i style="background:var(--ink-2);opacity:.45"></i>Projection</span></div>
       <svg class="chart" id="cYear" role="img" aria-label="Malaysia plus Indonesia production, consumption and end-stocks by calendar year"></svg>
     </section>
+    <section class="card">
+      <h3>The world picture: production by country, consumption and stocks (USDA), Mt</h3>
+      <p>All from USDA so every country is measured the same way: palm oil only (no kernel oil), in October–September seasons. Bars are production, split into Indonesia, Malaysia and everyone else; lines are world consumption and world end-stocks. The last season (lighter) is USDA's forecast. USDA puts Indonesia lower than GAPKI does, so these bars differ from the calendar-year chart above.</p>
+      <div class="legend"><span><i style="background:var(--accent)"></i>Indonesia</span><span><i style="background:var(--blue)"></i>Malaysia</span><span><i style="background:var(--muted)"></i>Rest of world</span><span><i style="background:var(--gold)"></i>World consumption</span><span><i style="background:none;border-top:2px dashed var(--ink-2);height:0"></i>World end-stocks</span></div>
+      <svg class="chart" id="cWorld" role="img" aria-label="World palm oil production by country, consumption and end-stocks by USDA season"></svg>
+    </section>
     <p class="note" id="yNote"></p>
   </section>
 
@@ -417,6 +423,7 @@
         'The ± is an 80% range from those tests: exports are the hard part (they swing about ' + Math.round(rmse(err[1].exp) * 100) + '% a month), so the stock estimate is only good to about ±' + k0(EST[0].rng.stock) + ' kt one month ahead' + (EST[1] ? ' and ±' + k0(EST[1].rng.stock) + ' kt two months ahead' : '') + '. They are replaced as soon as GAPKI publishes. ' : '';
       $('idSrc').innerHTML = est + 'Source: <a href="' + last.src + '">GAPKI, ' + ml(last.month) + ' release</a>; earlier months from the monthly GAPKI releases since ' + ml(R[0].month) + ' (some months were never published or lack a figure, so those show as gaps). More on the <a href="../indonesia/">Indonesia page</a>.';
       try { yearTracker(D, R, EST); } catch (e) { console.error(e); }
+      try { worldChart(); } catch (e) { console.error(e); }
     }).catch(function (e) { $('iTable').innerHTML = '<tr><td colspan="8">Indonesia data could not be loaded (' + e.message + ').</td></tr>'; });
   }
 
@@ -570,6 +577,33 @@
     svg.addEventListener('pointermove', at); svg.addEventListener('pointerdown', at); svg.addEventListener('pointerleave', hide);
   }
   var tipRow = function (color, name, v, est) { return '<div><i style="background:' + color + '"></i>' + name + ' ' + (v == null ? '–' : v.toFixed(2) + ' Mt') + (est ? ' <small>(est.)</small>' : '') + '</div>'; };
+
+  // ---------- world picture from USDA (data/usda_palm_psd.json): one basis for every country ----------
+  function worldChart() {
+    getJ('../data/usda_palm_psd.json').then(function (U) {
+      var Y = U.years, C = U.countries, W = U.world, n = Y.length, fcI = n - 1;
+      var rows = Y.map(function (y, i) { var id = C.Indonesia.prod[i] / 1e3, my = C.Malaysia.prod[i] / 1e3, w = W.prod[i] / 1e3;
+        return { y: +y, lab: y.slice(2) + '/' + String(+y + 1).slice(2), id: id, my: my, rest: w - id - my, w: w, cons: W.cons[i] / 1e3, stock: W.stocks[i] / 1e3, fc: i === fcI }; });
+      var bars = [];
+      rows.forEach(function (r) { var o = r.fc ? 0.5 : 1;
+        bars.push({ x: r.y, y: r.w, color: 'var(--muted)', opacity: o * 0.7 }, { x: r.y, y: r.id + r.my, color: 'var(--blue)', opacity: o }, { x: r.y, y: r.id, color: 'var(--accent)', opacity: o }); });
+      var svg = $('cWorld');
+      MiniChart.draw(svg, { height: 280, bars: bars, barW: 0.62, barPad: 0.15, xLabel: function () { return ''; }, yFmt: function (v) { return v.toFixed(0); },
+        series: [{ pts: rows.map(function (r) { return [r.y, r.cons]; }), color: 'var(--gold)', width: 2.4 }, { pts: rows.map(function (r) { return [r.y, r.stock]; }), color: 'var(--ink-2)', width: 2.4, dash: '6 4' }],
+        points: rows.map(function (r) { return { x: r.y, y: r.cons, color: 'var(--gold)', r: 3 }; }).concat(rows.map(function (r) { return { x: r.y, y: r.stock, color: 'var(--ink-2)', r: 3 }; })) });
+      var bx0 = rows[0].y - 0.31 - 0.15, bx1 = rows[n - 1].y + 0.31 + 0.15, Xp = function (v) { return 58 + (v - bx0) / (bx1 - bx0) * (640 - 70); };
+      svg.querySelectorAll('text').forEach(function (t) { if (t.getAttribute('y') === '272' && t.textContent === '') t.remove(); });
+      rows.forEach(function (r, i) { if (n > 6 && i % 1) return; var tx = document.createElementNS('http://www.w3.org/2000/svg', 'text'); tx.setAttribute('x', Xp(r.y).toFixed(1)); tx.setAttribute('y', 272); tx.setAttribute('text-anchor', 'middle'); tx.textContent = r.lab + (r.fc ? 'f' : ''); svg.appendChild(tx); });
+      hoverChart(svg, rows.map(function (r) { return r.y; }), function (i) { var r = rows[i], f = function (v) { return v.toFixed(1) + ' Mt'; };
+        return '<b>' + r.lab + (r.fc ? ' · USDA forecast' : '') + ' (Oct–Sep)</b>' +
+          '<div><i style="background:var(--accent)"></i>Indonesia ' + f(r.id) + ' <small>' + Math.round(r.id / r.w * 100) + '%</small></div>' +
+          '<div><i style="background:var(--blue)"></i>Malaysia ' + f(r.my) + ' <small>' + Math.round(r.my / r.w * 100) + '%</small></div>' +
+          '<div><i style="background:var(--muted)"></i>Rest of world ' + f(r.rest) + '</div>' +
+          '<div><b>World production ' + f(r.w) + '</b></div>' +
+          '<div><i style="background:var(--gold)"></i>World consumption ' + f(r.cons) + '</div>' +
+          '<div><i style="background:var(--ink-2)"></i>World end-stocks ' + f(r.stock) + '</div>'; }, 640, [bx0, bx1]);
+    }).catch(function (e) { $('cWorld').outerHTML = '<p class="note">USDA data could not be loaded (' + e.message + ').</p>'; });
+  }
 
   function render(D) {
     var P = D.prices, L = P[P.length - 1], O = D.oni, o = O[O.length - 1], M = D.mpob, mL = M[M.length - 1];
