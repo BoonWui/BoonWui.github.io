@@ -203,7 +203,7 @@
     <div class="table-wrap"><table><thead><tr><th>Thousand tonnes</th><th>Production so far</th><th>vs same months last year</th><th>Full-year projection</th><th>Last year</th><th>Change</th><th>Opening stocks</th><th>Total supply, projected</th><th>vs last year</th></tr></thead><tbody id="yTable"></tbody></table></div>
     <section class="card">
       <h3>Malaysia + Indonesia by calendar year, Mt</h3>
-      <p>Both countries added together, January to December. Consumption is domestic use (food, biodiesel, oleochemicals); exports are not included. End-stocks are at 31 December. The current year (lighter bars) is our projection, built the same way as the table above.</p>
+      <p>Both countries added together, January to December, each as its official body reports it: Malaysia from MPOB (crude palm oil), Indonesia from GAPKI (crude palm oil + palm kernel oil). Consumption is domestic use (food, biodiesel, oleochemicals); exports are not included. End-stocks are at 31 December. The current year (lighter bars) is our projection, built the same way as the table above.</p>
       <div class="legend"><span><i style="background:var(--accent)"></i>Production</span><span><i style="background:var(--gold)"></i>Consumption</span><span><i style="background:var(--blue)"></i>End-stocks</span><span><i style="background:var(--ink-2);opacity:.45"></i>Projection</span></div>
       <svg class="chart" id="cYear" role="img" aria-label="Malaysia plus Indonesia production, consumption and end-stocks by calendar year"></svg>
     </section>
@@ -336,7 +336,7 @@
     fetch('../data/gapki_indonesia.csv', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(function (t) {
       var L = t.trim().split(/\r?\n/), H = L[0].split(',');
       var num = function (x) { return x ? +x : null; };
-      var R = L.slice(1).map(function (l) { var c = l.split(','), o = {}; H.forEach(function (h, i) { o[h] = c[i]; }); return { month: o.month, prod: num(o.production_cpo_pko_kt), exp: num(o.exports_kt), dom: num(o.domestic_kt), stock: num(o.end_stocks_kt), src: o.source }; })
+      var R = L.slice(1).map(function (l) { var c = l.split(','), o = {}; H.forEach(function (h, i) { o[h] = c[i]; }); return { month: o.month, prod: num(o.production_cpo_pko_kt), cpo: num(o.cpo_kt), exp: num(o.exports_kt), dom: num(o.domestic_kt), stock: num(o.end_stocks_kt), src: o.source }; })
         .filter(function (r) { return r.month; }).sort(function (a, b) { return a.month < b.month ? -1 : 1; });
       var by = {}; R.forEach(function (r) { by[r.month] = r; });
       var g = function (m, k) { return by[m] ? by[m][k] : null; };
@@ -429,6 +429,7 @@
 
   // ---------- the year so far: Malaysia + Indonesia production and total supply (kt) ----------
   // GAPKI's annual release (CPO + PKO, kt), used where monthly releases are missing (Nov-Dec 2025) and for year-end stocks.
+  // GAPKI standard: production = CPO + PKO, as GAPKI headlines it (CPO alone: 48,164 in 2024, 51,660 in 2025)
   var GAPKI_YEAR = { '2024': { prod: 52762, stock: 2577 }, '2025': { prod: 56553, stock: 2068 } };
   function yearTracker(D, R, EST) {
     var M = D.mpob, mL = M[M.length - 1], Y = +mL.month.slice(0, 4), y0 = String(Y - 1), y1 = String(Y);
@@ -480,9 +481,9 @@
         '<td>' + k0(c.proj) + '<br><small>±' + k0(c.rng) + '</small></td><td>' + k0(c.total) + '</td><td class="' + b.c + '">' + b.t + '</td>' +
         '<td>' + k0(c.open) + '</td><td>' + k0(c.supply) + '</td><td class="' + s.c + '">' + s.t + '</td></tr>';
     };
-    var h = row('Malaysia', my, true);
+    var h = row('Malaysia <small>MPOB · CPO</small>', my, true);
     if (id) {
-      h += row('Indonesia', id, true);
+      h += row('Indonesia <small>GAPKI · CPO + PKO</small>', id, true);
       var both = { ytd: my.ytd + id.ytd, ytdP: my.ytdP + id.ytdP, last: my.last < id.last ? my.last : id.last, proj: my.proj + id.proj, rng: Math.sqrt(my.rng * my.rng + id.rng * id.rng),
         total: my.total + id.total, open: my.open + id.open, supply: my.supply + id.supply, supplyPrev: my.supplyPrev != null && id.supplyPrev != null ? my.supplyPrev + id.supplyPrev : null };
       both.ytd = null; both.ytdP = null;   // different months published: no like-for-like year-to-date sum
@@ -494,11 +495,12 @@
     $('yNote').innerHTML = '<b>How the projection is built.</b> Malaysia: ' + my.used.join('; ') + '. ' + (id ? 'Indonesia: ' + id.used.join('; ') + ' (not the monthly estimates in the Indonesia table, which hold the latest month flat: fine one month ahead, too high for a whole quarter when that month was a record). ' : '') +
       '± is an 80% range (the forecast months’ ranges combined; about ±9% a month for months further out). ' +
       (id ? 'Indonesia’s ' + y0 + ' total and year-end stocks are from GAPKI’s annual release (its monthly releases skip November–December ' + y0 + '); its imports are a few thousand tonnes a year and left out. ' : '') +
-      'Malaysia is MPOB palm oil; Indonesia is GAPKI CPO plus palm kernel oil, so the two are not quite like for like. USDA’s season forecasts (October–September years, palm oil only) are on the <a href="../world-demand/">World Demand page</a>.';
+      'Each country follows its own official standard: Malaysia as MPOB reports it (crude palm oil), Indonesia as GAPKI reports it (crude palm oil plus palm kernel oil, about 9% of it kernel oil) for production, domestic use and stocks alike. So the two are not the same oil mix, and Indonesia here is higher than in USDA’s figures (USDA counts palm oil only and also estimates Indonesia lower). USDA’s season forecasts (October–September years, palm oil only) are on the <a href="../world-demand/">World Demand page</a>.';
     $('year').hidden = false;
 
     // yearly chart: calendar-year production, consumption (domestic use) and end-stocks, both countries added (Mt)
     // Indonesia's past years come from GAPKI's annual releases (CPO + PKO); Malaysia's from MPOB's monthly figures.
+    // GAPKI standard throughout: CPO + PKO for production, domestic use, exports and stocks
     var GAPKI_ANNUAL = { '2022': { prod: 51249, dom: 21240, stock: 3565 }, '2023': { prod: 54840, dom: 23130, stock: 3146 },
       '2024': { prod: 52762, dom: 23859, exp: 29535, stock: 2577 }, '2025': { prod: 56553, dom: 24772, exp: 32343, stock: 2068 } };
     // a whole year: actual months, then forecasts, then last year's months x this year's change so far (per item)
@@ -550,7 +552,7 @@
       YR.forEach(function (r) { var tx = document.createElementNS('http://www.w3.org/2000/svg', 'text'); tx.setAttribute('x', Xp(+r.y).toFixed(1)); tx.setAttribute('y', 252); tx.setAttribute('text-anchor', 'middle'); tx.textContent = r.y + (r.proj ? ' (proj.)' : ''); svgY.appendChild(tx); });
       hoverChart(svgY, YR.map(function (r) { return +r.y; }), function (i) { var r = YR[i];
         var line = function (k) { return '<div><i style="background:' + col[k] + '"></i>' + nm[k] + ' ' + r[k].toFixed(1) + ' Mt <small>(MY ' + (r.my[k] / 1e3).toFixed(1) + ' · ID ' + (r.id[k] / 1e3).toFixed(1) + ')</small></div>'; };
-        return '<b>' + r.y + (r.proj ? ' · projection' : '') + '</b>' + line('prod') + line('dom') + line('stock'); }, 640, [bx0, bx1]);
+        return '<b>' + r.y + (r.proj ? ' · projection' : '') + '</b>' + line('prod') + line('dom') + line('stock') + '<div><small>MY: MPOB, CPO · ID: GAPKI, CPO + PKO</small></div>'; }, 640, [bx0, bx1]);
     }
   }
 
