@@ -34,7 +34,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/palm_surveys_log.json data/indonesia_ref_forecast.json data/indonesia_ref_log.json
+          git add data/palm_surveys_log.json data/palm_month_estimate.json data/indonesia_ref_forecast.json data/indonesia_ref_log.json
           if [ -f data/palm_notes.enc.json ]; then git add data/palm_notes.enc.json; fi
           if git diff --cached --quiet; then echo "No change."; exit 0; fi
           git commit -m "Update palm daily notes"
