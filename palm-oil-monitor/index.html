@@ -152,15 +152,16 @@
   <section class="block" id="malaysia">
     <div class="sh"><h2>Malaysian supply and demand</h2><p>MPOB monthly balance in thousand tonnes. Stock-to-usage is end-stocks divided by that month's exports plus domestic use. It measures how many months of demand the stocks would cover.</p></div>
     <div class="table-wrap"><table><thead><tr><th>Month</th><th>Production</th><th>Imports</th><th>Exports</th><th>Domestic</th><th>End-stocks</th><th>Stock-to-usage</th><th>Production y/y</th></tr></thead><tbody id="mTable"></tbody></table></div>
+    <p class="note" id="mNote" hidden></p>
     <div class="grid2">
       <section class="card">
         <h3>End-stocks by month, Mt</h3>
-        <div class="legend"><span><i style="background:var(--accent)"></i><span id="lgY">This year</span></span><span><i style="background:var(--blue)"></i><span id="lgY1">Last year</span></span><span><i style="background:var(--muted);opacity:.35;height:8px"></i>Previous 5-year range</span></div>
+        <div class="legend"><span><i style="background:var(--accent)"></i><span id="lgY">This year</span></span><span><i style="background:var(--blue)"></i><span id="lgY1">Last year</span></span><span><i style="background:none;border-top:2px dashed var(--ink-2);height:0"></i>Nowcast</span><span><i style="background:var(--muted);opacity:.35;height:8px"></i>Previous 5-year range</span></div>
         <svg class="chart" id="cStock" role="img" aria-label="Malaysian stocks by month against prior years"></svg>
       </section>
       <section class="card">
         <h3>Production by month, Mt</h3>
-        <div class="legend"><span><i style="background:var(--accent)"></i><span id="lgP">This year</span></span><span><i style="background:var(--blue)"></i><span id="lgP1">Last year</span></span><span><i style="background:var(--muted);opacity:.35;height:8px"></i>Previous 5-year range</span></div>
+        <div class="legend"><span><i style="background:var(--accent)"></i><span id="lgP">This year</span></span><span><i style="background:var(--blue)"></i><span id="lgP1">Last year</span></span><span><i style="background:none;border-top:2px dashed var(--ink-2);height:0"></i>Nowcast</span><span><i style="background:var(--muted);opacity:.35;height:8px"></i>Previous 5-year range</span></div>
         <svg class="chart" id="cProd" role="img" aria-label="Malaysian production by month against prior years"></svg>
       </section>
       <section class="card">
@@ -276,7 +277,7 @@
     $('edSel').value = ED || '';
   }).catch(function () {});
   $('edSel').addEventListener('change', function () { location.search = this.value ? '?edition=' + this.value : ''; });
-  (ED ? Promise.all([getJ('archive/' + ED + '.json'), getJ('data.json')]) : getJ('data.json').then(function (d) { return [d, null]; })).then(function (x) { render(x[0]); nowBox(x[0]); indonesia(x[1] || x[0]); if (x[1]) edition(x[0], x[1]); }).catch(function (e) {
+  (ED ? Promise.all([getJ('archive/' + ED + '.json'), getJ('data.json')]) : Promise.all([getJ('data.json'), getJ('../data/mpob_nowcast_log.json').catch(function () { return null; })]).then(function (x) { x[0].nowcastLog = x[1]; return [x[0], null]; })).then(function (x) { render(x[0]); nowBox(x[0]); indonesia(x[1] || x[0]); if (x[1]) edition(x[0], x[1]); }).catch(function (e) {
     $('bullets').innerHTML = '<li>The data file could not be loaded (' + e.message + '). Refresh the page to try again.</li>';
   });
 
@@ -450,12 +451,22 @@
     var mh = '';
     M.slice(-12).reverse().forEach(function (r) { var py = byM[addMonths(r.month, -12)], yy = py ? pc(r.prod, py.prod) : NaN;
       mh += row([ml(r.month), k0(r.prod), k0(r.imp), k0(r.exp), k0(r.dom), k0(r.stock), r.stu.toFixed(2), { t: sg(yy) + '%', c: cls(yy) }]); });
+    // our MPOB nowcast for the next month (data/mpob_nowcast_log.json), shown until MPOB publishes it
+    var NC = null, ncM = addMonths(mL.month, 1);
+    if (!ED && D.nowcastLog) NC = D.nowcastLog.filter(function (e) { return e.month === ncM; }).pop() || null;
+    if (NC) {
+      var E = NC.est, G = NC.range80, pm = function (k) { return k0(E[k]) + '<br><small>±' + k0((G[k][1] - G[k][0]) / 2) + '</small>'; };
+      var py0 = byM[addMonths(ncM, -12)], yy0 = py0 ? pc(E.prod, py0.prod) : NaN;
+      mh = '<tr class="est"><td>' + ml(ncM) + '<br><small>nowcast</small></td><td>' + pm('prod') + '</td><td>' + pm('imp') + '</td><td>' + pm('exp') + '</td><td>' + pm('dom') + '</td><td>' + pm('stock') + '</td><td>' + (E.stock / (E.exp + E.dom)).toFixed(2) + '</td><td class="' + cls(yy0) + '">' + sg(yy0) + '%</td></tr>' + mh;
+      $('mNote').innerHTML = 'Shaded row: our forecast for ' + ml(ncM) + ', made ' + NC.made.slice(0, 10) + ' before MPOB’s release, from the same seasonal rules as the <a href="../mpob-nowcast/">MPOB nowcast page</a> (production: last month × the usual change into that month over the last five years; exports: half that rule, half last year’s month × the recent year-on-year trend; imports and domestic use: three-month averages; stocks: the balance). ± is the 80% range from testing the rules on the previous ' + (NC.backtest_months || 36) + ' months. Dotted lines on the charts below. It is replaced when MPOB publishes (about the 10th).';
+      $('mNote').hidden = false;
+    }
     $('mTable').innerHTML = mh;
     function seasonal(id, key, a, b) {
       var Y = +mL.month.slice(0, 4), by = function (y) { return M.filter(function (r) { return +r.month.slice(0, 4) === y; }).map(function (r) { return [+r.month.slice(5), r[key] / 1e6]; }); }, lo = [], hi = [];
       for (var m = 1; m <= 12; m++) { var v = M.filter(function (r) { var y = +r.month.slice(0, 4); return +r.month.slice(5) === m && y >= Y - 5 && y <= Y - 1; }).map(function (r) { return r[key] / 1e6; }); if (v.length) { lo.push([m, Math.min.apply(null, v)]); hi.push([m, Math.max.apply(null, v)]); } }
       $(a).textContent = String(Y); $(b).textContent = String(Y - 1);
-      MiniChart.draw($(id), { height: 230, xLabel: function (v) { return MON[Math.round(v) - 1] || ''; }, yFmt: function (v) { return v.toFixed(1); }, series: [{ pts: hi, fill: lo, color: 'var(--muted)', opacity: 0.18 }, { pts: by(Y - 1), color: 'var(--blue)', width: 1.8 }, { pts: by(Y), color: 'var(--accent)', width: 2.8 }] });
+      MiniChart.draw($(id), { height: 230, xLabel: function (v) { return MON[Math.round(v) - 1] || ''; }, yFmt: function (v) { return v.toFixed(1); }, series: [{ pts: hi, fill: lo, color: 'var(--muted)', opacity: 0.18 }, { pts: by(Y - 1), color: 'var(--blue)', width: 1.8 }, { pts: by(Y), color: 'var(--accent)', width: 2.8 }].concat(NC && +ncM.slice(0, 4) === Y ? [{ pts: [[+mL.month.slice(5), mL[key] / 1e6], [+ncM.slice(5), NC.est[key] / 1e6]], color: 'var(--accent)', width: 2.4, dash: '4 4' }] : []) });
     }
     seasonal('cStock', 'stock', 'lgY', 'lgY1'); seasonal('cProd', 'prod', 'lgP', 'lgP1');
     var m19 = M.filter(function (r) { return r.month >= '2019-01'; });
