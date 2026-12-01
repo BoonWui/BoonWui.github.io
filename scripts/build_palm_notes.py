@@ -797,6 +797,84 @@ def recap(glob):
     return out
 
 
+
+# ---------------- Palm oil monitor: estimate for the month not yet published ----------------
+MONTH_EST = ROOT / "data" / "palm_month_estimate.json"
+
+
+def month_estimate(fc, series):
+    """Early read on the first month the monthly sources (World Bank, MPOB) have not published yet.
+    Uses FCPO third month (daily), the ringgit, AmSpec/ITS export flashes and the MPOB nowcast. Written to a public file
+    that palm-oil-monitor shows until the official numbers arrive."""
+    mon = json.loads((ROOT / "palm-oil-monitor" / "data.json").read_text(encoding="utf-8"))
+    wb = {r["month"]: r for r in mon["prices"]}
+    mp = {r["month"]: r for r in mon["mpob"]}
+    target = _next(max(mp))                     # first month MPOB has not published
+    y, m = map(int, target.split("-"))
+    prev = f"{y - 1}-12" if m == 1 else f"{y}-{m - 1:02d}"
+    fx = series.get("myr") or {}
+    fxd = sorted(fx)
+
+    def usd(d, c):
+        ks = [k for k in fxd if k <= d]
+        return c / fx[ks[-1]] if ks else None
+
+    by_m = {}
+    for b in fc["bars"]:
+        u = usd(b[0], b[4])
+        if u:
+            by_m.setdefault(b[0][:7], []).append((b[0], b[4], u))
+
+    def avg(ym, i):
+        v = [x[i] for x in by_m.get(ym, [])]
+        return sum(v) / len(v) if v else None
+
+    # World Bank palm (CIF Rotterdam) for the target month: last published month x FCPO's US$ change.
+    # Error band from the same rule applied to every past month we can check.
+    errs = []
+    for k in sorted(wb):
+        ky, km = map(int, k.split("-"))
+        kp = f"{ky - 1}-12" if km == 1 else f"{ky}-{km - 1:02d}"
+        if kp in wb and avg(k, 2) and avg(kp, 2) and wb[kp].get("palm") and wb[k].get("palm"):
+            errs.append(math.log(wb[k]["palm"] / (wb[kp]["palm"] * avg(k, 2) / avg(kp, 2))))
+    errs = errs[-36:]
+    rmse = math.sqrt(sum(e * e for e in errs) / len(errs)) if errs else None
+    wb_last = max(k for k in wb if wb[k].get("palm"))
+    out = {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "month": target, "prevMonth": prev}
+    days = by_m.get(target, [])
+    if days and avg(prev, 2):
+        out["fcpo"] = {"days": len(days), "from": days[0][0], "to": days[-1][0], "myr": round(avg(target, 1)), "usd": round(avg(target, 2), 1),
+                       "prevMyr": round(avg(prev, 1)), "prevUsd": round(avg(prev, 2), 1), "last": days[-1][1]}
+        if wb_last == prev:
+            est = wb[prev]["palm"] * avg(target, 2) / avg(prev, 2)
+            out["wbPalm"] = {"est": round(est), "lo": round(est * math.exp(-1.28 * rmse)), "hi": round(est * math.exp(1.28 * rmse)),
+                             "prev": wb[prev]["palm"], "checkedMonths": len(errs), "errPct": round(rmse * 100, 1)}
+    # export flashes for the target month: the latest AmSpec and ITS reading
+    try:
+        sv = json.loads((ROOT / "data" / "palm_surveys_log.json").read_text(encoding="utf-8"))
+    except Exception:
+        sv = []
+    fl = []
+    for who in ("ITS", "AmSpec"):
+        r = [s for s in sv if s.get("who") == who and s.get("ym") == target and s.get("kind") == "exports" and s.get("chg") is not None]
+        if r:
+            r = max(r, key=lambda s: (s["d1"], s.get("pub", "")))
+            fl.append({"who": who, "d1": r["d1"], "chg": r["chg"], "t": r.get("t"), "pub": r.get("pub"), "url": r.get("url")})
+    if fl:
+        c = sum(f["chg"] for f in fl) / len(fl)
+        out["exports"] = {"flashes": fl, "avgChg": round(c, 4), "prevMpob": mp[prev]["exp"], "implied": round(mp[prev]["exp"] * (1 + c), -3)}
+    # MPOB nowcast for the target month
+    try:
+        nl = json.loads((ROOT / "data" / "mpob_nowcast_log.json").read_text(encoding="utf-8"))
+        n = [x for x in nl if x["month"] == target][-1]
+        out["nowcast"] = {"est": n["est"], "range80": n["range80"], "made": n["made"][:10],
+                          "prevStock": mp[prev]["stock"], "prevProd": mp[prev]["prod"], "prevExp": mp[prev]["exp"]}
+    except Exception as e:
+        print("no nowcast for", target, e)
+    MONTH_EST.write_text(json.dumps(out, indent=1), encoding="utf-8")
+    return out
+
+
 def main():
     fc = json.loads((ROOT / "data" / "bmd_fcpo.json").read_text(encoding="utf-8"))
     old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
@@ -830,7 +908,7 @@ def main():
         "notes": commentary(ind, spreads, fcpo["rows"], mp),
         "recap": recap(glob),
         "news": news(),
-        "surveys": surveys(), "weather": weather(), "indonesia": indonesia(), "refForecast": ref_forecast(fc, series),
+        "surveys": surveys(), "weather": weather(), "indonesia": indonesia(), "refForecast": ref_forecast(fc, series), "monthEstimate": month_estimate(fc, series),
         "movers": movers(fcpo, dce, glob, ind),
         "sources": {"fcpo": "Sina Finance (BMD FCPO all months; last traded price, volume)", "dce": "Sina Finance (DCE palm olein)", "globals": "Yahoo Finance",
                     "mpob": "MPOB", "cftc": "CFTC / ICE Commitments of Traders", "sea": "Solvent Extractors' Association of India",

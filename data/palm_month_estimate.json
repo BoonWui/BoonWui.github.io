@@ -1,0 +1,81 @@
+{
+ "updated": "2026-12-01 04:26 UTC",
+ "month": "2026-11",
+ "prevMonth": "2026-10",
+ "fcpo": {
+  "days": 21,
+  "from": "2026-11-02",
+  "to": "2026-11-30",
+  "myr": 4358,
+  "usd": 1066.8,
+  "prevMyr": 4666,
+  "prevUsd": 1143.3,
+  "last": 4265
+ },
+ "wbPalm": {
+  "est": 1045,
+  "lo": 1014,
+  "hi": 1077,
+  "prev": 1120.0,
+  "checkedMonths": 36,
+  "errPct": 2.3
+ },
+ "exports": {
+  "flashes": [
+   {
+    "who": "ITS",
+    "d1": 25,
+    "chg": -0.04,
+    "t": null,
+    "pub": "2026-11-30",
+    "url": "https://commodity-board.com/palm-oil-rebounds-as-rival-oils-and-weaker-ringgit-lift-futures"
+   },
+   {
+    "who": "AmSpec",
+    "d1": 25,
+    "chg": -0.093,
+    "t": null,
+    "pub": "2026-11-30",
+    "url": "https://commodity-board.com/palm-oil-rebounds-as-rival-oils-and-weaker-ringgit-lift-futures"
+   }
+  ],
+  "avgChg": -0.0665,
+  "prevMpob": 1708670,
+  "implied": 1595000.0
+ },
+ "nowcast": {
+  "est": {
+   "prod": 2001111,
+   "imp": 44598,
+   "exp": 1324387,
+   "dom": 382529,
+   "stock": 3959958
+  },
+  "range80": {
+   "prod": [
+    1888333,
+    2169396
+   ],
+   "imp": [
+    15329,
+    76718
+   ],
+   "exp": [
+    1095107,
+    1584212
+   ],
+   "dom": [
+    297445,
+    473737
+   ],
+   "stock": [
+    3741056,
+    4163210
+   ]
+  },
+  "made": "2026-11-10",
+  "prevStock": 3621164,
+  "prevProd": 2153701,
+  "prevExp": 1708670
+ }
+}
