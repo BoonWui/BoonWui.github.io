@@ -1,0 +1,24 @@
+name: Refresh the private Cloudflare copy
+
+# The private copy (Cloudflare Pages project boonwui-private) has automatic deployments switched off, so the many
+# data pushes do not use up Cloudflare's 500 free deployments a month. This job asks Cloudflare to rebuild it from
+# the latest code and data every 2 hours (about 370 a month). The deploy hook URL is the secret CF_DEPLOY_HOOK.
+on:
+  schedule:
+    - cron: "7 */2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Trigger the Cloudflare deploy hook
+        env:
+          HOOK: ${{ secrets.CF_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "::warning::CF_DEPLOY_HOOK is not set; nothing to do"; exit 0; fi
+          curl -fsS -X POST "$HOOK" > /dev/null && echo "deploy requested"
