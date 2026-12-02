@@ -44,6 +44,31 @@
   .note a, .card a { color: var(--accent); }
   .scroll { overflow-x: auto; }
   .src { font-size: 12.5px; color: var(--muted); margin: 8px 0 0; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px; }
+  .kpi { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--s3); border-radius: 12px; padding: 14px 16px; display: grid; gap: 6px; align-content: start; box-shadow: 0 1px 2px rgba(0,0,0,.04); text-decoration: none; color: inherit; transition: transform .12s ease; }
+  .kpi:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .kpi.kb { border-top-color: var(--gain); background: linear-gradient(180deg, color-mix(in srgb, var(--gain) 9%, var(--surface)), var(--surface) 70%); }
+  .kpi.ks { border-top-color: var(--loss); background: linear-gradient(180deg, color-mix(in srgb, var(--loss) 9%, var(--surface)), var(--surface) 70%); }
+  .kpi.ka { border-top-color: var(--gold); background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 10%, var(--surface)), var(--surface) 70%); }
+  .kpi .ic { font: 700 18px var(--display); margin-right: 6px; }
+  .kb .ic { color: var(--gain); } .ks .ic { color: var(--loss); } .ka .ic { color: var(--gold); }
+  .kpi .k { font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .kpi .v { font: 700 20px/1.2 var(--display); } .kpi .s { font-size: 13.5px; color: var(--ink-2); }
+  .verdict { display: grid; gap: 12px; border-left: 6px solid var(--muted); }
+  .verdict.bull { border-left-color: var(--gain); background: linear-gradient(100deg, color-mix(in srgb, var(--gain) 12%, var(--surface)), var(--surface) 55%); }
+  .verdict.bear { border-left-color: var(--loss); background: linear-gradient(100deg, color-mix(in srgb, var(--loss) 12%, var(--surface)), var(--surface) 55%); }
+  .verdict .vh { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+  .badge-v { font: 700 15px var(--display); padding: 5px 14px; border-radius: 999px; color: #fff; background: var(--muted); }
+  .bull .badge-v { background: var(--gain); } .bear .badge-v { background: var(--loss); }
+  .verdict h2 { font: 800 21px/1.2 var(--display); margin: 0; }
+  .verdict ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; color: var(--ink-2); font-size: 14.5px; }
+  .verdict .sc { font: 500 12.5px var(--mono); color: var(--muted); }
+  .split { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: var(--grid); max-width: 560px; }
+  .split i { display: block; height: 100%; } .split .b { background: var(--gain); } .split .s { background: var(--loss); } .split .n { background: var(--s3); opacity: .5; }
+  .splitl { display: flex; gap: 16px; flex-wrap: wrap; font: 500 12.5px var(--mono); color: var(--ink-2); }
+  .sig { font: 600 12px var(--mono); padding: 1px 7px; border-radius: 999px; white-space: nowrap; }
+  .sig.b { color: var(--gain); background: color-mix(in srgb, var(--gain) 14%, transparent); } .sig.s { color: var(--loss); background: color-mix(in srgb, var(--loss) 14%, transparent); } .sig.n { color: var(--muted); background: color-mix(in srgb, var(--muted) 14%, transparent); }
+  .card h2 .sig { margin-left: 8px; vertical-align: middle; }
   select { padding: 5px 8px; font: 500 13.5px var(--body); border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
 </style>
 <link rel="stylesheet" href="../assets/palm-neutral.css">
@@ -56,6 +81,8 @@
     <p class="lede">Eight signals that move palm oil, from free public data, refreshed every weekday: cargo surveyor exports, the FCPO forward curve, who is buying Malaysian and Indonesian oil, US biodiesel economics, fires and soil moisture in the palm belts, the ringgit and rupiah, and lauric oils.</p>
     <p class="src" id="upd"></p>
   </header>
+  <section class="card verdict" id="verdict" aria-live="polite"><p class="note">Working out the signals…</p></section>
+  <div class="kpis" id="kpis"></div>
   <nav class="toc" aria-label="Sections"><a href="#surveys">Cargo surveyors</a><a href="#curve">Forward curve</a><a href="#trade">Who buys</a><a href="#biofuel">US biodiesel</a><a href="#fires">Fires</a><a href="#soil">Soil moisture</a><a href="#fx">Ringgit &amp; rupiah</a><a href="#lauric">Lauric oils</a></nav>
 
   <section class="card" id="surveys">
@@ -202,21 +229,41 @@
     function show(e) { var i = e.target.dataset && e.target.dataset.i; if (i == null) { tip.style.display = 'none'; return; } var bx = sv.getBoundingClientRect(); tip.innerHTML = rows[+i][2]; tip.style.display = 'block'; tip.style.left = Math.max(4, Math.min(e.clientX - bx.left + 14, bx.width - tip.offsetWidth - 4)) + 'px'; tip.style.top = '8px'; }
     sv.addEventListener('pointermove', show); sv.addEventListener('pointerdown', show); sv.addEventListener('pointerleave', function () { tip.style.display = 'none'; });
   }
+  // each section adds one signal for palm prices: d = +1 bullish, -1 bearish, 0 neutral
+  var SIG = {}, ORDER = [['surveys', 'Cargo surveyors'], ['curve', 'Forward curve'], ['trade', 'China + India buying'], ['biofuel', 'US soybean oil'], ['fires', 'Fire hotspots'], ['soil', 'Soil moisture'], ['fx', 'Ringgit'], ['lauric', 'Lauric oils']];
+  var sig = function (id, d, value, line, why) { SIG[id] = { d: d, v: value, s: line, why: why }; var h = document.querySelector('#' + id + ' h2'); if (h) h.insertAdjacentHTML('beforeend', ' ' + chip(d)); };
+  var chip = function (d) { return '<span class="sig ' + (d > 0 ? 'b' : d < 0 ? 's' : 'n') + '">' + (d > 0 ? 'bullish' : d < 0 ? 'bearish' : 'neutral') + '</span>'; };
+  function verdict() {
+    var have = ORDER.filter(function (o) { return SIG[o[0]]; }), score = 0, nb = 0, ns = 0;
+    have.forEach(function (o) { var x = SIG[o[0]]; score += x.d; if (x.d > 0) nb++; else if (x.d < 0) ns++; });
+    var max = have.length, nn = max - nb - ns; if (!max) return;
+    $('kpis').innerHTML = have.map(function (o) { var x = SIG[o[0]], c = x.d > 0 ? 'kb' : x.d < 0 ? 'ks' : 'ka';
+      return '<a class="kpi ' + c + '" href="#' + o[0] + '"><span class="k"><span><span class="ic">' + (x.d > 0 ? '▲' : x.d < 0 ? '▼' : '●') + '</span>' + o[1] + '</span>' + chip(x.d) + '</span><span class="v">' + x.v + '</span><span class="s">' + x.s + '</span></a>'; }).join('');
+    var v = score >= 2 ? 'bull' : score <= -2 ? 'bear' : '';
+    var word = score >= 2 ? 'Bullish' : score <= -2 ? 'Bearish' : score > 0 ? 'Neutral, leaning bullish' : score < 0 ? 'Neutral, leaning bearish' : 'Neutral';
+    var box = $('verdict'); box.className = 'card verdict ' + v;
+    box.innerHTML = '<div class="vh"><span class="badge-v">' + word + '</span><h2>What the eight signals say for palm oil</h2></div>' +
+      '<div class="split"><i class="b" style="width:' + (nb / max * 100) + '%"></i><i class="n" style="width:' + (nn / max * 100) + '%"></i><i class="s" style="width:' + (ns / max * 100) + '%"></i></div><div class="splitl"><span style="color:var(--gain)">▲ ' + nb + ' bullish</span><span>● ' + nn + ' neutral</span><span style="color:var(--loss)">▼ ' + ns + ' bearish</span></div>' +
+      '<ul>' + have.map(function (o) { var x = SIG[o[0]]; return '<li>' + chip(x.d) + ' <b>' + o[1] + ':</b> ' + x.why + ' <a href="#' + o[0] + '">Detail</a></li>'; }).join('') + '</ul>' +
+      '<span class="sc">Score ' + (score > 0 ? '+' : '') + score + ' of ±' + max + '. Rule-based, recalculated with each day\'s data. Not financial advice.</span>';
+  }
   var fail = function (id, what) { $(id).innerHTML = '<p class="note">' + what + ' could not be loaded this time; it will refresh with the next daily update.</p>'; };
 
   // ---------- 1. cargo surveyors ----------
-  J('../data/palm_surveys_log.json').then(function (L) {
+  var pS = J('../data/palm_surveys_log.json').then(function (L) {
     L = (L || []).filter(function (r) { return r.kind === 'exports'; }).sort(function (a, b) { return (b.ym + String(b.d1).padStart(2, '0') + b.who).localeCompare(a.ym + String(a.d1).padStart(2, '0') + a.who); });
     if (!L.length) { $('svRead').textContent = 'No surveyor figures logged yet.'; return; }
     var top = L[0], same = L.filter(function (r) { return r.ym === top.ym && r.d1 === top.d1; });
     $('svRead').innerHTML = mn(top.ym) + ' exports, 1–' + top.d1 + ': ' + same.map(function (r) { return '<b>' + r.who + ' ' + pc(r.chg) + '</b>'; }).join(', ') + ' on the same days of the previous month. ' +
       (same.every(function (r) { return r.chg < 0; }) ? 'Slower exports point to higher Malaysian stocks, bearish for FCPO.' : same.every(function (r) { return r.chg > 0; }) ? 'Faster exports point to lower Malaysian stocks, supportive for FCPO.' : 'The two surveyors disagree, so the signal is mixed.');
+    var avg = same.reduce(function (a, r) { return a + r.chg; }, 0) / same.length;
+    sig('surveys', avg > 0.02 ? 1 : avg < -0.02 ? -1 : 0, pc(avg), mn(top.ym) + ' 1–' + top.d1 + ', ' + same.map(function (r) { return r.who; }).join(' and '), 'Malaysian exports ' + pc(avg) + ' on average against the same days of last month (' + same.map(function (r) { return r.who + ' ' + pc(r.chg); }).join(', ') + ').');
     $('svTab').innerHTML = '<tr><th>Month</th><th>Days</th><th>Surveyor</th><th>Tonnes</th><th>Previous month</th><th>Change</th><th>Reported</th></tr>' + L.slice(0, 24).map(function (r) {
       return '<tr><td>' + mn(r.ym) + '</td><td class="n">1–' + r.d1 + '</td><td>' + r.who + '</td><td class="n">' + nf(r.t) + '</td><td class="n">' + nf(r.prev) + '</td><td class="n ' + (r.chg >= 0 ? 'up' : 'down') + '">' + pc(r.chg) + '</td><td>' + (r.url ? '<a href="' + r.url + '" rel="noopener">' + ds(r.pub) + ', ' + r.src + '</a>' : ds(r.pub)) + '</td></tr>';
     }).join('');
   }).catch(function () { fail('svTab', 'Surveyor figures'); });
 
-  J('../data/market_signals.json').then(function (D) {
+  var pD = J('../data/market_signals.json').then(function (D) {
     $('upd').textContent = 'Updated ' + D.updated + '.';
     // ---------- 2. curve ----------
     try {
@@ -225,6 +272,8 @@
       line($('cvChart'), [{ pts: R.map(function (r, i) { return [i, r.ago]; }), color: 'var(--c3)', name: C.ago ? ds(C.ago) : 'month ago', dash: 1, dots: 1 }, { pts: R.map(function (r, i) { return [i, r.c]; }), color: 'var(--c1)', name: ds(C.date), dots: 1, w: 2.5 }], { labels: lab, label: 'FCPO forward curve', fmt: function (v) { return 'RM' + nf(v); } });
       var big = R.slice().sort(function (a, b) { return b.v - a.v; })[0], near = R[0], far = R[Math.min(R.length - 1, 6)], slope = far.c - near.c;
       $('cvRead').innerHTML = 'From ' + ms(near.m) + ' to ' + ms(far.m) + ' the curve ' + (slope < -20 ? 'slopes <b>down by RM' + nf(-slope) + '</b> (backwardation): nearby oil is tight.' : slope > 20 ? 'slopes <b>up by RM' + nf(slope) + '</b> (contango): nearby supply is ample.' : 'is <b>flat</b> (within RM20).') + ' Most traded: ' + ms(big.m) + ' at RM' + nf(big.c) + '.';
+      var a2 = R[Math.min(1, R.length - 1)], b2 = R[Math.min(R.length - 1, 7)], sl = b2.c - a2.c, chM = big.ago ? big.c - big.ago : 0;
+      sig('curve', sl < -30 ? 1 : sl > 30 ? -1 : 0, (sl >= 0 ? '+' : '−') + 'RM' + nf(Math.abs(sl)), ms(a2.m) + ' to ' + ms(b2.m) + (sl > 30 ? ', contango' : sl < -30 ? ', backwardation' : ', flat'), (sl > 30 ? 'Contango: later months RM' + nf(sl) + ' dearer, so nearby supply is ample.' : sl < -30 ? 'Backwardation: nearby months RM' + nf(-sl) + ' dearer, so oil is tight now.' : 'The curve is flat.') + ' The most traded month moved ' + sg(chM) + ' RM in a month.');
       $('cvTab').innerHTML = '<tr><th>Month</th><th>Close, RM</th><th>A month ago</th><th>Change</th><th>Volume</th></tr>' + R.map(function (r) { var c = r.ago ? r.c - r.ago : null; return '<tr><td>' + mn(r.m) + '</td><td class="n">' + nf(r.c) + '</td><td class="n">' + nf(r.ago) + '</td><td class="n ' + (c >= 0 ? 'up' : 'down') + '">' + sg(c) + '</td><td class="n">' + nf(r.v) + '</td></tr>'; }).join('');
     } catch (e) { fail('cvChart', 'The forward curve'); }
     // ---------- 3. trade ----------
@@ -235,6 +284,8 @@
       line($('trChart'), [['china', 'var(--c2)', 'China'], ['india', 'var(--c1)', 'India'], ['pakistan', 'var(--c3)', 'Pakistan']].map(function (k) { return { pts: full.map(function (r) { return [r.m + '-15', tot(r, k[0])]; }), color: k[1], name: k[2], dots: 1 }; }), { label: 'Malaysian and Indonesian palm oil exports to China, India and Pakistan', fmt: function (v) { return nf(v) + ' kt'; } });
       var lt = full[full.length - 1], yb = full.filter(function (r) { return r.m === (+lt.m.slice(0, 4) - 1) + lt.m.slice(4); })[0];
       $('trRead').innerHTML = 'Latest month with both countries: <b>' + mn(lt.m) + '</b>. China took ' + nf(tot(lt, 'china')) + ' kt (' + nf(tot(lt, 'china') / tot(lt, 'world') * 100) + '% of the two countries’ exports), India ' + nf(tot(lt, 'india')) + ' kt' + (yb ? '; a year earlier China ' + nf(tot(yb, 'china')) + ' kt, India ' + nf(tot(yb, 'india')) + ' kt.' : '.');
+      if (yb) { var ci = tot(lt, 'china') + tot(lt, 'india'), ci0 = tot(yb, 'china') + tot(yb, 'india'), g = ci / ci0 - 1;
+        sig('trade', g > 0.05 ? 1 : g < -0.05 ? -1 : 0, nf(ci) + ' kt', mn(lt.m) + ', ' + pc(g) + ' on a year earlier', 'China and India took ' + nf(ci) + ' kt of Malaysian and Indonesian palm oil in ' + mn(lt.m) + ', ' + pc(g) + ' on a year earlier (customs data, months behind).'); }
       $('trTab').innerHTML = '<tr><th>Month</th><th>China</th><th>India</th><th>Pakistan</th><th>All destinations</th><th>Malaysia</th><th>Indonesia</th></tr>' + T.slice().reverse().slice(0, 14).map(function (r) {
         return '<tr><td>' + mn(r.m) + '</td><td class="n">' + nf(tot(r, 'china')) + '</td><td class="n">' + nf(tot(r, 'india')) + '</td><td class="n">' + nf(tot(r, 'pakistan')) + '</td><td class="n">' + nf(tot(r, 'world')) + '</td><td class="n">' + (r.my ? nf(r.my.world / 1000) : 'not yet') + '</td><td class="n">' + (r.id ? nf(r.id.world / 1000) : 'not yet') + '</td></tr>';
       }).join('');
@@ -244,6 +295,8 @@
       var K = D.crush.rows.slice(-260), lk = K[K.length - 1], ago = K[Math.max(0, K.length - 22)];
       line($('bhChart'), [{ pts: K.map(function (r) { return [r[0], r[2]]; }), color: 'var(--c1)', name: 'BOHO' }], { zero: 1, label: 'Soybean oil minus heating oil spread', fmt: function (v) { return sg(v) + '¢/gal'; } });
       line($('crChart'), [{ pts: K.map(function (r) { return [r[0], r[1]]; }), color: 'var(--c2)', name: 'Board crush' }], { label: 'Soybean board crush', fmt: function (v) { return '$' + nf(v, 2) + '/bu'; } });
+      var zl = lk[3] / ago[3] - 1;
+      sig('biofuel', zl > 0.03 ? 1 : zl < -0.03 ? -1 : 0, nf(lk[3], 2) + '¢/lb', 'soybean oil, ' + pc(zl) + ' in a month', 'Soybean oil ' + pc(zl) + ' in a month to ' + nf(lk[3], 2) + '¢/lb; it is ' + sg(lk[2]) + '¢/gal over heating oil (' + sg(lk[2] - ago[2]) + ').');
       $('bfRead').innerHTML = 'On ' + ds(lk[0]) + ': BOHO <b>' + sg(lk[2]) + '¢/gal</b> (' + sg(lk[2] - ago[2]) + ' in a month), board crush <b>$' + nf(lk[1], 2) + '/bu</b> (' + sg(lk[1] - ago[1], 2) + '). Soybean oil ' + nf(lk[3], 2) + '¢/lb.';
     } catch (e) { fail('bhChart', 'Futures data'); }
     // ---------- 5. fires ----------
@@ -252,6 +305,7 @@
       var sum = function (o) { return RG.reduce(function (s, k) { return s + (o[k[0]] || 0); }, 0); };
       bars($('frChart'), F.map(function (r) { return [ds(r[0]).slice(0, -5), sum(r[1]), '<b>' + ds(r[0]) + '</b><br>' + sum(r[1]) + ' hotspots' + RG.map(function (k) { return '<br>' + k[1] + ' ' + (r[1][k[0]] || 0); }).join('')]; }), { color: 'var(--c2)', label: 'Daily fire hotspots in palm belts' });
       var last7 = F.slice(-7), t7 = last7.reduce(function (s, r) { return s + sum(r[1]); }, 0);
+      sig('fires', t7 >= 400 ? 1 : 0, nf(t7), 'hotspots in the last 7 days', t7 >= 400 ? t7 + ' hotspots in 7 days: dry weather and haze can cut yields months ahead.' : t7 + ' hotspots in 7 days: not enough to threaten output.');
       $('frRead').innerHTML = '<b>' + t7 + ' hotspots</b> in the last 7 days to ' + ds(F[F.length - 1][0]) + (t7 < 70 ? ': low, no sign of a dry-season haze problem.' : t7 < 400 ? ': moderate; worth watching if it keeps rising.' : ': high, a warning sign for haze and later yields.') + ' History since ' + ds(D.fires.first) + '.';
       $('frTab').innerHTML = '<tr><th>Region</th>' + last7.map(function (r) { return '<th>' + ds(r[0]).slice(0, -5) + '</th>'; }).join('') + '<th>7 days</th></tr>' + RG.map(function (k) { var s = 0; return '<tr><td>' + k[1] + '</td>' + last7.map(function (r) { s += r[1][k[0]] || 0; return '<td class="n">' + (r[1][k[0]] || 0) + '</td>'; }).join('') + '<td class="n"><b>' + s + '</b></td></tr>'; }).join('');
     } catch (e) { fail('frChart', 'Fire data'); }
@@ -263,6 +317,8 @@
       var drawSoil = function (i) { var b = B[i]; line($('smChart'), [{ pts: b.rows.map(function (r) { return [r[0], r[2]]; }), color: 'var(--c3)', name: 'Average', dash: 1 }, { pts: b.rows.map(function (r) { return [r[0], r[1]]; }), color: 'var(--c1)', name: 'This year' }], { h: 260, label: 'Soil moisture in ' + b.name, fmt: function (v) { return nf(v, 3); } }); };
       $('smSel').addEventListener('change', function () { drawSoil(+this.value); }); drawSoil(0);
       var dry = B.filter(function (b) { return b.anom30 <= -10; }).map(function (b) { return b.name; }), wet = B.filter(function (b) { return b.anom30 >= 10; }).map(function (b) { return b.name; });
+      var avgA = B.reduce(function (a, b) { return a + (b.anom30 || 0); }, 0) / B.length;
+      sig('soil', dry.length >= 3 ? 1 : 0, sg(avgA, 1) + '%', 'average of 8 belts vs normal', dry.length >= 3 ? dry.length + ' belts are at least 10% drier than normal: a risk to output later.' : 'Soil is near normal (' + sg(avgA, 1) + '% on average), no drought risk.');
       $('smRead').innerHTML = 'Last 30 days to ' + ds(D.soil.end) + ': ' + (dry.length ? '<b>drier than normal</b> in ' + dry.join(', ') + '. ' : 'no belt is more than 10% drier than normal. ') + (wet.length ? 'Wetter than normal in ' + wet.join(', ') + ' (heavy rain can slow harvesting now).' : '');
     } catch (e) { fail('smTab', 'Soil data'); }
     // ---------- 7. fx ----------
@@ -271,16 +327,20 @@
       var W2 = X.filter(function (r) { return r[0] >= b0[0]; });
       line($('fxChart'), [{ pts: W2.map(function (r) { return [r[0], r[1] / b0[1] * 100]; }), color: 'var(--c1)', name: 'Ringgit' }, { pts: W2.map(function (r) { return [r[0], r[2] / b0[2] * 100]; }), color: 'var(--c2)', name: 'Rupiah' }], { ref: 100, label: 'Ringgit and rupiah per US dollar, indexed', fmt: function (v) { return nf(v, 1); } });
       var m1 = (lx[1] / b0[1] - 1) * 100, i1 = (lx[2] / b0[2] - 1) * 100;
+      var xm = X.filter(function (r) { return Date.parse(r[0]) <= Date.parse(lx[0]) - 30 * 864e5; }).pop() || X[0], rmc = lx[1] / xm[1] - 1;
+      sig('fx', rmc > 0.01 ? 1 : rmc < -0.01 ? -1 : 0, 'RM' + nf(lx[1], 3), 'per US$, ' + (rmc > 0 ? 'weaker' : 'stronger') + ' ' + nf(Math.abs(rmc) * 100, 1) + '% in a month', 'The ringgit is ' + (rmc > 0 ? nf(rmc * 100, 1) + '% weaker' : nf(-rmc * 100, 1) + '% stronger') + ' over a month: ' + (rmc > 0.01 ? 'cheaper FCPO for foreign buyers, supportive.' : rmc < -0.01 ? 'dearer FCPO for foreign buyers, a drag.' : 'too small a move to matter.'));
       $('fxRead').innerHTML = 'On ' + ds(lx[0]) + ': <b>RM' + nf(lx[1], 3) + '</b> and <b>Rp' + nf(lx[2]) + '</b> per US$. Over the year the ringgit is ' + (m1 > 0 ? nf(m1, 1) + '% weaker' : nf(-m1, 1) + '% stronger') + ' and the rupiah ' + (i1 > 0 ? nf(i1, 1) + '% weaker' : nf(-i1, 1) + '% stronger') + '.';
     } catch (e) { fail('fxChart', 'Currency data'); }
     // ---------- 8. lauric ----------
     try {
       var A = D.lauric.rows.filter(function (r) { return r.m >= '2018-01'; }), la = A[A.length - 1];
       line($('laChart'), [['coco', 'var(--c2)', 'Coconut oil'], ['pko', 'var(--c1)', 'Palm kernel oil'], ['palm', 'var(--c3)', 'Palm oil']].map(function (k) { return { pts: A.map(function (r) { return [r.m + '-15', r[k[0]]]; }), color: k[1], name: k[2] }; }), { label: 'Coconut, palm kernel and palm oil prices', fmt: function (v) { return '$' + nf(v); } });
+      sig('lauric', 0, '+$' + nf(la.pko - la.palm), 'palm kernel oil over palm oil, ' + mn(la.m), 'Palm kernel oil is $' + nf(la.pko - la.palm) + ' over palm oil: extra income for mills, little direct effect on the palm oil price.');
       $('laRead').innerHTML = mn(la.m) + ': coconut oil <b>$' + nf(la.coco) + '</b>, palm kernel oil <b>$' + nf(la.pko) + '</b>, palm oil $' + nf(la.palm) + '. Palm kernel oil is ' + sg(la.pko - la.palm) + ' $/t against palm oil and ' + sg(la.pko - la.coco) + ' $/t against coconut oil.';
       $('laSrc').textContent = 'Source: World Bank Pink Sheet, ' + D.lauric.updated + '.';
     } catch (e) { fail('laChart', 'World Bank data'); }
   }).catch(function (e) { $('upd').textContent = 'Could not load the data (' + e.message + '). Please reload.'; });
+  Promise.all([pS.catch(function () {}), pD.catch(function () {})]).then(verdict);
 })();
 </script>
 </body>
