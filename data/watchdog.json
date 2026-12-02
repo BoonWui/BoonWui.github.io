@@ -1,0 +1,12 @@
+{
+ "restarts": [
+  {
+   "at": "2026-12-02 08:53 UTC",
+   "workflow": "update-sea-daily.yml",
+   "slot": "2026-12-02 07:30 UTC",
+   "cron": "30 7,13 * * 1-6",
+   "ok": true
+  }
+ ],
+ "updated": "2026-12-02 08:53 UTC"
+}
