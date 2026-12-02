@@ -99,7 +99,7 @@
       ['import-margins/', 'Palm Import Margins', 'India and China: do importers make money?'],
       ['refining-margins/', 'Palm Refining Margins', 'Malaysia and Indonesia: do refiners make money?'],
       ['palm-signals/', 'Palm Market Signals', 'Surveyors, curve, China, biodiesel, fires, soil, FX'],
-      ['palm-connections/', 'Palm Oil Connections', 'All 36 drivers: how they link, weights, impact today'],
+      ['palm-connections/', 'Palm Oil Connections', 'All 44 drivers: how they link, weights, impact today'],
       ['palm-daily-notes/', 'Palm Daily Notes (locked)', 'Private daily notes, password needed'],
       ['biodiesel/', 'Palm Biodiesel Tracker', 'Mandates and the palm-gasoil spread']]],
     ['Trading tools', [
