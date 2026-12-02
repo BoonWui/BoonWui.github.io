@@ -2,6 +2,7 @@
 // Cloudflare Pages runs this before every request; GitHub Pages ignores it (it never runs code).
 // Set the password in Cloudflare: Pages project -> Settings -> Variables and secrets -> SITE_PASSWORD (type: Secret).
 // After a correct password the browser gets a signed cookie for 30 days. Nothing else is stored.
+// Data files are read live from the public GitHub Pages copy, so data-only pushes need no Cloudflare redeploy.
 
 const COOKIE = "bw_site";
 const DAYS = 30;
@@ -67,6 +68,17 @@ export async function onRequest(ctx) {
     return new Response(null, { status: 303, headers: { location: safe, "set-cookie": `${COOKIE}=${encodeURIComponent(token)}; Path=/; Max-Age=${DAYS * 86400}; HttpOnly; Secure; SameSite=Lax` } });
   }
   if (await valid(secret, cookie(request, COOKIE))) {
+    // data files change every few minutes (GitHub Actions jobs): read them live from the public GitHub Pages site,
+    // so Cloudflare only needs to redeploy when pages or code change (the free plan allows 500 deployments a month)
+    if (/^\/data\/|\/(data|live)\.json$/.test(url.pathname)) {
+      const up = await fetch("https://boonwui.github.io" + url.pathname + url.search, { cf: { cacheTtl: 60, cacheEverything: true } });
+      if (up.ok) {
+        const out = new Response(up.body, up);
+        out.headers.set("cache-control", "no-cache");
+        out.headers.set("x-robots-tag", "noindex");
+        return out;
+      }
+    }
     const res = await next();
     const out = new Response(res.body, res);
     out.headers.set("x-robots-tag", "noindex");
