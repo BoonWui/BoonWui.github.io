@@ -69,6 +69,8 @@
   <section class="block">
     <div class="sh"><h2>Track record</h2><p id="trText">Each forecast is saved before MPOB publishes and is never changed afterwards; the change history of the <a href="../data/mpob_nowcast_log.json">forecast log</a> shows when each one was made.</p></div>
     <div class="table-wrap"><table><thead><tr><th>Month</th><th>Forecast saved</th><th>Stocks forecast</th><th>Likely range</th><th>MPOB actual</th><th>Miss</th><th>Direction</th><th>In range</th></tr></thead><tbody id="trk"><tr><td colspan="8">Loading…</td></tr></tbody></table></div>
+    <h3 style="margin:14px 0 6px">Production</h3>
+    <div class="table-wrap"><table><thead><tr><th>Month</th><th>Forecast saved</th><th>Production forecast</th><th>Likely range</th><th>MPOB actual</th><th>Miss</th><th>Direction</th><th>In range</th></tr></thead><tbody id="trkP"><tr><td colspan="8">Loading…</td></tr></tbody></table></div>
   </section>
 
   <section class="block">
@@ -196,16 +198,22 @@
 
     // live track record: forecasts frozen before each release (data/mpob_nowcast_log.json, written by scripts/nowcast.py)
     fetch('../data/mpob_nowcast_log.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (log) {
-      var scored = 0, dirOk = 0, inRng = 0, absMiss = [];
+      var scored = 0, dirOk = 0, inRng = 0, absMiss = [], pScored = 0, pDir = 0, pIn = 0, pMiss = [], rowsP = [];
       var rowsT = log.slice().sort(function (a, b) { return a.month < b.month ? 1 : -1; }).map(function (x) {
         var a = by[x.month], f = x.est.stock, rg = x.range80.stock, saved = new Date(x.made).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kuala_Lumpur' }) + ' MYT';
         var head = '<td>' + ml(x.month) + (x.formula === 'v1' ? ' <small title="Made with the original formula, before the November 2026 change">(old formula)</small>' : '') + '</td><td>' + saved + '</td><td><b>' + kt(f) + '</b></td><td>' + kt(rg[0]) + '–' + kt(rg[1]) + '</td>';
+        var fp = x.est.prod, rp = x.range80.prod, headP = '<td>' + ml(x.month) + (x.formula === 'v1' ? ' <small>(old formula)</small>' : '') + '</td><td>' + saved + '</td><td><b>' + kt(fp) + '</b></td><td>' + kt(rp[0]) + '–' + kt(rp[1]) + '</td>';
+        if (!a) rowsP.push('<tr>' + headP + '<td colspan="4">Waiting for MPOB</td></tr>');
+        else { var prevP = by[x.data_to], mP = a.prod - fp, dP = prevP && Math.sign(fp - prevP.prod) === Math.sign(a.prod - prevP.prod), iP = a.prod >= rp[0] && a.prod <= rp[1];
+          pScored++; if (dP) pDir++; if (iP) pIn++; pMiss.push(Math.abs(mP));
+          rowsP.push('<tr>' + headP + '<td>' + kt(a.prod) + '</td><td class="' + cls(mP) + '">' + (mP > 0 ? '+' : mP < 0 ? '−' : '') + kt(Math.abs(mP)) + '</td><td>' + (dP ? 'Right' : 'Wrong') + '</td><td>' + (iP ? 'Yes' : 'No') + '</td></tr>'); }
         if (!a) return '<tr>' + head + '<td colspan="4">Waiting for MPOB (expected ' + releaseOf(add(x.month, -1)).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'Asia/Kuala_Lumpur' }) + ')</td></tr>';
         var prev = by[x.data_to], miss = a.stock - f, dir = prev && Math.sign(f - prev.stock) === Math.sign(a.stock - prev.stock), inside = a.stock >= rg[0] && a.stock <= rg[1];
         scored++; if (dir) dirOk++; if (inside) inRng++; absMiss.push(Math.abs(miss));
         return '<tr>' + head + '<td>' + kt(a.stock) + '</td><td class="' + cls(miss) + '">' + (miss > 0 ? '+' : miss < 0 ? '−' : '') + kt(Math.abs(miss)) + '</td><td>' + (dir ? 'Right' : 'Wrong') + '</td><td>' + (inside ? 'Yes' : 'No') + '</td></tr>';
       });
       $('trk').innerHTML = rowsT.join('') || '<tr><td colspan="8">No forecasts saved yet.</td></tr>';
+      $('trkP').innerHTML = rowsP.join('') || '<tr><td colspan="8">No forecasts saved yet.</td></tr>';
 
       // release-day note: what MPOB said for the latest month, and how it compared with the saved forecast
       var L = log.filter(function (x) { return x.month === M; })[0], PP = by[add(M, -1)];
@@ -229,7 +237,7 @@
         $('relList').innerHTML = items.map(function (b) { return '<li>' + b + '</li>'; }).join('');
         $('relBox').hidden = false;
       }
-      if (scored) $('trText').insertAdjacentHTML('afterbegin', '<b>So far: stock direction right ' + dirOk + ' of ' + scored + ', actual inside the likely range ' + inRng + ' of ' + scored + ', average miss ' + kt(mean(absMiss)) + 'k t.</b> ');
+      if (scored) $('trText').insertAdjacentHTML('afterbegin', '<b>So far: stock direction right ' + dirOk + ' of ' + scored + ', actual inside the likely range ' + inRng + ' of ' + scored + ', average miss ' + kt(mean(absMiss)) + 'k t. Production: direction right ' + pDir + ' of ' + pScored + ', inside the likely range ' + pIn + ' of ' + pScored + ', average miss ' + kt(mean(pMiss)) + 'k t.</b> ');
     }).catch(function () { $('trk').innerHTML = '<tr><td colspan="8">The forecast log could not be loaded.</td></tr>'; });
   }
 })();
