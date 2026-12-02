@@ -160,7 +160,7 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
 </section>
 <section class="top">
   <div class="panel">
-    <div class="ph"><h2>Net impact from all 52 drivers</h2><span id="asof">–</span></div>
+    <div class="ph"><h2>FCPO Model: next 4 weeks</h2><span id="asof">–</span></div>
     <div class="decision">
       <div class="pos flat" id="pos">–</div>
       <div><div id="dline">Reading every driver…</div><div class="dsub" id="dsub"></div></div>
@@ -168,19 +168,19 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
       <div class="plab"><span id="pS">Bearish weight –</span><span id="pF">Neutral –</span><span id="pL">Bullish weight –</span></div>
       <div class="drivers" id="groups"></div>
     </div>
-    <p class="note" style="margin:10px 0 0">Impact = weight × direction (+1 bullish, −1 bearish, 0 neutral). The score runs from −100 (every driver bearish) to +100.</p>
+    <p class="note" id="modelNote" style="margin:10px 0 0">Loading the model…</p>
   </div>
   <div class="panel">
     <div class="ph"><h2>How the drivers connect</h2><span>hover or tap a driver</span></div>
-    <div class="legend"><span><i style="background:var(--long)"></i>bullish today</span><span><i style="background:var(--short)"></i>bearish today</span><span><i style="background:var(--flat)"></i>neutral</span><span><i class="d" style="color:var(--faint)"></i>feeds another driver</span><span>bigger circle = bigger effect</span><span><i style="background:none;border:2px solid var(--long);height:10px;width:10px;border-radius:50%"></i>ring = moving FCPO today</span></div>
+    <div class="legend"><span><i style="background:var(--long)"></i>model: pushing up</span><span><i style="background:var(--short)"></i>model: pushing down</span><span><i style="background:var(--flat)"></i>neutral</span><span style="opacity:.6"><i style="background:var(--faint)"></i>faded = not in the model (rule reading)</span><span><i class="d" style="color:var(--faint)"></i>feeds another driver</span><span>bigger circle = bigger effect</span><span><i style="background:none;border:2px solid var(--long);height:10px;width:10px;border-radius:50%"></i>ring = moving FCPO today</span></div>
     <div class="chart" id="net"></div>
     <div class="read" id="netInfo">Bigger circle = bigger effect on the palm price (its weight; the number inside). Line width shows the same; its colour shows where it points today. Dashed lines show one driver feeding another, for example El Niño → output → stocks → price.</div>
   </div>
 </section>
 
 <section class="panel" id="impact">
-  <h2>Weight and impact of every driver</h2>
-  <p class="sub">Sorted by impact today. "Data link" is how closely the driver has moved with FCPO in the past: the correlation of weekly or monthly changes (−1 to +1), or the best lag for slow drivers such as El Niño. Weights are judgement estimates, cross-checked against those data links and kept in line with the <a href="../fcpo-drivers/">FCPO Driver Tree</a>.</p>
+  <h2>Every driver: the model’s push and the rule reading</h2>
+  <p class="sub">The model’s 13 inputs come first, sorted by how hard they push; "Model" is each one’s push in log-odds. The other drivers are not in the model and show the hand-set rule reading for context. "Data link" is how closely the driver has moved with FCPO in the past: the correlation of weekly or monthly changes (−1 to +1), or the best lag for slow drivers such as El Niño. Weights are judgement estimates, cross-checked against those data links and kept in line with the <a href="../fcpo-drivers/">FCPO Driver Tree</a>.</p>
   <div class="tablewrap"><table id="impT"></table></div>
 </section>
 
@@ -316,8 +316,8 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
 
   Promise.all([J('../data/bmd_fcpo.json'), J('../data/model_inputs.json'), J('../data/market_signals.json'), J('../palm-oil-monitor/data.json'), J('../data/fcpo_driver_evidence.json'),
     J('../data/palm_surveys_log.json'), J('../data/cftc_managed_money.json'), J('../data/dce_palm_positions.json'), J('../data/import_margins.json'), J('../data/indonesia_ref_forecast.json'), T('../data/gapki_indonesia.csv'),
-    J('../energy-monitor/data.json'), J('../weather-monitor/data.json'), J('../data/mpob_nowcast_log.json'), J('../data/dce_options.json'), J('../data/open_interest.json'), T('../data/sea_india_imports.csv'), J('../data/palm_supply.json'), T('../data/sea_daily_prices.csv'), J('../data/usda_palm_psd.json'), J('../data/sea_india_stocks.json'), J('../data/india_import_terms.json'), J('../data/dce_soyoil_positions.json'), T('../data/sea_daily_history.csv'), T('../data/sea_india_cif_prices.csv')]).then(function (A) {
-    var US = A[19], IS = A[20], IT = A[21], DY = A[22], SH = A[23] ? csv(A[23]) : [], CIF = A[24] ? csv(A[24]) : [];
+    J('../energy-monitor/data.json'), J('../weather-monitor/data.json'), J('../data/mpob_nowcast_log.json'), J('../data/dce_options.json'), J('../data/open_interest.json'), T('../data/sea_india_imports.csv'), J('../data/palm_supply.json'), T('../data/sea_daily_prices.csv'), J('../data/usda_palm_psd.json'), J('../data/sea_india_stocks.json'), J('../data/india_import_terms.json'), J('../data/dce_soyoil_positions.json'), T('../data/sea_daily_history.csv'), T('../data/sea_india_cif_prices.csv'), J('../data/fcpo_model.json'), J('../data/connections_backtest.json')]).then(function (A) {
+    var US = A[19], IS = A[20], IT = A[21], DY = A[22], SH = A[23] ? csv(A[23]) : [], CIF = A[24] ? csv(A[24]) : [], MD = A[25], BT = A[26];
     var EN = A[11], WX = A[12], NC = A[13], OP = A[14], OIx = A[15], SI = A[16] ? csv(A[16]) : [], PS = A[17] || {}, SD = A[18] ? csv(A[18]) : [];
     var B = A[0], M = A[1], S = A[2] || {}, PM = A[3], EV = A[4], SV = A[5], CF = A[6], DC = A[7], IM = A[8], RF = A[9], GK = A[10] ? csv(A[10]) : [];
     var bars = (B && B.bars) || [];
@@ -468,6 +468,10 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
       $('supSrc').textContent = 'Tested on ' + EV.months + ' months of MPOB reports to ' + EV.to + '; re-tested on the 1st of every month.';
     }
 
+    // ---- the FCPO Model (the tested one) drives the headline and the map colours ----
+    var TREE2NODE = { mom: 'mom', soy: 'soy', oil: 'brent', myr: 'myr', spr: 'spr', prd: 'prd', exp: 'exp', wx: 'oni', cft: 'cft' };
+    if (MD && MD.features) MD.features.forEach(function (x) { var id = x.id === 'stk_z' ? 'stkz' : x.id === 'stk_mm' ? 'stk' : TREE2NODE[x.tree]; var f = BY[id]; if (!f) return; f.mc = (f.mc || 0) + x.contrib; (f.mf = f.mf || []).push(x.label + ' ' + (x.contrib >= 0 ? '+' : '−') + Math.abs(x.contrib).toFixed(2)); });
+    F.forEach(function (f) { f.inM = f.mc != null; f.md = f.inM ? (f.mc >= 0.02 ? 1 : f.mc <= -0.02 ? -1 : 0) : null; });
     // ---- impact table and summary ----
     var have = F.filter(function (f) { return f.d != null; }), tw = have.reduce(function (a, f) { return a + f.w; }, 0);
     var score = have.reduce(function (a, f) { return a + f.w * f.d; }, 0), sc = tw ? score / tw * 100 : 0;
@@ -481,12 +485,25 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
     $('groups').innerHTML = Object.keys(G).map(function (g) { var fs = have.filter(function (f) { return f.g === g; }), w = F.filter(function (f) { return f.g === g; }).reduce(function (a, f) { return a + f.w; }, 0), im = fs.reduce(function (a, f) { return a + f.w * f.d; }, 0);
       var wd = Math.min(46, Math.abs(im) / Math.max(1, w) * 46), bar = im > 0 ? 'left:50%;width:' + wd + '%' : im < 0 ? 'left:' + (50 - wd) + '%;width:' + wd + '%' : 'left:48%;width:4%';
       return '<a class="drv" href="#impact"><code>' + G[g] + ' (' + w + ')</code><span class="bar"><i style="' + bar + ';background:' + (im > 0 ? 'var(--long)' : im < 0 ? 'var(--short)' : 'var(--flat)') + '"></i></span><em>' + (im > 0 ? '+' : im < 0 ? '−' : '') + Math.abs(im) + '</em></a>'; }).join('');
-    var rows = F.slice().sort(function (a, b) { return Math.abs((b.d || 0) * b.w) - Math.abs((a.d || 0) * a.w) || b.w - a.w; });
+    var rows = F.slice().sort(function (a, b) { return (b.inM ? 1 : 0) - (a.inM ? 1 : 0) || Math.abs(b.mc || 0) - Math.abs(a.mc || 0) || Math.abs((b.d || 0) * b.w) - Math.abs((a.d || 0) * a.w) || b.w - a.w; });
     var tag = function (d) { return d == null ? '<span class="sig">no data</span>' : '<span class="sig ' + (d > 0 ? 'b' : d < 0 ? 's' : 'n') + '">' + (d > 0 ? 'bull' : d < 0 ? 'bear' : 'neutral') + '</span>'; };
-    $('impT').innerHTML = '<tr><th>Driver</th><th>Group</th><th>Weight</th><th>Data link</th><th style="text-align:left">Today</th><th>Signal</th><th>Impact</th><th style="text-align:left">Rule</th></tr>' + rows.map(function (f) {
+    $('impT').innerHTML = '<tr><th>Driver</th><th>Group</th><th>Weight</th><th>Data link</th><th style="text-align:left">Today</th><th>Model</th><th>Rule signal</th><th>Rule impact</th><th style="text-align:left">Rule</th></tr>' + rows.map(function (f) {
       var im = (f.d || 0) * f.w, wd = Math.abs(im) / 10 * 40;
-      return '<tr><td><a href="../' + f.page + '/">' + f.n + '</a></td><td style="text-align:left">' + G[f.g] + '</td><td>' + f.w + '</td><td>' + f.linkTxt + '</td><td style="text-align:left;white-space:normal;min-width:220px">' + f.read + '</td><td>' + tag(f.d) + '</td><td><span style="display:inline-flex;align-items:center;gap:6px;justify-content:flex-end"><span style="display:inline-block;height:6px;border-radius:3px;width:' + wd + 'px;background:' + (im > 0 ? 'var(--long)' : im < 0 ? 'var(--short)' : 'transparent') + '"></span><b class="' + (im > 0 ? 'up' : im < 0 ? 'dn' : '') + '">' + (im > 0 ? '+' : im < 0 ? '−' : '') + Math.abs(im) + '</b></span></td><td style="text-align:left;white-space:normal;min-width:260px;color:var(--muted)">' + f.rule + '</td></tr>';
-    }).join('') + '<tr><td><b>Net</b></td><td></td><td><b>' + tw + '</b></td><td></td><td></td><td></td><td><b class="' + (score > 0 ? 'up' : score < 0 ? 'dn' : '') + '">' + (score > 0 ? '+' : score < 0 ? '−' : '') + Math.abs(score) + '</b></td><td></td></tr>';
+      return '<tr><td><a href="../' + f.page + '/">' + f.n + '</a></td><td style="text-align:left">' + G[f.g] + '</td><td>' + f.w + '</td><td>' + f.linkTxt + '</td><td style="text-align:left;white-space:normal;min-width:220px">' + f.read + '</td><td>' + (f.inM ? '<b class="' + (f.mc > 0 ? 'up' : f.mc < 0 ? 'dn' : '') + '">' + (f.mc >= 0 ? '+' : '−') + Math.abs(f.mc).toFixed(2) + '</b>' : '<span style="color:var(--faint)">–</span>') + '</td><td>' + tag(f.d) + '</td><td><span style="display:inline-flex;align-items:center;gap:6px;justify-content:flex-end"><span style="display:inline-block;height:6px;border-radius:3px;width:' + wd + 'px;background:' + (im > 0 ? 'var(--long)' : im < 0 ? 'var(--short)' : 'transparent') + '"></span><b class="' + (im > 0 ? 'up' : im < 0 ? 'dn' : '') + '">' + (im > 0 ? '+' : im < 0 ? '−' : '') + Math.abs(im) + '</b></span></td><td style="text-align:left;white-space:normal;min-width:260px;color:var(--muted)">' + f.rule + '</td></tr>';
+    }).join('') + '<tr><td><b>Net</b></td><td></td><td><b>' + tw + '</b></td><td></td><td></td><td></td><td></td><td><b class="' + (score > 0 ? 'up' : score < 0 ? 'dn' : '') + '">' + (score > 0 ? '+' : score < 0 ? '−' : '') + Math.abs(score) + '</b></td><td></td></tr>';
+    if (MD && MD.p4 != null) {
+      var p4 = MD.p4, p1 = MD.p1, mw = p4 >= 0.55 ? 'BULLISH' : p4 <= 0.45 ? 'BEARISH' : 'NEUTRAL', st = MD.stats && MD.stats['4w'];
+      $('pos').textContent = mw; $('pos').className = 'pos ' + (p4 >= 0.55 ? 'long' : p4 <= 0.45 ? 'short' : 'flat');
+      $('dline').innerHTML = '<b>' + Math.round(p4 * 100) + '%</b> chance FCPO is higher in 4 weeks (next week: ' + Math.round(p1 * 100) + '%).';
+      $('dsub').textContent = 'FCPO MODEL · 13 INPUTS' + (st ? ' · RIGHT ' + Math.round(st.hit * 100) + '% OVER 4 WEEKS SINCE 2022 (ALWAYS-UP ' + Math.round(st.always_up * 100) + '%)' : '') + ' · UPDATED ' + ds(MD.built.slice(0, 10)).toUpperCase() + ' (WEEKLY)';
+      $('probs').innerHTML = '<i style="flex:' + (1 - p4) + ';background:var(--short)"></i><i style="flex:' + p4 + ';background:var(--long)"></i>';
+      $('pS').textContent = 'Lower ' + Math.round((1 - p4) * 100) + '%'; $('pF').textContent = ''; $('pL').textContent = 'Higher ' + Math.round(p4 * 100) + '%';
+      var fs2 = MD.features.slice().sort(function (a, b) { return Math.abs(b.contrib) - Math.abs(a.contrib); }), mxc = Math.max.apply(null, fs2.map(function (x) { return Math.abs(x.contrib); }).concat([0.05]));
+      $('groups').innerHTML = fs2.map(function (x) { var wd = Math.abs(x.contrib) / mxc * 46, bar = x.contrib > 0 ? 'left:50%;width:' + wd + '%' : 'left:' + (50 - wd) + '%;width:' + wd + '%';
+        return '<a class="drv" href="../fcpo-model/"><code>' + x.label + '</code><span class="bar"><i style="' + bar + ';background:' + (x.contrib > 0 ? 'var(--long)' : 'var(--short)') + '"></i></span><em>' + (x.contrib >= 0 ? '+' : '−') + Math.abs(x.contrib).toFixed(2) + '</em></a>'; }).join('');
+      var bh = BT && BT.w4 ? ' The 52-driver rule score below reads ' + (sc > 0 ? '+' : sc < 0 ? '−' : '') + Math.abs(Math.round(sc)) + ' but was right only ' + Math.round(BT.w4.hit * 100) + '% of the time in tests, so it is shown for context.' : '';
+      $('modelNote').innerHTML = 'Bars: how much each model input pushes the 4-week chance up (blue) or down (red), in log-odds before the model\u2019s shrinkage toward 50%. Fitted each Saturday on weekly data since 2020 and tested walk-forward. <a href="../fcpo-model/">Model details</a>.' + bh;
+    }
     network();
   });
 
@@ -571,19 +588,19 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
     var svg = '<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--faint)"/></marker></defs>';
     var GL = { sup: [985, 272, 'end'], dem: [985, H - 8, 'end'], fx: [15, 410, 'start'], sub: [15, 22, 'start'], pos: [cx - 60, 14, 'middle'] };
     Object.keys(GL).forEach(function (g) { svg += '<text x="' + GL[g][0] + '" y="' + GL[g][1] + '" text-anchor="' + GL[g][2] + '" style="font:600 11px var(--mono);fill:var(--faint);letter-spacing:.06em">' + G[g].toUpperCase() + '</text>'; });
-    F.forEach(function (f) { if (DIRECT.indexOf(f.id) < 0) return; svg += '<line x1="' + f.x.toFixed(1) + '" y1="' + f.y.toFixed(1) + '" x2="' + cx + '" y2="' + cy + '" stroke="' + col(f.d) + '" stroke-opacity=".5" stroke-width="' + (1 + f.w * 0.6).toFixed(1) + '"/>'; });
+    F.forEach(function (f) { if (DIRECT.indexOf(f.id) < 0) return; svg += '<line x1="' + f.x.toFixed(1) + '" y1="' + f.y.toFixed(1) + '" x2="' + cx + '" y2="' + cy + '" stroke="' + col(f.inM ? f.md : f.d) + '" stroke-opacity="' + (f.inM ? .6 : .18) + '" stroke-width="' + (1 + f.w * 0.6).toFixed(1) + '"/>'; });
     CHAIN.forEach(function (c) { var a = BY[c[0]], b = BY[c[1]], dx = b.x - a.x, dy = b.y - a.y, len = Math.sqrt(dx * dx + dy * dy) || 1, rb = RAD(b.w);
       svg += '<line x1="' + a.x.toFixed(1) + '" y1="' + a.y.toFixed(1) + '" x2="' + (b.x - dx / len * (rb + 3)).toFixed(1) + '" y2="' + (b.y - dy / len * (rb + 3)).toFixed(1) + '" stroke="var(--faint)" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ar)"/>'; });
     svg += '<circle cx="' + cx + '" cy="' + cy + '" r="46" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/><text x="' + cx + '" y="' + (cy - 3) + '" text-anchor="middle" style="font:700 17px var(--display);fill:var(--ink)">FCPO</text><text class="fcpoLive" x="' + cx + '" y="' + (cy + 15) + '" text-anchor="middle" style="font:600 10.5px var(--mono);fill:var(--muted)">palm oil price</text>';
     F.forEach(function (f) { var r = RAD(f.w), side = f.lp === 'r' ? 1 : f.lp === 'l' ? -1 : 0, ly = side ? f.y + 4 : f.lp === 't' ? f.y - r - 6 : f.y + r + 13, lx = side ? f.x + side * (r + 5) : f.x;
-      svg += '<g class="nd" data-id="' + f.id + '" style="cursor:pointer"><circle cx="' + f.x.toFixed(1) + '" cy="' + f.y.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + col(f.d) + '" fill-opacity="' + (f.d == null ? .25 : .9) + '" stroke="var(--panel)" stroke-width="2"/>' +
+      svg += '<g class="nd" data-id="' + f.id + '" style="cursor:pointer"><circle cx="' + f.x.toFixed(1) + '" cy="' + f.y.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + col(f.inM ? f.md : f.d) + '" fill-opacity="' + (f.inM ? .95 : f.d == null ? .15 : .32) + '" stroke="' + (f.inM ? 'var(--ink)' : 'var(--panel)') + '" stroke-width="' + (f.inM ? 1.5 : 2) + '"/>' +
         (r >= 9 ? '<text x="' + f.x.toFixed(1) + '" y="' + (f.y + 4).toFixed(1) + '" text-anchor="middle" style="font:700 ' + (r >= 18 ? 13 : 10) + 'px var(--mono);fill:#fff">' + f.w + '</text>' : '') +
         '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="' + (side > 0 ? 'start' : side < 0 ? 'end' : 'middle') + '" style="font:600 11px var(--display);fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3px">' + f.n + '</text></g>'; });
     $('net').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Map of palm oil drivers and how they connect to the FCPO price">' + svg + '</svg>';
     var info = $('netInfo');
     $('net').querySelectorAll('.nd').forEach(function (g) { var f = BY[g.dataset.id];
       var feeds = CHAIN.filter(function (c) { return c[0] === f.id; }).map(function (c) { return BY[c[1]].n; }), fed = CHAIN.filter(function (c) { return c[1] === f.id; }).map(function (c) { return BY[c[0]].n; });
-      var show = function () { info.innerHTML = '<b>' + f.n + '</b> · ' + G[f.g] + ' · weight <b>' + f.w + '</b> · data link ' + f.linkTxt + (f.today ? '<br><b>Live:</b> ' + f.today : '') + '<br>Today: ' + f.read + ' → ' + (f.d == null ? 'no reading' : f.d > 0 ? '<b class="up">bullish</b>' : f.d < 0 ? '<b class="dn">bearish</b>' : 'neutral') + ', impact ' + ((f.d || 0) * f.w > 0 ? '+' : '') + (f.d || 0) * f.w + '.' +
+      var show = function () { info.innerHTML = '<b>' + f.n + '</b> · ' + G[f.g] + ' · weight <b>' + f.w + '</b> · data link ' + f.linkTxt + (f.today ? '<br><b>Live:</b> ' + f.today : '') + (f.inM ? '<br><b>Model:</b> ' + f.mf.join('; ') + ' (' + (f.md > 0 ? 'pushing up' : f.md < 0 ? 'pushing down' : 'little effect') + ')' : '<br><span style="color:var(--muted)">Not one of the model\u2019s inputs; rule reading only.</span>') + '<br>Today: ' + f.read + ' → ' + (f.d == null ? 'no reading' : f.d > 0 ? '<b class="up">bullish</b>' : f.d < 0 ? '<b class="dn">bearish</b>' : 'neutral') + ', impact ' + ((f.d || 0) * f.w > 0 ? '+' : '') + (f.d || 0) * f.w + '.' +
         (fed.length ? '<br>Fed by: ' + fed.join(', ') + '.' : '') + (feeds.length ? '<br>Feeds: ' + feeds.join(', ') + (DIRECT.indexOf(f.id) >= 0 ? ' and FCPO directly' : '') + '.' : '') + '<br>Rule: ' + f.rule + '. <a href="../' + f.page + '/">Open its page</a>'; };
       g.addEventListener('pointerenter', show); g.addEventListener('click', show); });
     rings();
