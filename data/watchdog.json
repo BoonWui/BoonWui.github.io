@@ -202,7 +202,14 @@
    "slot": "2026-12-02 20:07 UTC",
    "cron": "7 */2 * * *",
    "ok": true
+  },
+  {
+   "at": "2026-12-02 22:52 UTC",
+   "workflow": "update-us-connections.yml",
+   "slot": "2026-12-02 21:30 UTC",
+   "cron": "30 21 * * 1-5",
+   "ok": true
   }
  ],
- "updated": "2026-12-02 21:52 UTC"
+ "updated": "2026-12-02 22:52 UTC"
 }
