@@ -184,6 +184,17 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
   <div class="tablewrap"><table id="impT"></table></div>
 </section>
 
+<section class="panel" id="track">
+  <h2>Track record: has this score worked?</h2>
+  <p class="sub">The score rebuilt for every Friday since 2021 with the same rules and weights, using only figures that had been published by that day (for example MPOB about the 10th of the next month). Drivers with no history (surveyors, soil, fires, forecast, curve and a few others) are left out of the test. A call counts when the score is at least ±15.</p>
+  <div class="read" id="trRead">Loading the test…</div>
+  <div class="kpis" id="trK"></div>
+  <div class="two" style="margin-top:12px">
+    <div><h3 style="margin:0 0 6px">By year, next 4 weeks</h3><div class="tablewrap"><table id="trY"></table></div></div>
+    <div><h3 style="margin:0 0 6px">Each driver on its own, next 4 weeks</h3><div class="tablewrap" style="max-height:420px;overflow:auto"><table id="trD"></table></div></div>
+  </div>
+</section>
+
 <div class="two">
   <section class="panel" id="weekly">
     <h2>Measured links: weekly price moves</h2>
@@ -477,6 +488,23 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
       return '<tr><td><a href="../' + f.page + '/">' + f.n + '</a></td><td style="text-align:left">' + G[f.g] + '</td><td>' + f.w + '</td><td>' + f.linkTxt + '</td><td style="text-align:left;white-space:normal;min-width:220px">' + f.read + '</td><td>' + tag(f.d) + '</td><td><span style="display:inline-flex;align-items:center;gap:6px;justify-content:flex-end"><span style="display:inline-block;height:6px;border-radius:3px;width:' + wd + 'px;background:' + (im > 0 ? 'var(--long)' : im < 0 ? 'var(--short)' : 'transparent') + '"></span><b class="' + (im > 0 ? 'up' : im < 0 ? 'dn' : '') + '">' + (im > 0 ? '+' : im < 0 ? '−' : '') + Math.abs(im) + '</b></span></td><td style="text-align:left;white-space:normal;min-width:260px;color:var(--muted)">' + f.rule + '</td></tr>';
     }).join('') + '<tr><td><b>Net</b></td><td></td><td><b>' + tw + '</b></td><td></td><td></td><td></td><td><b class="' + (score > 0 ? 'up' : score < 0 ? 'dn' : '') + '">' + (score > 0 ? '+' : score < 0 ? '−' : '') + Math.abs(score) + '</b></td><td></td></tr>';
     network();
+  });
+
+  // ---- track record of the score ----
+  J('../data/connections_backtest.json').then(function (T) {
+    if (!T) { $('trRead').textContent = 'The test has not run yet.'; return; }
+    var w4 = T.w4, w1 = T.w1, md = (T.model && T.model['4w']) || null, p0 = function (x) { return x == null ? '–' : Math.round(x * 100) + '%'; };
+    var verdict = w4.hit < w4.base - 0.03 ? 'it has <b class="dn">not worked</b>: its calls did worse than simply assuming FCPO goes up' : w4.hit > w4.base + 0.03 ? 'it has <b class="up">added something</b> over simply assuming FCPO goes up' : 'it has done <b>about as well as</b> simply assuming FCPO goes up';
+    $('trRead').innerHTML = 'Tested on ' + T.weeks + ' weeks (' + ds(T.from) + ' to ' + ds(T.to) + '): ' + verdict + '. Over the next 4 weeks its calls were right <b>' + p0(w4.hit) + '</b> of the time (' + w4.calls + ' calls), against <b>' + p0(w4.base) + '</b> for always saying "up"' + (md ? ' and <b>' + p0(md.hit) + '</b> for the <a href="../fcpo-model/">FCPO Model</a>' : '') + '. Bearish calls were right ' + p0(w4.bearHit) + ', bullish calls ' + p0(w4.bullHit) + '. Read the score as a summary of today\u2019s fundamentals, not as a timing signal.';
+    var k = function (a, v, s2, c) { return '<div class="kpi ' + (c || '') + '"><span class="k"><span>' + a + '</span></span><b>' + v + '</b><em>' + s2 + '</em></div>'; };
+    $('trK').innerHTML = k('Score, next 4 weeks', p0(w4.hit), w4.calls + ' calls · base ' + p0(w4.base), w4.hit < w4.base ? 'ks' : 'kb') + k('Score, next week', p0(w1.hit), w1.calls + ' calls · base ' + p0(w1.base), w1.hit < w1.base ? 'ks' : 'kb') +
+      (md ? k('FCPO Model, 4 weeks', p0(md.hit), md.n + ' weeks · base ' + p0(md.always_up), md.hit > md.always_up ? 'kb' : 'ks') : '') + k('Score vs next 4 weeks', (w4.corr > 0 ? '+' : '') + nf(w4.corr, 2), 'correlation (0 = no link)', '');
+    var yrs = {}; T.rows.forEach(function (r) { if (r[5] == null || r[5] === 0 || Math.abs(r[1]) < 15) return; var y = r[0].slice(0, 4); yrs[y] = yrs[y] || [0, 0, 0]; yrs[y][0]++; if ((r[1] > 0) === (r[5] > 0)) yrs[y][1]++; });
+    var ups = {}; T.rows.forEach(function (r) { if (r[5] == null || r[5] === 0) return; var y = r[0].slice(0, 4); ups[y] = ups[y] || [0, 0]; ups[y][0]++; if (r[5] > 0) ups[y][1]++; });
+    $('trY').innerHTML = '<tr><th>Year</th><th>Calls</th><th>Right</th><th>FCPO up</th></tr>' + Object.keys(yrs).sort().map(function (y) { var h = yrs[y][1] / yrs[y][0], u = ups[y] ? ups[y][1] / ups[y][0] : null; return '<tr><td>' + y + '</td><td>' + yrs[y][0] + '</td><td class="' + (h >= 0.5 ? 'up' : 'dn') + '">' + p0(h) + '</td><td>' + p0(u) + '</td></tr>'; }).join('');
+    var per = Object.keys(T.per).map(function (k2) { return [k2, T.per[k2]]; }).filter(function (x) { return x[1].n >= 15; }).sort(function (a, b) { return b[1].hit - a[1].hit; });
+    $('trD').innerHTML = '<tr><th>Driver</th><th>Weight</th><th>Calls</th><th>Right</th></tr>' + per.map(function (x) { var v = x[1]; return '<tr><td>' + v.name + '</td><td>' + v.w + '</td><td>' + v.n + '</td><td class="' + (v.hit >= 0.55 ? 'up' : v.hit < 0.45 ? 'dn' : '') + '"><b>' + p0(v.hit) + '</b></td></tr>'; }).join('') +
+      '<tr><td colspan="4" style="white-space:normal;color:var(--muted)">Drivers with fewer than 15 calls are not shown. 50% is a coin toss; with this many calls, anything between about 43% and 57% could be luck.</td></tr>';
   });
 
   // ---- live FCPO and today's movers ----
