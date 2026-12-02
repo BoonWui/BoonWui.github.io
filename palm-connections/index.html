@@ -141,9 +141,9 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
   </div>
   <div class="panel">
     <div class="ph"><h2>How the drivers connect</h2><span>hover or tap a driver</span></div>
-    <div class="legend"><span><i style="background:var(--long)"></i>bullish today</span><span><i style="background:var(--short)"></i>bearish today</span><span><i style="background:var(--flat)"></i>neutral</span><span><i class="d" style="color:var(--faint)"></i>feeds another driver</span><span>line width = weight</span></div>
+    <div class="legend"><span><i style="background:var(--long)"></i>bullish today</span><span><i style="background:var(--short)"></i>bearish today</span><span><i style="background:var(--flat)"></i>neutral</span><span><i class="d" style="color:var(--faint)"></i>feeds another driver</span><span>bigger circle = bigger effect</span></div>
     <div class="chart" id="net"></div>
-    <div class="read" id="netInfo">Each driver's circle size and line width show its weight; its colour shows where it points today. Dashed lines show one driver feeding another, for example El Niño → output → stocks → price.</div>
+    <div class="read" id="netInfo">Bigger circle = bigger effect on the palm price (its weight; the number inside). Line width shows the same; its colour shows where it points today. Dashed lines show one driver feeding another, for example El Niño → output → stocks → price.</div>
   </div>
 </section>
 
@@ -425,6 +425,7 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
     sv.addEventListener('pointermove', show); sv.addEventListener('pointerdown', show); sv.addEventListener('pointerleave', function () { tip.style.display = 'none'; });
   }
 
+  var RAD = function (w) { return 3 + w * 2.9; };   // circle radius from weight: weight 1 = 6 px, 9 = 29 px
   function network() {
     var W = 1000, H = 760, cx = 500, cy = 360, col = function (d) { return d > 0 ? 'var(--long)' : d < 0 ? 'var(--short)' : 'var(--flat)'; };
     // hand-placed so related drivers sit together: rival oils top-left, currencies left, supply right, demand bottom, positioning top
@@ -439,12 +440,12 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
     var GL = { sup: [985, 272, 'end'], dem: [985, H - 8, 'end'], fx: [15, 410, 'start'], sub: [15, 22, 'start'], pos: [cx - 60, 14, 'middle'] };
     Object.keys(GL).forEach(function (g) { svg += '<text x="' + GL[g][0] + '" y="' + GL[g][1] + '" text-anchor="' + GL[g][2] + '" style="font:600 11px var(--mono);fill:var(--faint);letter-spacing:.06em">' + G[g].toUpperCase() + '</text>'; });
     F.forEach(function (f) { if (DIRECT.indexOf(f.id) < 0) return; svg += '<line x1="' + f.x.toFixed(1) + '" y1="' + f.y.toFixed(1) + '" x2="' + cx + '" y2="' + cy + '" stroke="' + col(f.d) + '" stroke-opacity=".5" stroke-width="' + (1 + f.w * 0.6).toFixed(1) + '"/>'; });
-    CHAIN.forEach(function (c) { var a = BY[c[0]], b = BY[c[1]], dx = b.x - a.x, dy = b.y - a.y, len = Math.sqrt(dx * dx + dy * dy) || 1, rb = 7 + Math.sqrt(b.w) * 4;
+    CHAIN.forEach(function (c) { var a = BY[c[0]], b = BY[c[1]], dx = b.x - a.x, dy = b.y - a.y, len = Math.sqrt(dx * dx + dy * dy) || 1, rb = RAD(b.w);
       svg += '<line x1="' + a.x.toFixed(1) + '" y1="' + a.y.toFixed(1) + '" x2="' + (b.x - dx / len * (rb + 3)).toFixed(1) + '" y2="' + (b.y - dy / len * (rb + 3)).toFixed(1) + '" stroke="var(--faint)" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ar)"/>'; });
     svg += '<circle cx="' + cx + '" cy="' + cy + '" r="46" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/><text x="' + cx + '" y="' + (cy - 3) + '" text-anchor="middle" style="font:700 17px var(--display);fill:var(--ink)">FCPO</text><text x="' + cx + '" y="' + (cy + 15) + '" text-anchor="middle" style="font:500 10.5px var(--mono);fill:var(--muted)">palm oil price</text>';
-    F.forEach(function (f) { var r = 7 + Math.sqrt(f.w) * 4, side = f.lp === 'r' ? 1 : f.lp === 'l' ? -1 : 0, ly = side ? f.y + 4 : f.lp === 't' ? f.y - r - 6 : f.y + r + 13, lx = side ? f.x + side * (r + 5) : f.x;
+    F.forEach(function (f) { var r = RAD(f.w), side = f.lp === 'r' ? 1 : f.lp === 'l' ? -1 : 0, ly = side ? f.y + 4 : f.lp === 't' ? f.y - r - 6 : f.y + r + 13, lx = side ? f.x + side * (r + 5) : f.x;
       svg += '<g class="nd" data-id="' + f.id + '" style="cursor:pointer"><circle cx="' + f.x.toFixed(1) + '" cy="' + f.y.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + col(f.d) + '" fill-opacity="' + (f.d == null ? .25 : .9) + '" stroke="var(--panel)" stroke-width="2"/>' +
-        '<text x="' + f.x.toFixed(1) + '" y="' + (f.y + 4).toFixed(1) + '" text-anchor="middle" style="font:700 10px var(--mono);fill:#fff">' + f.w + '</text>' +
+        (r >= 9 ? '<text x="' + f.x.toFixed(1) + '" y="' + (f.y + 4).toFixed(1) + '" text-anchor="middle" style="font:700 ' + (r >= 18 ? 13 : 10) + 'px var(--mono);fill:#fff">' + f.w + '</text>' : '') +
         '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="' + (side > 0 ? 'start' : side < 0 ? 'end' : 'middle') + '" style="font:600 11px var(--display);fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3px">' + f.n + '</text></g>'; });
     $('net').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Map of palm oil drivers and how they connect to the FCPO price">' + svg + '</svg>';
     var info = $('netInfo');
