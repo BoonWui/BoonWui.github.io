@@ -276,3 +276,19 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
 })();
+
+// ---------- site-wide disclaimer: added to any page that does not already carry one ----------
+(function () {
+  function add() {
+    if (document.getElementById('bw-disclaimer')) return;
+    var txt = (document.body.innerText || '').toLowerCase();
+    if (txt.indexOf('not financial advice') >= 0) return;
+    var f = document.createElement('footer');
+    f.id = 'bw-disclaimer';
+    f.setAttribute('role', 'contentinfo');
+    f.style.cssText = 'max-width:1320px;margin:28px auto 8px;padding:14px 16px;border-top:1px solid var(--line,#dde3eb);font:13px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--muted,#5d6a7e)';
+    f.innerHTML = '<b style="color:var(--ink,#17202c)">Disclaimer:</b> Data on this site may be delayed, incomplete or inaccurate. Everything here is for education and research only. Use at your own risk. <b style="color:var(--ink,#17202c)">Not financial advice</b>: nothing here is a recommendation to buy, sell or hold any security, commodity or other investment. Simulated and paper results are not real trading.';
+    document.body.appendChild(f);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
+})();
