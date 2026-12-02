@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Palm Refining Margins</title>
+<meta name="description" content="Malaysia and Indonesia palm oil refining margins: RBD palm olein export price minus the cost of crude palm oil, after Indonesia's export levy and duty and Malaysia's crude-only export duty, updated daily from free public data.">
+<link rel="canonical" href="https://boonwui.github.io/refining-margins/">
+<meta name="theme-color" content="#334155">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/site.js"></script>
+<style>
+  :root { --my: #2d64a8; --id: #b0791a; --dn: #c0392b; }
+  .wrap { display: grid; gap: 22px; }
+  .wrap > * { min-width: 0; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 12px; }
+  .tile { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); display: grid; gap: 4px; align-content: start; }
+  .tile .k { font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .tile .k i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .tile .v { font: 800 30px/1.1 var(--display); }
+  .tile .rm { font: 600 15px var(--mono); color: var(--muted); }
+  .tile p { margin: 0; font-size: 14px; color: var(--ink-2); }
+  .up { color: var(--my); } .down { color: var(--dn); }
+  .card { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); min-width: 0; }
+  .card h2 { margin: 0 0 4px; font: 800 19px var(--display); }
+  .card .sub { margin: 0 0 10px; font-size: 13.5px; color: var(--muted); }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font: 500 13px var(--mono); color: var(--ink-2); margin-bottom: 6px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+  .chart { position: relative; overflow: hidden; }
+  .chart svg { width: 100%; height: auto; display: block; }
+  .chart .ax { font: 500 11.5px var(--mono); fill: var(--muted); }
+  .chart .grid { stroke: var(--line); stroke-width: 1; }
+  .chart .zero { stroke: var(--ink-2); stroke-width: 1.2; stroke-dasharray: 4 4; }
+  .tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: 500 12.5px var(--mono); box-shadow: 0 6px 18px rgba(0,0,0,.18); display: none; white-space: nowrap; z-index: 2; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font: 600 12px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  td.n { font-family: var(--mono); white-space: nowrap; }
+  tr.tot td { font-weight: 700; border-top: 2px solid var(--line); }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 14px; }
+  .note { font-size: 13.5px; color: var(--ink-2); line-height: 1.55; }
+  .note a, .card a { color: var(--accent); }
+  .scroll { overflow-x: auto; }
+  .ctl { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: 14px; color: var(--ink-2); }
+  .ctl input { width: 80px; padding: 5px 8px; font: 500 14px var(--mono); border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
+</style>
+<link rel="stylesheet" href="../assets/palm-neutral.css">
+</head>
+<body>
+<div class="app"><div class="wrap">
+  <div class="top"><a href="../">← BoonWui portfolio</a><span><a href="../palm-hub/">Palm Oil Hub</a></span></div>
+  <header style="display:grid;gap:8px">
+    <h1>Palm Refining Margins</h1>
+    <p class="lede">Do refiners in Malaysia and Indonesia make money turning crude palm oil into refined olein for export? The margin is the export price of RBD palm olein minus the cost of the crude oil and of refining. Indonesia taxes crude exports more heavily than refined ones, which gives its refiners a built-in advantage; Malaysia taxes only crude exports, and its refiners buy crude at the local price.</p>
+  </header>
+  <div class="tiles" id="tiles"></div>
+  <div class="card">
+    <h2>Refining margins over time</h2>
+    <p class="sub">US$ per tonne of crude palm oil refined, after the refining cost below. Above the dashed line refiners make money. Each dot is a day with published SEA India prices; the line breaks where there is a gap of more than six weeks. Indonesia starts in January 2026, the first month with a reference price on file for its levy and duty.</p>
+    <div class="ctl" style="margin-bottom:8px"><label>Refining cost, US$/t <input id="cost" type="number" min="0" max="150" step="1" value="30" aria-label="Refining cost in US dollars per tonne"></label><span class="sub" style="margin:0">Refining and fractionation, net of the value of by-products. Change it to see the effect.</span></div>
+    <div class="legend"><span><i style="background:var(--my)"></i>Malaysia</span><span><i style="background:var(--id)"></i>Indonesia</span></div>
+    <div class="chart" id="chart"><div class="tip" id="tip"></div></div>
+  </div>
+  <div class="two">
+    <div class="card"><h2>Malaysia today</h2><p class="sub" id="mySub"></p><div class="scroll"><table id="myTab"></table></div></div>
+    <div class="card"><h2>Indonesia today</h2><p class="sub" id="idSub"></p><div class="scroll"><table id="idTab"></table></div></div>
+  </div>
+  <div class="card">
+    <h2>Indonesia's tax advantage for refiners</h2>
+    <p class="sub">Export levy plus duty per tonne on crude palm oil against RBD palm olein, by month. The gap is extra margin an Indonesian refiner earns over exporting the crude, because the crude it buys at home is priced net of the higher crude tax.</p>
+    <div class="scroll"><table id="taxTab"></table></div>
+  </div>
+  <div class="card">
+    <h2>Malaysia's refining spread by year</h2>
+    <p class="sub">MPOB yearly average prices: RBD palm olein minus crude palm oil, RM per tonne. The longer view of what Malaysian refiners earn before costs.</p>
+    <div class="chart" id="yChart"><div class="tip" id="yTip"></div></div>
+  </div>
+  <div class="card note">
+    <h2>How it is worked out</h2>
+    <p><b>Prices.</b> RBD palm olein FOB Malaysia/Indonesia and CPO FOB Indonesia: <a href="https://seaofindia.com/" rel="noopener">SEA India</a> daily quotes (one olein quote covers both origins). Malaysian crude: Bursa Malaysia FCPO third-month close converted at that day's USD/MYR. Both are export or futures prices, so physical deals can differ by a few dollars.</p>
+    <p><b>Malaysia.</b> Margin = olein FOB − Malaysian crude price − refining cost. Malaysia charges export duty on crude palm oil only (the rate shown is MPOB's for the month); refined oil goes out duty-free, which is why most Malaysian crude is refined at home.</p>
+    <p><b>Indonesia.</b> Domestic crude trades at export parity: CPO FOB minus the export levy and duty on crude. Margin = (olein FOB − olein levy − olein duty) − (CPO FOB − crude levy − crude duty) − refining cost. Levy = a percentage of the monthly CPO reference price (crude 12.5% since March 2026, 10% before; refined olein 10%); duty = a fixed US$ amount for the reference price bracket. Rates and reference prices as on the <a href="../indonesia-export-tax/">Indonesia Export Tax</a> page.</p>
+    <p><b>Refining cost.</b> One tonne of crude gives roughly 0.78 t olein, 0.17 t stearin and 0.04 t fatty acid distillate. The margin values all of it at the olein price and the cost box nets the cheaper by-products and processing together; US$30/t is a typical rule of thumb. See also <a href="../import-margins/">Palm Import Margins</a> for the buyers' side.</p>
+  </div>
+</div></div>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var J = function (u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); };
+  var T = function (u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; }); };
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var ds = function (d) { return +d.slice(8) + ' ' + MON[+d.slice(5, 7) - 1] + ' ' + d.slice(0, 4); };
+  var mn = function (ym) { return MON[+ym.slice(5, 7) - 1] + ' ' + ym.slice(0, 4); };
+  var nf = function (x) { return Math.round(x).toLocaleString('en'); };
+  var sg = function (x) { return (x >= 0 ? '+' : '−') + nf(Math.abs(x)); };
+
+  // Indonesia export levy and duty (same tables as the Indonesia Export Tax page; PMK 38/2024 as amended by PMK 68/2025)
+  var DUTY = { CPO: [0, 3, 18, 33, 52, 74, 124, 148, 178, 201, 220, 240, 250, 260, 270, 280, 288],
+               OLN: [0, 0, 0, 2, 12, 26, 71, 88, 104, 118, 137, 140, 150, 160, 170, 180, 192] };
+  var REF = { '2026-01': 915.64, '2026-03': 938.87, '2026-04': 989.63, '2026-05': 1049.58, '2026-06': 1029.51, '2026-07': 1000.90, '2026-08': 996.52, '2026-09': 1007.51, '2026-10': 1042.15, '2026-11': 979 };
+  var bracket = function (p) { return p <= 680 ? 1 : Math.min(17, Math.ceil((p - 680) / 50) + 1); };
+  function idTax(ym) {
+    var p = REF[ym]; if (p == null) return null;
+    var b = bracket(p), cl = p * (ym < '2026-03' ? 10 : 12.5) / 100, ol = p * 10 / 100;
+    return { ref: p, b: b, cpoLevy: cl, cpoDuty: DUTY.CPO[b - 1], olnLevy: ol, olnDuty: DUTY.OLN[b - 1], cpo: cl + DUTY.CPO[b - 1], oln: ol + DUTY.OLN[b - 1] };
+  }
+  function csv(t) {
+    var L = t.trim().split(/\r?\n/), h = L.shift().split(',');
+    return L.map(function (l) { var c = l.split(','), o = {}; h.forEach(function (k, i) { o[k] = c[i]; }); return o; });
+  }
+  var asof = function (arr, d) { var r = null; for (var i = 0; i < arr.length && arr[i][0] <= d; i++) r = arr[i]; return r && (Date.parse(d) - Date.parse(r[0])) / 864e5 <= 7 ? r : null; };
+
+  Promise.all([T('../data/sea_daily_history.csv'), T('../data/sea_daily_prices.csv'), J('../data/bmd_fcpo.json'), J('../data/indonesia_ref_forecast.json').catch(function () { return {}; }), J('../data/palm_supply.json').catch(function () { return {}; })]).then(function (a) {
+    var byD = {};
+    csv(a[0]).concat(a[1] ? csv(a[1]) : []).forEach(function (r) { if (r.date && +r.rbd_fob_usd > 0) byD[r.date] = r; });
+    var days = Object.keys(byD).sort();
+    var F = a[2], bars = F.bars || [], fx = (F.extra || {}).usdmyr || [], myr = fx.length ? fx[fx.length - 1][1] : null;
+    (a[3].official || []).forEach(function (o) { REF[o.m] = o.ref; });
+    var mDuty = ((a[4].duty || {}).log) || {};
+    var rm = function (usd) { return myr ? 'RM' + nf(Math.abs(usd * myr)) : ''; };
+    var cost = 30;
+
+    function build() {
+      var MY = [], ID = [];
+      days.forEach(function (d) {
+        var r = byD[d], ol = +r.rbd_fob_usd, b = asof(bars, d), x = asof(fx, d);
+        if (b && x) { var cpo = b[4] / x[1]; MY.push({ d: d, ol: ol, cpo: cpo, rmCpo: b[4], fx: x[1], m: ol - cpo - cost }); }
+        var t = idTax(d.slice(0, 7)), cf = +r.cpo_fob_id_usd;
+        if (t && cf > 0) { var home = cf - t.cpo, net = ol - t.oln; ID.push({ d: d, ol: ol, cf: cf, t: t, home: home, net: net, m: net - home - cost }); }
+      });
+      return { MY: MY, ID: ID };
+    }
+
+    function render() {
+      var S = build(), MY = S.MY, ID = S.ID, lm = MY[MY.length - 1], li = ID[ID.length - 1];
+      var chg = function (A) { var l = A[A.length - 1], p = null; for (var i = A.length - 2; i >= 0; i--) if ((Date.parse(l.d) - Date.parse(A[i].d)) / 864e5 >= 6) { p = A[i]; break; } return p ? ' ' + sg(l.m - p.m) + ' $/t since ' + ds(p.d) + '.' : ''; };
+      function tile(name, col, r, A, extra) {
+        return '<div class="tile"><span class="k"><i style="background:' + col + '"></i>' + name + ' · ' + ds(r.d) + '</span><span class="v ' + (r.m >= 0 ? 'up' : 'down') + '">' + sg(r.m) + ' $/t</span><span class="rm">' + (r.m >= 0 ? '+' : '−') + rm(r.m) + ' per tonne</span><p>' +
+          (r.m >= 0 ? 'Refiners make money on new export sales.' : 'Refiners lose money on new export sales at this cost.') + chg(A) + extra + '</p></div>';
+      }
+      var h = '';
+      if (lm) h += tile('Malaysia refining margin', 'var(--my)', lm, MY, '');
+      if (li) h += tile('Indonesia refining margin', 'var(--id)', li, ID, ' Of this, ' + sg(li.t.cpo - li.t.oln) + ' $/t is the tax gap between crude and olein.');
+      if (lm && li) { var g = li.m - lm.m; h += '<div class="tile"><span class="k">Indonesia minus Malaysia</span><span class="v">' + sg(g) + ' $/t</span><span class="rm">' + (g >= 0 ? '+' : '−') + rm(g) + ' per tonne</span><p>' + (g >= 0 ? 'Indonesian refiners earn more per tonne, so they can undercut Malaysian olein abroad.' : 'Malaysian refiners earn more per tonne right now.') + '</p></div>'; }
+      $('tiles').innerHTML = h || '<p class="note">No prices yet.</p>';
+      function rows(list) { return '<tr><th>Step</th><th>US$/t</th><th>RM/t</th></tr>' + list.map(function (x) { var t = x[2]; return '<tr' + (t ? ' class="tot"' : '') + '><td>' + x[0] + '</td><td class="n">' + (t || x[1] < 0 ? sg(x[1]) : nf(x[1])) + '</td><td class="n">' + (t || x[1] < 0 ? (x[1] >= 0 ? '+' : '−') : '') + rm(x[1]) + '</td></tr>'; }).join(''); }
+      if (lm) {
+        var md = mDuty[lm.d.slice(0, 7)];
+        $('mySub').textContent = 'SEA olein price and FCPO close of ' + ds(lm.d) + ' (RM' + nf(lm.rmCpo) + ' at ' + lm.fx.toFixed(3) + ' per US$).' + (md ? ' Crude export duty this month: ' + md.duty + '% (none on refined oil).' : '');
+        $('myTab').innerHTML = rows([['RBD palm olein FOB', lm.ol], ['− crude palm oil (FCPO)', -lm.cpo], ['− refining cost', -cost], ['Refining margin', lm.m, 1]]);
+      }
+      if (li) {
+        var t = li.t;
+        $('idSub').textContent = 'SEA prices of ' + ds(li.d) + '; ' + mn(li.d.slice(0, 7)) + ' reference price $' + nf(t.ref) + ' (bracket ' + t.b + ').';
+        $('idTab').innerHTML = rows([['RBD palm olein FOB', li.ol], ['− olein levy (10%)', -t.olnLevy], ['− olein duty', -t.olnDuty], ['− crude at home (CPO FOB $' + nf(li.cf) + ' less $' + nf(t.cpo) + ' crude tax)', -li.home], ['− refining cost', -cost], ['Refining margin', li.m, 1]]);
+      }
+      var ms = Object.keys(REF).sort().slice(-12).reverse();
+      $('taxTab').innerHTML = '<tr><th>Month</th><th>Reference US$/t</th><th>Crude levy + duty</th><th>Olein levy + duty</th><th>Refiner advantage</th></tr>' + ms.map(function (m) { var x = idTax(m); return '<tr><td>' + mn(m) + '</td><td class="n">' + nf(x.ref) + '</td><td class="n">' + nf(x.cpo) + '</td><td class="n">' + nf(x.oln) + '</td><td class="n"><b>' + sg(x.cpo - x.oln) + '</b></td></tr>'; }).join('');
+      chart(MY, ID);
+    }
+
+    function chart(MY, ID) {
+      var host = $('chart'), old = host.querySelector('svg'); if (old) old.remove();
+      var W = 960, H = 360, L = 56, R = 14, Tp = 14, B = 34, all = MY.concat(ID); if (!all.length) return;
+      var t0 = Math.min.apply(null, all.map(function (r) { return Date.parse(r.d); })), t1 = Math.max.apply(null, all.map(function (r) { return Date.parse(r.d); }));
+      var lo = Math.min(0, Math.min.apply(null, all.map(function (r) { return r.m; }))), hi = Math.max(0, Math.max.apply(null, all.map(function (r) { return r.m; })));
+      var pad = (hi - lo) * 0.08 || 20; lo -= pad; hi += pad;
+      var X = function (d) { return L + (Date.parse(d) - t0) / Math.max(1, t1 - t0) * (W - L - R); }, Y = function (v) { return Tp + (hi - v) / (hi - lo) * (H - Tp - B); };
+      var svg = '', step = Math.pow(10, Math.floor(Math.log10((hi - lo) / 4))), st = [1, 2, 5, 10].map(function (k) { return k * step; }).filter(function (s) { return (hi - lo) / s <= 6; })[0];
+      for (var v = Math.ceil(lo / st) * st; v <= hi; v += st) svg += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text class="ax" x="' + (L - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + sg(v) + '</text>';
+      svg += '<line class="zero" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(0) + '" y2="' + Y(0) + '"/>';
+      var ys = new Date(t0).getUTCFullYear(), ye = new Date(t1).getUTCFullYear(), spanM = (t1 - t0) / 2.6e9;
+      for (var y = ys; y <= ye; y++) for (var mo = 0; mo < 12; mo += spanM > 18 ? 6 : spanM > 6 ? 2 : 1) { var dd = y + '-' + ('0' + (mo + 1)).slice(-2) + '-01'; if (Date.parse(dd) < t0 || Date.parse(dd) > t1) continue; svg += '<text class="ax" x="' + X(dd) + '" y="' + (H - 10) + '" text-anchor="middle">' + MON[mo] + (mo === 0 || spanM <= 18 ? ' ' + String(y).slice(2) : '') + '</text>'; }
+      [[MY, 'var(--my)'], [ID, 'var(--id)']].forEach(function (s) {
+        if (!s[0].length) return;
+        svg += '<path d="' + s[0].map(function (r, k) { var gap = k && (Date.parse(r.d) - Date.parse(s[0][k - 1].d)) / 864e5 > 45; return (k && !gap ? 'L' : 'M') + X(r.d).toFixed(1) + ' ' + Y(r.m).toFixed(1); }).join(' ') + '" fill="none" stroke="' + s[1] + '" stroke-width="2" stroke-linejoin="round"/>';
+        s[0].forEach(function (r) { svg += '<circle cx="' + X(r.d).toFixed(1) + '" cy="' + Y(r.m).toFixed(1) + '" r="4" fill="' + s[1] + '" stroke="var(--surface)" stroke-width="2"/>'; });
+      });
+      svg += '<line id="xh" class="grid" y1="' + Tp + '" y2="' + (H - B) + '" style="display:none;stroke:var(--ink-2)"/><rect id="hit" x="' + L + '" y="' + Tp + '" width="' + (W - L - R) + '" height="' + (H - Tp - B) + '" fill="transparent"/>';
+      host.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Malaysia and Indonesia palm oil refining margins over time, US dollars per tonne">' + svg + '</svg>');
+      var sv = host.querySelector('svg'), tip = $('tip'), xh = sv.querySelector('#xh');
+      var near = function (A, t) { var b = null; A.forEach(function (r) { if (!b || Math.abs(Date.parse(r.d) - t) < Math.abs(Date.parse(b.d) - t)) b = r; }); return b && Math.abs(Date.parse(b.d) - t) < 864e5 * 20 ? b : null; };
+      function move(e) {
+        var bx = sv.getBoundingClientRect(), x = (e.clientX - bx.left) / bx.width * W, t = t0 + (x - L) / (W - L - R) * (t1 - t0);
+        var a1 = near(MY, t), a2 = near(ID, t); if (!a1 && !a2) { tip.style.display = 'none'; return; }
+        var d = (a1 || a2).d; xh.setAttribute('x1', X(d)); xh.setAttribute('x2', X(d)); xh.style.display = '';
+        tip.innerHTML = '<b>' + ds(d) + '</b>' + (a1 ? '<br><span style="color:var(--my)">■</span> Malaysia ' + sg(a1.m) + ' $/t' : '') + (a2 ? '<br><span style="color:var(--id)">■</span> Indonesia ' + sg(a2.m) + ' $/t' : '');
+        tip.style.display = 'block'; var px = e.clientX - bx.left; tip.style.left = Math.max(4, Math.min(px + 14, bx.width - tip.offsetWidth - 4)) + 'px'; tip.style.top = '10px';
+      }
+      sv.querySelector('#hit').addEventListener('pointermove', move); sv.querySelector('#hit').addEventListener('pointerdown', move);
+      sv.querySelector('#hit').addEventListener('pointerleave', function () { tip.style.display = 'none'; xh.style.display = 'none'; });
+    }
+
+    function yearly() {
+      var A = (a[4].annual) || {}, ys = Object.keys(A).filter(function (y) { return A[y].price && A[y].price.olein && A[y].price.cpo; }).sort();
+      if (!ys.length) { $('yChart').closest('.card').hidden = true; return; }
+      var V = ys.map(function (y) { return [y, A[y].price.olein - A[y].price.cpo, A[y].price]; });
+      var W = 960, H = 280, L = 56, R = 14, Tp = 14, B = 30, hi = Math.max.apply(null, V.map(function (v) { return v[1]; })) * 1.12, n = V.length, bw = (W - L - R) / n;
+      var Y = function (v) { return Tp + (hi - v) / hi * (H - Tp - B); }, svg = '';
+      var st = hi > 400 ? 100 : 50;
+      for (var v = 0; v <= hi; v += st) svg += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text class="ax" x="' + (L - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + v + '</text>';
+      V.forEach(function (x, i) { var x0 = L + i * bw + bw * 0.18, w = bw * 0.64;
+        svg += '<rect data-i="' + i + '" x="' + x0.toFixed(1) + '" y="' + Y(x[1]).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + (Y(0) - Y(x[1])).toFixed(1) + '" rx="4" fill="var(--my)"/>' +
+          '<text class="ax" x="' + (x0 + w / 2).toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle">' + x[0] + '</text>'; });
+      $('yChart').insertAdjacentHTML('beforeend', '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Malaysia yearly RBD palm olein minus crude palm oil price, RM per tonne">' + svg + '</svg>');
+      var sv = $('yChart').querySelector('svg'), tip = $('yTip');
+      function show(e) { var i = e.target.dataset && e.target.dataset.i; if (i == null) { tip.style.display = 'none'; return; } var x = V[+i], bx = sv.getBoundingClientRect();
+        tip.innerHTML = '<b>' + x[0] + '</b><br>Olein RM' + nf(x[2].olein) + '<br>Crude RM' + nf(x[2].cpo) + '<br>Spread RM' + nf(x[1]); tip.style.display = 'block';
+        tip.style.left = Math.max(4, Math.min(e.clientX - bx.left + 14, bx.width - tip.offsetWidth - 4)) + 'px'; tip.style.top = '10px'; }
+      sv.addEventListener('pointermove', show); sv.addEventListener('pointerdown', show); sv.addEventListener('pointerleave', function () { tip.style.display = 'none'; });
+    }
+
+    $('cost').addEventListener('input', function () { var v = parseFloat(this.value); cost = isFinite(v) && v >= 0 ? v : 0; render(); });
+    render(); yearly();
+  }).catch(function (e) { $('tiles').innerHTML = '<p class="note">Could not load the data (' + e.message + '). Please reload.</p>'; });
+})();
+</script>
+</body>
+</html>
