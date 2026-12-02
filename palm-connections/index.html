@@ -115,21 +115,52 @@ section.panel>h2+.sub{margin-top:-2px}
 #impT td a{color:var(--ink);text-decoration:none;font-weight:700}#impT td a:hover{color:var(--accent)}
 #wkM td,#moM td,#lagT td{text-align:center}#wkM td:first-child,#moM td:first-child,#lagT td:first-child{text-align:left}
 section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
+.livebar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:14px}
+.lp{display:grid;gap:6px;align-content:start}
+.lp .px{font:700 40px/1 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.lp .ch{font:700 15px var(--mono)}
+.lp .tm{font:12px var(--mono);color:var(--muted)}
+.lp svg{width:100%;height:60px;display:block}
+.why{display:grid;gap:6px}
+.why .hd{font:600 14px var(--display)}
+.mv{display:grid;grid-template-columns:minmax(0,1.4fr) 70px minmax(0,1fr) 125px;gap:8px;align-items:center;font:12.5px var(--mono);padding:4px 6px;border-radius:6px}
+.mv.sup{background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.mv .bar{height:6px}
+.mv em{font-style:normal;color:var(--muted);text-align:right}
+.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--long);margin-right:6px;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.ring{fill:none;stroke-width:3;animation:pulse 1.4s infinite}
+@media (max-width:980px){.livebar{grid-template-columns:minmax(0,1fr)}.mv{grid-template-columns:minmax(0,1fr) 60px 80px}.mv .bar{display:none}}
 </style>
 <script src="../assets/site.js"></script>
 </head>
 <body>
 <div class="wrap">
 <header>
-  <h1>Palm Oil Connections<small>44 DRIVERS · HOW THEY LINK · WEIGHT AND IMPACT ON FCPO · RULE-BASED, NOT ADVICE</small></h1>
+  <h1>Palm Oil Connections<small>46 DRIVERS · HOW THEY LINK · WEIGHT AND IMPACT ON FCPO · RULE-BASED, NOT ADVICE</small></h1>
   <span class="status" id="upd">LOADING</span>
   <div class="hlinks"><a href="../">Portfolio</a><a href="../palm-hub/">Palm Oil Hub</a></div>
 </header>
-<p class="lede">All the palm oil data on this site in one place: rival oils and energy, currencies, weather, Malaysian and Indonesian supply, buyers, and what traders are doing. The map shows how each driver feeds into the FCPO price, the weights say how much each one counts, the data panels show how strongly each link has really moved prices, and the impact table adds up where they point today. 44 drivers, from soybean oil and Brent to rainfall, fertiliser, India’s stocks and duty, refining margins and Dalian options.</p>
+<p class="lede">All the palm oil data on this site in one place: rival oils and energy, currencies, weather, Malaysian and Indonesian supply, buyers, and what traders are doing. The map shows how each driver feeds into the FCPO price, the weights say how much each one counts, the data panels show how strongly each link has really moved prices, and the impact table adds up where they point today. 46 drivers, from soybean oil and Brent to rainfall, fertiliser, India’s stocks and duty, refining margins and Dalian options.</p>
 
+<section class="livebar" id="live">
+  <div class="panel lp">
+    <div class="ph"><h2>FCPO now</h2><span id="lvState">–</span></div>
+    <div class="px" id="lvPx">–</div>
+    <div class="ch" id="lvCh"></div>
+    <div class="tm" id="lvTm"></div>
+    <svg id="lvSpark" viewBox="0 0 300 60" preserveAspectRatio="none" aria-label="FCPO today"></svg>
+  </div>
+  <div class="panel why">
+    <div class="ph"><h2>Why FCPO is moving today</h2><span id="lvWhyT">markets that move with palm every day</span></div>
+    <div class="hd" id="lvHead">Loading live prices…</div>
+    <div id="lvList"></div>
+    <p class="note" style="margin:4px 0 0">Highlighted rows are pushing FCPO the same way it is moving; the matching drivers get a pulsing ring on the map below. A weaker ringgit lifts FCPO (it is priced in ringgit); a weaker yuan or rupiah weighs on it. Live prices every 10 minutes during Bursa hours (Sina Finance).</p>
+  </div>
+</section>
 <section class="top">
   <div class="panel">
-    <div class="ph"><h2>Net impact on FCPO today</h2><span id="asof">–</span></div>
+    <div class="ph"><h2>Net impact from all 46 drivers</h2><span id="asof">–</span></div>
     <div class="decision">
       <div class="pos flat" id="pos">–</div>
       <div><div id="dline">Reading every driver…</div><div class="dsub" id="dsub"></div></div>
@@ -141,7 +172,7 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
   </div>
   <div class="panel">
     <div class="ph"><h2>How the drivers connect</h2><span>hover or tap a driver</span></div>
-    <div class="legend"><span><i style="background:var(--long)"></i>bullish today</span><span><i style="background:var(--short)"></i>bearish today</span><span><i style="background:var(--flat)"></i>neutral</span><span><i class="d" style="color:var(--faint)"></i>feeds another driver</span><span>bigger circle = bigger effect</span></div>
+    <div class="legend"><span><i style="background:var(--long)"></i>bullish today</span><span><i style="background:var(--short)"></i>bearish today</span><span><i style="background:var(--flat)"></i>neutral</span><span><i class="d" style="color:var(--faint)"></i>feeds another driver</span><span>bigger circle = bigger effect</span><span><i style="background:none;border:2px solid var(--long);height:10px;width:10px;border-radius:50%"></i>ring = moving FCPO today</span></div>
     <div class="chart" id="net"></div>
     <div class="read" id="netInfo">Bigger circle = bigger effect on the palm price (its weight; the number inside). Line width shows the same; its colour shows where it points today. Dashed lines show one driver feeding another, for example El Niño → output → stocks → price.</div>
   </div>
@@ -187,6 +218,7 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
   <h2>How this page works</h2>
   <p><b>Drivers and data.</b> Soybean oil, Brent crude and the ringgit (Yahoo Finance daily); the yuan and FCPO (Sina Finance); the rupiah, US soybean crush and BOHO spread, fire hotspots, soil moisture, Malaysian and Indonesian exports to China and India, the FCPO forward curve (the <a href="../palm-signals/">Palm Market Signals</a> page); MPOB supply, exports and stocks; GAPKI Indonesian stocks; NOAA's El Niño index; cargo surveyor exports; India and China import margins; Indonesia's export levy; US fund positions (CFTC); Dalian top-20 broker positions. Each comes from the page that collects it, so this page always shows the same figures as the rest of the site.</p>
   <p><b>Direction rules.</b> Each driver gets +1 (bullish for palm), −1 (bearish) or 0 by a fixed published rule shown in the table, for example soybean oil up more than 3% in four weeks = bullish. <b>Weights</b> add up to 100 and follow the FCPO Driver Tree: rival oils and energy 30, supply 30, demand 22, positioning and trend 18.</p>
+  <p><b>What updates and what is fixed.</b> The live panel refreshes every 10 minutes during Bursa hours. Every driver’s reading and direction recalculates whenever its data file updates (most daily, MPOB, GAPKI, USDA and the World Bank monthly), and the measured links are recalculated from the data each time the page opens. The <b>weights are fixed</b>: judgement estimates kept in line with the FCPO Driver Tree, which re-tests the main links against prices on the 1st of every month.</p>
   <p><b>Limits.</b> Correlation is not cause: a driver that moved with FCPO in the past may not next time, and the strongest same-week links (soybean oil, crude) rarely predict next week's move. The score is a summary of today's readings, not a forecast. Not financial advice.</p>
 </section>
 </div>
@@ -209,30 +241,32 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
   // ---- the 23 drivers: group, weight (sums to 100), node position on the map ----
   var G = { sub: 'Rival oils & energy', fx: 'Currencies', sup: 'Supply & weather', dem: 'Demand & exports', pos: 'Positioning & trend' };
   var F = [
-    { id: 'soy', g: 'sub', n: 'Soybean oil', w: 9, page: 'energy-monitor', rule: '4-week change: above +3% bullish, below −3% bearish' },
-    { id: 'brent', g: 'sub', n: 'Brent crude', w: 4, page: 'energy-monitor', rule: '4-week change: above +5% bullish, below −5% bearish' },
-    { id: 'spr', g: 'sub', n: 'Palm vs soy discount', w: 3, page: 'bmd-fcpo', rule: 'Palm\u2019s discount to soybean oil $50 or more wider than its 1-year average bullish (palm cheap, buyers switch); $50 or more narrower bearish' },
-    { id: 'boho', g: 'sub', n: 'US biodiesel (BOHO)', w: 2, page: 'palm-signals', rule: 'Soybean oil minus heating oil, 4-week change: narrows by 10¢/gal or more (cheaper to blend) bullish, widens by 10¢ or more bearish' },
+    { id: 'soy', g: 'sub', n: 'Soybean oil', w: 8, page: 'energy-monitor', rule: '4-week change: above +3% bullish, below −3% bearish' },
+    { id: 'brent', g: 'sub', n: 'Brent crude', w: 3, page: 'energy-monitor', rule: '4-week change: above +5% bullish, below −5% bearish' },
+    { id: 'spr', g: 'sub', n: 'Palm vs soy discount', w: 2, page: 'bmd-fcpo', rule: 'Palm\u2019s discount to soybean oil $50 or more wider than its 1-year average bullish (palm cheap, buyers switch); $50 or more narrower bearish' },
+    { id: 'boho', g: 'sub', n: 'US biodiesel (BOHO)', w: 1, page: 'palm-signals', rule: 'Soybean oil minus heating oil, 4-week change: narrows by 10¢/gal or more (cheaper to blend) bullish, widens by 10¢ or more bearish' },
     { id: 'sunr', g: 'sub', n: 'Sunflower & rapeseed', w: 1, page: 'oil-price-map', rule: 'Average World Bank price, latest month: up more than 3% bullish, down more than 3% bearish' },
     { id: 'crush', g: 'sub', n: 'US soybean crush', w: 1, page: 'palm-signals', rule: 'Board crush 20% or more above its 1-year average bearish (crushers run hard, more soybean oil); 20% or more below bullish' },
-    { id: 'dsy', g: 'sub', n: 'Dalian soybean oil', w: 2, page: 'dce-report', rule: 'Most traded Dalian soybean oil contract, 4-week change: above +3% bullish, below −3% bearish' },
+    { id: 'dsy', g: 'sub', n: 'Dalian soybean oil', w: 1, page: 'dce-report', rule: 'Most traded Dalian soybean oil contract, 4-week change: above +3% bullish, below −3% bearish' },
+    { id: 'idpx', g: 'sub', n: 'Indonesian CPO price', w: 3, page: 'refining-margins', rule: 'Indonesian crude palm oil FOB (SEA India), 4-week change: above +3% bullish, below −3% bearish' },
+    { id: 'idgap', g: 'sub', n: 'Indonesia vs Malaysia price', w: 2, page: 'refining-margins', rule: 'Indonesian CPO FOB minus Malaysian (FCPO in US$), against its 90-day average gap: $20 or more wider (Indonesian oil dearer, buyers turn to Malaysia) bullish; $20 or more narrower bearish' },
     { id: 'myr', g: 'fx', n: 'Ringgit', w: 4, page: 'energy-monitor', rule: '4-week change in USD/MYR: ringgit more than 1% weaker bullish (cheaper FCPO abroad), more than 1% stronger bearish' },
     { id: 'idr', g: 'fx', n: 'Rupiah', w: 2, page: 'palm-signals', rule: 'Rupiah more than 2% weaker in 4 weeks bearish (Indonesian oil undercuts), more than 2% stronger bullish' },
     { id: 'cny', g: 'fx', n: 'Yuan', w: 2, page: 'dce-positions', rule: 'Yuan more than 1% weaker in 4 weeks bearish (China buys less), more than 1% stronger bullish' },
     { id: 'stk', g: 'sup', n: 'MY stocks (MPOB)', w: 7, page: 'mpob-nowcast', rule: 'Latest month: stocks up more than 5% bearish, down more than 5% bullish' },
     { id: 'prd', g: 'sup', n: 'MY production', w: 4, page: 'seasonality', rule: 'Against the same month a year earlier: above +5% bearish, below −5% bullish' },
-    { id: 'now', g: 'sup', n: 'Stocks nowcast', w: 3, page: 'mpob-nowcast', rule: 'Our estimate of next MPOB stocks against the latest: up more than 3% bearish, down more than 3% bullish' },
+    { id: 'now', g: 'sup', n: 'Stocks nowcast', w: 2, page: 'mpob-nowcast', rule: 'Our estimate of next MPOB stocks against the latest: up more than 3% bearish, down more than 3% bullish' },
     { id: 'oni', g: 'sup', n: 'El Niño (ONI)', w: 3, page: 'palm-oil-monitor', rule: 'ONI 0.5 °C or more (El Niño, lower output in 6–12 months) bullish; −0.5 or less (La Niña) bearish' },
     { id: 'rain', g: 'sup', n: 'Rainfall', w: 1, page: 'weather-monitor', rule: 'Last 30 days: 3 or more of 8 palm belts under 70% of normal rain bullish (drought cuts yields later); 3 or more over 140% neutral' },
-    { id: 'idn', g: 'sup', n: 'Indonesia stocks', w: 2, page: 'indonesia', rule: 'GAPKI end stocks, latest month: up more than 5% bearish, down more than 5% bullish' },
+    { id: 'idn', g: 'sup', n: 'Indonesia stocks', w: 3, page: 'indonesia', rule: 'GAPKI end stocks, latest month: up more than 5% bearish, down more than 5% bullish' },
     { id: 'crv', g: 'sup', n: 'Forward curve', w: 1, page: 'palm-signals', rule: '2nd to 8th listed month: backwardation over RM30 bullish, contango over RM30 bearish' },
     { id: 'soil', g: 'sup', n: 'Soil moisture', w: 1, page: 'palm-signals', rule: '3 or more of 8 belts at least 10% drier than normal: bullish' },
     { id: 'fire', g: 'sup', n: 'Fire hotspots', w: 1, page: 'palm-signals', rule: '400 or more hotspots in 7 days: bullish (haze, later yield loss)' },
-    { id: 'idp', g: 'sup', n: 'Indonesia output', w: 1, page: 'indonesia', rule: 'GAPKI production against a year earlier: above +5% bearish, below −5% bullish' },
+    { id: 'idp', g: 'sup', n: 'Indonesia output', w: 2, page: 'indonesia', rule: 'GAPKI production against a year earlier: above +5% bearish, below −5% bullish' },
     { id: 'fert', g: 'sup', n: 'Fertiliser prices', w: 1, page: 'palm-supply', rule: 'Urea and potash against a year earlier: up more than 20% bullish (planters cut back, yields fall later), down more than 20% bearish' },
     { id: 'oer', g: 'sup', n: 'Oil extraction rate', w: 1, page: 'palm-supply', rule: 'Malaysian OER against the same month a year earlier: 0.3 points higher bearish (more oil per bunch), 0.3 lower bullish' },
     { id: 'wstu', g: 'sup', n: 'World stocks/use (USDA)', w: 1, page: 'world-demand', rule: 'USDA world palm oil ending stocks as a share of use, this season against last: 1 point or more lower bullish, 1 point or more higher bearish' },
-    { id: 'seas', g: 'sup', n: 'Seasonal cycle', w: 2, page: 'seasonality', rule: 'Average change in Malaysian output over the next 3 months in the last 10 years: falling more than 5% bullish (low season), rising more than 5% bearish (peak season)' },
+    { id: 'seas', g: 'sup', n: 'Seasonal cycle', w: 1, page: 'seasonality', rule: 'Average change in Malaysian output over the next 3 months in the last 10 years: falling more than 5% bullish (low season), rising more than 5% bearish (peak season)' },
     { id: 'wxf', g: 'sup', n: 'Rain forecast', w: 1, page: 'weather-monitor', rule: 'Next 16 days: 3 or more of 8 belts forecast under 60% of normal rain bullish; otherwise neutral' },
     { id: 'exp', g: 'dem', n: 'MY exports (MPOB)', w: 4, page: 'palm-oil-monitor', rule: 'Against the same month a year earlier: above +5% bullish, below −5% bearish' },
     { id: 'srv', g: 'dem', n: 'Cargo surveyors', w: 3, page: 'palm-signals', rule: 'Exports month to date against last month: above +2% bullish, below −2% bearish' },
@@ -258,15 +292,15 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
   var CHAIN = [['brent', 'soy'], ['brent', 'boho'], ['boho', 'soy'], ['crush', 'soy'], ['cft', 'soy'], ['soy', 'spr'], ['sunr', 'ind'], ['spr', 'ind'], ['brent', 'pogo'],
     ['oni', 'rain'], ['oni', 'soil'], ['rain', 'prd'], ['soil', 'prd'], ['fire', 'prd'], ['fert', 'prd'], ['oer', 'prd'], ['prd', 'now'], ['prd', 'stk'], ['now', 'stk'], ['exp', 'stk'], ['stk', 'crv'], ['idp', 'idn'], ['oni', 'idp'],
     ['srv', 'exp'], ['trd', 'exp'], ['ind', 'exp'], ['ref', 'exp'], ['lev', 'exp'], ['imi', 'ind'], ['chn', 'imc'], ['imc', 'trd'], ['cny', 'trd'], ['idr', 'lev'], ['pogo', 'idn'],
-    ['dce', 'chn'], ['opt', 'chn'], ['oi', 'chn'], ['dsy', 'chn'], ['seas', 'prd'], ['wxf', 'prd'], ['oni', 'wxf'], ['inds', 'ind'], ['indd', 'ind'], ['myd', 'exp'], ['pogo', 'idd'], ['idd', 'idn']];
-  var DIRECT = ['soy', 'brent', 'spr', 'myr', 'idr', 'stk', 'now', 'crv', 'idn', 'exp', 'srv', 'chn', 'pogo', 'mom', 'cft', 'dce', 'oni', 'dsy', 'wstu'];
+    ['dce', 'chn'], ['opt', 'chn'], ['oi', 'chn'], ['dsy', 'chn'], ['idr', 'idpx'], ['lev', 'idpx'], ['idpx', 'idgap'], ['seas', 'prd'], ['wxf', 'prd'], ['oni', 'wxf'], ['inds', 'ind'], ['indd', 'ind'], ['myd', 'exp'], ['pogo', 'idd'], ['idd', 'idn']];
+  var DIRECT = ['soy', 'brent', 'spr', 'myr', 'idr', 'stk', 'now', 'crv', 'idn', 'exp', 'srv', 'chn', 'pogo', 'mom', 'cft', 'dce', 'oni', 'dsy', 'wstu', 'idpx', 'idgap'];
   var BY = {}; F.forEach(function (f) { BY[f.id] = f; f.d = null; f.read = 'no data'; f.link = null; f.linkTxt = 'rule only'; });
   var put = function (id, d, read) { BY[id].d = d; BY[id].read = read; };
 
   Promise.all([J('../data/bmd_fcpo.json'), J('../data/model_inputs.json'), J('../data/market_signals.json'), J('../palm-oil-monitor/data.json'), J('../data/fcpo_driver_evidence.json'),
     J('../data/palm_surveys_log.json'), J('../data/cftc_managed_money.json'), J('../data/dce_palm_positions.json'), J('../data/import_margins.json'), J('../data/indonesia_ref_forecast.json'), T('../data/gapki_indonesia.csv'),
-    J('../energy-monitor/data.json'), J('../weather-monitor/data.json'), J('../data/mpob_nowcast_log.json'), J('../data/dce_options.json'), J('../data/open_interest.json'), T('../data/sea_india_imports.csv'), J('../data/palm_supply.json'), T('../data/sea_daily_prices.csv'), J('../data/usda_palm_psd.json'), J('../data/sea_india_stocks.json'), J('../data/india_import_terms.json'), J('../data/dce_soyoil_positions.json')]).then(function (A) {
-    var US = A[19], IS = A[20], IT = A[21], DY = A[22];
+    J('../energy-monitor/data.json'), J('../weather-monitor/data.json'), J('../data/mpob_nowcast_log.json'), J('../data/dce_options.json'), J('../data/open_interest.json'), T('../data/sea_india_imports.csv'), J('../data/palm_supply.json'), T('../data/sea_daily_prices.csv'), J('../data/usda_palm_psd.json'), J('../data/sea_india_stocks.json'), J('../data/india_import_terms.json'), J('../data/dce_soyoil_positions.json'), T('../data/sea_daily_history.csv')]).then(function (A) {
+    var US = A[19], IS = A[20], IT = A[21], DY = A[22], SH = A[23] ? csv(A[23]) : [];
     var EN = A[11], WX = A[12], NC = A[13], OP = A[14], OIx = A[15], SI = A[16] ? csv(A[16]) : [], PS = A[17] || {}, SD = A[18] ? csv(A[18]) : [];
     var B = A[0], M = A[1], S = A[2] || {}, PM = A[3], EV = A[4], SV = A[5], CF = A[6], DC = A[7], IM = A[8], RF = A[9], GK = A[10] ? csv(A[10]) : [];
     var bars = (B && B.bars) || [];
@@ -337,6 +371,11 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
     if (OP && OP.products && OP.products.p) { var od = OP.products.p.days, ok3 = Object.keys(od).sort(), rat = ok3.map(function (k) { return od[k].coi / od[k].poi; }), rl = rat[rat.length - 1], r20 = rat.slice(-21, -1).reduce(function (a, b) { return a + b; }, 0) / Math.min(20, rat.length - 1); c = rl / r20 - 1; put('opt', c > 0.05 ? 1 : c < -0.05 ? -1 : 0, 'call/put OI ' + nf(rl, 2) + ' vs 20-day ' + nf(r20, 2) + ' (' + ds(ok3[ok3.length - 1]).slice(0, -5) + ')'); }
     if (OIx && OIx.products && OIx.products.P && BY.chn.d != null) { var orr = OIx.products.P.rows, ol1 = orr[orr.length - 1], ol5 = orr[Math.max(0, orr.length - 6)]; c = ol1[1] / ol5[1] - 1; var up = BY.chn.read.indexOf('−') < 0; put('oi', c > 0.03 ? (up ? 1 : -1) : 0, nf(ol1[1]) + ' lots, ' + pc(c) + ' in 5 days, price ' + (up ? 'up' : 'down')); }
 
+    // Indonesian CPO FOB (SEA India daily, with web-archive history) against Malaysian crude (FCPO in US$)
+    var idf = {}; SD.concat(SH).forEach(function (r) { if (+r.cpo_fob_id_usd > 0) idf[r.date] = +r.cpo_fob_id_usd; });
+    if (Object.keys(idf).length > 3) { var il = last(idf), i4 = ago(idf, 28); if (i4) { c = il[1] / i4[1] - 1; put('idpx', c > 0.03 ? 1 : c < -0.03 ? -1 : 0, '$' + nf(il[1]) + ' on ' + ds(il[0]).slice(0, -5) + ', ' + pc(c) + ' in 4 weeks'); }
+      var gp = {}; Object.keys(idf).forEach(function (d) { if (palmUsd[d]) gp[d] = idf[d] - palmUsd[d]; }); var gl = last(gp), ga = avgOver(gp, 90);
+      if (gl && ga != null) { c = gl[1] - ga; put('idgap', c >= 20 ? 1 : c <= -20 ? -1 : 0, 'Indonesia ' + sg(gl[1]) + ' $/t vs Malaysia (90-day avg ' + sg(ga) + ')'); } }
     if (DY && DY.contracts) { try { var yc = Object.keys(DY.contracts).sort(function (a, b) { var pa = DY.contracts[a].prices, pb = DY.contracts[b].prices; return (pb.length ? pb[pb.length - 1][6] : 0) - (pa.length ? pa[pa.length - 1][6] : 0); }), ypx = DY.contracts[yc[0]].prices, yl = ypx[ypx.length - 1], y4 = ypx.filter(function (r) { return Date.parse(r[0]) <= Date.parse(yl[0]) - 28 * 864e5; }).pop();
       if (y4) { c = yl[4] / y4[4] - 1; put('dsy', c > 0.03 ? 1 : c < -0.03 ? -1 : 0, yc[0] + ' ¥' + nf(yl[4]) + ', ' + pc(c) + ' in 4 weeks'); } } catch (e) {} }
     if (US && US.world) { var uw = US.world, n2 = uw.stocks.length, su1 = uw.stocks[n2 - 1] / uw.cons[n2 - 1] * 100, su0 = uw.stocks[n2 - 2] / uw.cons[n2 - 2] * 100; c = su1 - su0;
@@ -414,6 +453,45 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
     network();
   });
 
+  // ---- live FCPO and today's movers ----
+  var MOVERS = [ // live key, map node, label, sign of the usual effect on FCPO (+1 moves with it, -1 against), threshold %
+    ['p', 'chn', 'Dalian palm olein', 1, 0.3], ['y', 'dsy', 'Dalian soybean oil', 1, 0.3], ['oi', 'sunr', 'Zhengzhou rapeseed oil', 1, 0.3], ['bo', 'soy', 'CBOT soybean oil', 1, 0.3],
+    ['brent', 'brent', 'Brent crude', 1, 0.5], ['myr', 'myr', 'Ringgit (USD/MYR)', 1, 0.15], ['cny', 'cny', 'Yuan (USD/CNY)', -1, 0.15], ['idr', 'idr', 'Rupiah (USD/IDR)', -1, 0.2]];
+  var LIVE = null;
+  function live() {
+    J('../data/fcpo_live.json?t=' + Date.now()).then(function (L) {
+      if (!L || !L.items || !L.items.fcpo) { $('lvHead').textContent = 'Live prices are not available yet.'; return; }
+      LIVE = L; var f = L.items.fcpo, up = f.chg >= 0, now = new Date(Date.now() + 8 * 3600e3), today = now.toISOString().slice(0, 10), mins = (Date.now() - Date.parse(L.myt.replace(' ', 'T') + ':00+08:00')) / 6e4;
+      var open = L.day === today && mins < 25 && now.getUTCDay() > 0 && now.getUTCDay() < 6;
+      $('lvState').innerHTML = open ? '<span class="live-dot"></span>LIVE' : 'LAST SNAPSHOT';
+      $('lvPx').textContent = 'RM' + nf(f.last); $('lvPx').className = 'px ' + (up ? 'up' : 'dn');
+      $('lvCh').innerHTML = '<span class="' + (up ? 'up' : 'dn') + '">' + (up ? '▲ +' : '▼ −') + nf(Math.abs(f.chg)) + ' (' + (up ? '+' : '−') + nf(Math.abs(f.pct), 2) + '%)</span> vs settlement RM' + nf(f.prev);
+      $('lvTm').textContent = ds(L.day) + ', ' + f.time.slice(0, 5) + ' Malaysia time' + (open ? '' : ' · market closed or no new quote');
+      var T = L.ticks || []; if (T.length > 1) { var v = T.map(function (t) { return t[1]; }).concat([f.prev]), lo = Math.min.apply(null, v), hi = Math.max.apply(null, v), X = function (i) { return i / (T.length - 1) * 300; }, Y = function (x) { return 56 - (x - lo) / Math.max(1, hi - lo) * 52; };
+        $('lvSpark').innerHTML = '<line x1="0" x2="300" y1="' + Y(f.prev) + '" y2="' + Y(f.prev) + '" stroke="var(--faint)" stroke-dasharray="4 4"/><path d="' + T.map(function (t, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(t[1]).toFixed(1); }).join('') + '" fill="none" stroke="' + (up ? 'var(--long)' : 'var(--short)') + '" stroke-width="2"/>'; }
+      var dir = up ? 1 : -1, rows = MOVERS.filter(function (m) { return L.items[m[0]]; }).map(function (m) { var it = L.items[m[0]], push = it.pct * m[3]; return { m: m, it: it, push: push, sup: Math.abs(it.pct) >= m[4] && push * dir > 0, opp: Math.abs(it.pct) >= m[4] && push * dir < 0 }; });
+      rows.sort(function (a, b) { return Math.abs(b.push) - Math.abs(a.push); });
+      var sup = rows.filter(function (r) { return r.sup; }), opp = rows.filter(function (r) { return r.opp; });
+      var desc = function (r) { var it = r.it, fx = r.m[0] === 'myr' || r.m[0] === 'cny' || r.m[0] === 'idr'; return fx ? (r.m[2].split(' ')[0] + ' ' + (it.pct > 0 ? 'weaker ' : 'stronger ') + nf(Math.abs(it.pct), 2) + '%') : r.m[2] + ' ' + (it.pct >= 0 ? '+' : '−') + nf(Math.abs(it.pct), 1) + '%'; };
+      $('lvHead').innerHTML = Math.abs(f.pct) < 0.3 ? 'FCPO is little changed today.' : 'FCPO is <b class="' + (up ? 'up' : 'dn') + '">' + (up ? 'up' : 'down') + ' ' + nf(Math.abs(f.pct), 1) + '%</b>' + (sup.length ? ', mainly with ' + sup.slice(0, 3).map(desc).join(', ') + '.' : '. None of the daily markets moved the same way much, so the move is more likely palm\u2019s own news (exports, MPOB, Indonesia).') + (opp.length ? ' Pulling the other way: ' + opp.slice(0, 2).map(desc).join(', ') + '.' : '');
+      var mx = Math.max.apply(null, rows.map(function (r) { return Math.abs(r.push); }).concat([1]));
+      $('lvList').innerHTML = rows.map(function (r) { var it = r.it, w = Math.abs(r.push) / mx * 46, c = r.push > 0 ? 'var(--long)' : 'var(--short)';
+        return '<div class="mv' + (r.sup ? ' sup' : '') + '"><span>' + r.m[2] + '</span><span class="' + (it.pct >= 0 ? 'up' : 'dn') + '">' + (it.pct >= 0 ? '+' : '−') + nf(Math.abs(it.pct), 2) + '%</span><span class="bar"><i style="' + (r.push >= 0 ? 'left:50%' : 'left:' + (50 - w) + '%') + ';width:' + w + '%;background:' + c + '"></i></span><em>' + (r.sup ? 'helping the move' : r.opp ? 'against it' : 'small') + '</em></div>'; }).join('');
+      rings();
+    });
+  }
+  function rings() {
+    var sv = $('net').querySelector('svg'); if (!sv || !LIVE) return;
+    sv.querySelectorAll('.ring').forEach(function (n) { n.remove(); });
+    var f = LIVE.items.fcpo, dir = f.chg >= 0 ? 1 : -1, NS = 'http://www.w3.org/2000/svg';
+    MOVERS.forEach(function (m) { var it = LIVE.items[m[0]], nd = BY[m[1]]; if (!it || !nd || Math.abs(it.pct) < m[4]) return; var push = it.pct * m[3];
+      var c = document.createElementNS(NS, 'circle'); c.setAttribute('class', 'ring'); c.setAttribute('cx', nd.x); c.setAttribute('cy', nd.y); c.setAttribute('r', RAD(nd.w) + 6);
+      c.setAttribute('stroke', push * dir > 0 ? (dir > 0 ? 'var(--long)' : 'var(--short)') : 'var(--faint)'); sv.insertBefore(c, sv.querySelector('.nd'));
+      if (push * dir > 0) nd.today = (it.pct >= 0 ? '+' : '−') + nf(Math.abs(it.pct), 2) + '% today, helping FCPO\u2019s move'; });
+    var ft = sv.querySelector('.fcpoLive'); if (ft) ft.textContent = 'RM' + nf(f.last) + ' ' + (f.chg >= 0 ? '+' : '−') + nf(Math.abs(f.chg));
+  }
+  live(); setInterval(live, 120000);
+
   function barsChart(host, lags) {
     var W = 640, H = 220, L = 44, R = 10, Tp = 10, Bt = 28, n = lags.length, bw = (W - L - R) / n, vals = lags.map(function (l) { return l[1] || 0; }), m = Math.max(0.3, Math.max.apply(null, vals.map(Math.abs))) * 1.1;
     var Y = function (v) { return Tp + (m - v) / (2 * m) * (H - Tp - Bt); }, svg = '';
@@ -433,7 +511,7 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
       myr: [300, 430, 'l'], idr: [105, 455, 'b'], cny: [105, 560, 'b'], pogo: [215, 380, 'b'],
       opt: [330, 40, 'r'], oi: [480, 40, 'r'], dce: [640, 60, 'r'], mom: [565, 165, 'r'], chn: [430, 185, 'r'],
       rain: [790, 65, 'r'], oni: [925, 110, 'b'], fert: [775, 160, 'r'], soil: [925, 215, 'b'], fire: [925, 305, 'b'], oer: [655, 150, 'r'], prd: [760, 255, 'r'], now: [650, 300, 'r'], stk: [690, 420, 'b'], crv: [830, 410, 'r'], idp: [925, 470, 'b'], idn: [830, 540, 'r'],
-      dsy: [395, 110, 'r'], wstu: [790, 345, 'r'], seas: [640, 225, 'l'], wxf: [925, 30, 'l'], inds: [760, 705, 'b'], indd: [930, 605, 'b'], myd: [650, 585, 'r'], idd: [760, 490, 'b'],
+      dsy: [395, 110, 'r'], idpx: [250, 490, 'b'], idgap: [385, 465, 'r'], wstu: [790, 345, 'r'], seas: [640, 225, 'l'], wxf: [925, 30, 'l'], inds: [760, 705, 'b'], indd: [930, 605, 'b'], myd: [650, 585, 'r'], idd: [760, 490, 'b'],
       lev: [235, 565, 'b'], srv: [420, 540, 'l'], exp: [570, 530, 'r'], trd: [520, 665, 'b'], ref: [360, 655, 'b'], imc: [400, 595, 'l'], ind: [690, 640, 'r'], imi: [840, 665, 'b'] };
     F.forEach(function (f) { var q = POS[f.id] || [cx, cy, 'b']; f.x = q[0]; f.y = q[1]; f.lp = q[2]; });
     var svg = '<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--faint)"/></marker></defs>';
@@ -442,7 +520,7 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
     F.forEach(function (f) { if (DIRECT.indexOf(f.id) < 0) return; svg += '<line x1="' + f.x.toFixed(1) + '" y1="' + f.y.toFixed(1) + '" x2="' + cx + '" y2="' + cy + '" stroke="' + col(f.d) + '" stroke-opacity=".5" stroke-width="' + (1 + f.w * 0.6).toFixed(1) + '"/>'; });
     CHAIN.forEach(function (c) { var a = BY[c[0]], b = BY[c[1]], dx = b.x - a.x, dy = b.y - a.y, len = Math.sqrt(dx * dx + dy * dy) || 1, rb = RAD(b.w);
       svg += '<line x1="' + a.x.toFixed(1) + '" y1="' + a.y.toFixed(1) + '" x2="' + (b.x - dx / len * (rb + 3)).toFixed(1) + '" y2="' + (b.y - dy / len * (rb + 3)).toFixed(1) + '" stroke="var(--faint)" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ar)"/>'; });
-    svg += '<circle cx="' + cx + '" cy="' + cy + '" r="46" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/><text x="' + cx + '" y="' + (cy - 3) + '" text-anchor="middle" style="font:700 17px var(--display);fill:var(--ink)">FCPO</text><text x="' + cx + '" y="' + (cy + 15) + '" text-anchor="middle" style="font:500 10.5px var(--mono);fill:var(--muted)">palm oil price</text>';
+    svg += '<circle cx="' + cx + '" cy="' + cy + '" r="46" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/><text x="' + cx + '" y="' + (cy - 3) + '" text-anchor="middle" style="font:700 17px var(--display);fill:var(--ink)">FCPO</text><text class="fcpoLive" x="' + cx + '" y="' + (cy + 15) + '" text-anchor="middle" style="font:600 10.5px var(--mono);fill:var(--muted)">palm oil price</text>';
     F.forEach(function (f) { var r = RAD(f.w), side = f.lp === 'r' ? 1 : f.lp === 'l' ? -1 : 0, ly = side ? f.y + 4 : f.lp === 't' ? f.y - r - 6 : f.y + r + 13, lx = side ? f.x + side * (r + 5) : f.x;
       svg += '<g class="nd" data-id="' + f.id + '" style="cursor:pointer"><circle cx="' + f.x.toFixed(1) + '" cy="' + f.y.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + col(f.d) + '" fill-opacity="' + (f.d == null ? .25 : .9) + '" stroke="var(--panel)" stroke-width="2"/>' +
         (r >= 9 ? '<text x="' + f.x.toFixed(1) + '" y="' + (f.y + 4).toFixed(1) + '" text-anchor="middle" style="font:700 ' + (r >= 18 ? 13 : 10) + 'px var(--mono);fill:#fff">' + f.w + '</text>' : '') +
@@ -451,9 +529,10 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
     var info = $('netInfo');
     $('net').querySelectorAll('.nd').forEach(function (g) { var f = BY[g.dataset.id];
       var feeds = CHAIN.filter(function (c) { return c[0] === f.id; }).map(function (c) { return BY[c[1]].n; }), fed = CHAIN.filter(function (c) { return c[1] === f.id; }).map(function (c) { return BY[c[0]].n; });
-      var show = function () { info.innerHTML = '<b>' + f.n + '</b> · ' + G[f.g] + ' · weight <b>' + f.w + '</b> · data link ' + f.linkTxt + '<br>Today: ' + f.read + ' → ' + (f.d == null ? 'no reading' : f.d > 0 ? '<b class="up">bullish</b>' : f.d < 0 ? '<b class="dn">bearish</b>' : 'neutral') + ', impact ' + ((f.d || 0) * f.w > 0 ? '+' : '') + (f.d || 0) * f.w + '.' +
+      var show = function () { info.innerHTML = '<b>' + f.n + '</b> · ' + G[f.g] + ' · weight <b>' + f.w + '</b> · data link ' + f.linkTxt + (f.today ? '<br><b>Live:</b> ' + f.today : '') + '<br>Today: ' + f.read + ' → ' + (f.d == null ? 'no reading' : f.d > 0 ? '<b class="up">bullish</b>' : f.d < 0 ? '<b class="dn">bearish</b>' : 'neutral') + ', impact ' + ((f.d || 0) * f.w > 0 ? '+' : '') + (f.d || 0) * f.w + '.' +
         (fed.length ? '<br>Fed by: ' + fed.join(', ') + '.' : '') + (feeds.length ? '<br>Feeds: ' + feeds.join(', ') + (DIRECT.indexOf(f.id) >= 0 ? ' and FCPO directly' : '') + '.' : '') + '<br>Rule: ' + f.rule + '. <a href="../' + f.page + '/">Open its page</a>'; };
       g.addEventListener('pointerenter', show); g.addEventListener('click', show); });
+    rings();
   }
 })();
 </script>
