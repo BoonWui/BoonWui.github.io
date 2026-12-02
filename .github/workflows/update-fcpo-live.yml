@@ -1,0 +1,39 @@
+name: FCPO live price
+
+# One job runs the whole Bursa session (scripts/fcpo_live.py): FCPO and its daily movers every 10 minutes from
+# 10:25 to 18:05 Malaysia time, saved to data/fcpo_live.json for the Palm Oil Connections page. Extra starts guard
+# against a dropped schedule; copies queue behind the running one and exit after a snapshot. Near GitHub's 6-hour
+# limit the job starts its own successor.
+on:
+  schedule:
+    - cron: "20 2 * * 1-5"    # 10:20 Malaysia time
+    - cron: "50 2 * * 1-5"    # backup starts
+    - cron: "50 4 * * 1-5"
+    - cron: "50 6 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: fcpo-live
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Run the session
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python scripts/fcpo_live.py
+        env:
+          GH_TOKEN: ${{ github.token }}
