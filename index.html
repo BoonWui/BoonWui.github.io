@@ -60,6 +60,7 @@
   .stats { display: flex; flex-wrap: wrap; gap: 14px 44px; border-top: 1px solid var(--line); padding-top: 22px; }
   .stat b { display: block; font: 800 34px/1 var(--display); }
   .stat span { font-size: 14px; color: var(--muted); }
+  .conn2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
   .markets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 10px; }
   .mk { display: grid; gap: 2px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); text-decoration: none; }
   .mk:hover { border-color: var(--accent); }
@@ -168,6 +169,14 @@
       <div class="stat"><b>Python</b><span>main language</span></div>
     </div>
   </header>
+
+  <section aria-labelledby="conn-h">
+    <div class="sec-head"><h2 id="conn-h">Connections</h2><p>Everything that moves a market on one page: what drives it, how much each driver weighs, and what is moving it today.</p></div>
+    <div class="markets conn2">
+      <a class="mk" href="palm-connections/"><span class="k">Palm oil · 52 drivers · live FCPO</span><span class="v" style="font-size:20px">Palm Oil Connections</span><span class="s" id="cnPalm">FCPO Model, driver map, why FCPO is moving today</span></a>
+      <a class="mk" href="us-connections/"><span class="k">US stocks · top 100 · live indices</span><span class="v" style="font-size:20px">US Market Connections</span><span class="s" id="cnUs">S&amp;P 500 and Nasdaq-100: weights, who moves the market, sectors, earnings</span></a>
+    </div>
+  </section>
 
   <section aria-labelledby="flag-h">
     <div class="sec-head"><h2 id="flag-h">Flagship</h2></div>
@@ -825,6 +834,12 @@ vs <u>buy-and-hold</u></span><span class="badge">Python</span></a>
   }
   $('filters').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; apply(b.dataset.k); try { history.replaceState(null, '', b.dataset.k === 'all' ? '#projects' : '#' + b.dataset.k); } catch (x) {} });
   var h = location.hash.slice(1); if (CATS.some(function (c) { return c[0] === h; })) apply(h);
+
+  // ---------- Connections tiles: one live line each ----------
+  fetch('data/fcpo_live.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (L) { if (!L || !L.items || !L.items.fcpo) return; var f = L.items.fcpo;
+    set('cnPalm', 'FCPO RM' + Math.round(f.last).toLocaleString('en') + ' ' + (f.chg >= 0 ? '+' : '\u2212') + Math.abs(Math.round(f.chg)) + ' (' + sg(f.pct, 1) + '%) · ' + f.date, f.chg >= 0 ? 'up' : 'dn'); }).catch(function () {});
+  fetch('data/us_live.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (L) { if (!L || !L.idx || !L.idx.spx) return; var x = L.idx.spx, n = L.idx.ndx;
+    set('cnUs', 'S&P 500 ' + x.last.toLocaleString('en', { maximumFractionDigits: 0 }) + ' (' + sg(x.pct, 2) + '%)' + (n ? ' · Nasdaq-100 ' + sg(n.pct, 2) + '%' : ''), x.pct >= 0 ? 'up' : 'dn'); }).catch(function () {});
 
   // ---------- live market strip ----------
   function lastOf(arr) { for (var i = arr.length - 1; i >= 0; i--) if (arr[i] != null) return i; return -1; }

@@ -68,7 +68,7 @@ def save(msg):
     if not os.environ.get("GITHUB_ACTIONS"):
         return
     sh = lambda *c: subprocess.run(c, cwd=ROOT, capture_output=True, text=True)
-    sh("git", "add", "data/fcpo_live.json")
+    sh("git", "add", "data/fcpo_live.json", "data/alerts_state.json")
     if sh("git", "diff", "--cached", "--quiet").returncode == 0:
         return
     sh("git", "commit", "-m", msg)
@@ -109,6 +109,15 @@ def round_once():
     OUT.write_text(json.dumps(res, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     f = items["fcpo"]
     print(f"{now:%H:%M} FCPO {f['last']:.0f} ({f['chg']:+.0f})")
+    try:   # alert (GitHub issue) when FCPO moves 2% or more on the day
+        import sys
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import alerts
+        mv = sorted((v for k, v in items.items() if k != "fcpo"), key=lambda v: -abs(v["pct"]))[:4]
+        alerts.fcpo_move(f, "Biggest moves alongside it: " + ", ".join(f"{v['name']} {v['pct']:+.1f}%" for v in mv) + ".
+")
+    except Exception as e:
+        print("alert failed:", e)
     save(f"FCPO live {now:%H:%M} MYT")
 
 

@@ -171,6 +171,26 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
   </div>
 </section>
 
+<div class="two">
+  <section class="panel" id="model">
+    <h2>US model: S&amp;P 500 in 4 weeks</h2>
+    <div class="decision">
+      <div class="pos flat" id="mPos">–</div>
+      <div><div id="mLine">Loading…</div><div class="dsub" id="mSub"></div></div>
+      <div class="probs" id="mProbs"></div>
+      <div class="plab"><span id="mLo"></span><span id="mHi"></span></div>
+      <div class="drivers" id="mDrv"></div>
+    </div>
+    <p class="read" id="mRead" style="margin-top:10px"></p>
+  </section>
+  <section class="panel" id="rotation">
+    <h2>Sector rotation</h2>
+    <p class="sub">Value-weighted return of each sector’s stocks among the 100 over the last 1 and 3 months. Defensive = staples, health care, utilities, real estate; the rest are cyclical.</p>
+    <div class="read" id="rotRead"></div>
+    <div class="tablewrap"><table id="rotT"></table></div>
+  </section>
+</div>
+
 <section class="top">
   <div class="panel">
     <div class="ph"><h2>How concentrated the market is</h2><span id="asof">–</span></div>
@@ -191,6 +211,14 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
   <p class="sub">Weight = share of the combined market value of these 100 stocks (close to, but not the same as, official index weights, which use free float). Contribution = weight × today’s move, in basis points of the 100-stock basket. Beta: how much the stock has typically moved for a 1% move in the S&amp;P 500 over the last year.</p>
   <div class="seg" role="group" aria-label="Filter" id="flt"><button type="button" data-f="all" aria-pressed="true">All 100</button><button type="button" data-f="sp" aria-pressed="false">In S&amp;P 500</button><button type="button" data-f="ndx" aria-pressed="false">In Nasdaq-100</button><button type="button" data-f="both" aria-pressed="false">In both</button></div>
   <div class="tablewrap" style="margin-top:8px"><table id="stT"></table></div>
+</section>
+
+<section class="panel" id="earnings">
+  <h2>Earnings: who reports next, and how the stock usually reacts</h2>
+  <p class="sub">Reports from the 100 in the next two weeks (Nasdaq.com calendar), and each stock’s price move from the close before its report to the close the day after, for its last four reports. A big typical move means the report can shift the index.</p>
+  <div class="read" id="erRead"></div>
+  <div class="two"><div><h3 style="margin:0 0 6px">Coming up</h3><div class="tablewrap"><table id="erUp"></table></div></div>
+  <div><h3 style="margin:0 0 6px">Biggest typical reactions among the 100</h3><div class="tablewrap" style="max-height:420px;overflow:auto"><table id="erBig"></table></div></div></div>
 </section>
 
 <div class="two">
@@ -227,12 +255,12 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
   var cm = function (v) { return v == null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2); };
   var SHORT = { 'Information Technology': 'Tech', 'Communication Services': 'Comm services', 'Consumer Discretionary': 'Consumer discr.', 'Consumer Staples': 'Staples', 'Health Care': 'Health care', 'Financials': 'Financials', 'Industrials': 'Industrials', 'Energy': 'Energy', 'Materials': 'Materials', 'Utilities': 'Utilities', 'Real Estate': 'Real estate', 'Other': 'Other' };
   var FN = { '^TNX': '10y yield', 'DX-Y.NYB': 'Dollar', 'CL=F': 'Oil', 'GC=F': 'Gold', '^VIX': 'VIX', 'HYG': 'Credit' };
-  var D, L, MOVE = {}, LIVEON = false, FILTER = 'all';
+  var MODEL = null, D, L, MOVE = {}, LIVEON = false, FILTER = 'all';
 
-  Promise.all([J('../data/us_connections.json'), J('../data/us_live.json?t=' + Date.now())]).then(function (A) {
-    D = A[0]; L = A[1]; if (!D) { $('upd').textContent = 'DATA ERROR'; return; }
+  Promise.all([J('../data/us_connections.json'), J('../data/us_live.json?t=' + Date.now()), J('../data/us_model.json')]).then(function (A) {
+    D = A[0]; L = A[1]; MODEL = A[2]; if (!D) { $('upd').textContent = 'DATA ERROR'; return; }
     $('asof').textContent = 'close ' + ds(D.asof);
-    apply(); drawStatic(); setInterval(function () { J('../data/us_live.json?t=' + Date.now()).then(function (x) { if (x) { L = x; apply(); } }); }, 120000);
+    apply(); drawStatic(); modelPanel(); rotation(); earningsPanel(); setInterval(function () { J('../data/us_live.json?t=' + Date.now()).then(function (x) { if (x) { L = x; apply(); } }); }, 120000);
   });
 
   function apply() {
@@ -277,6 +305,42 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
     var N = D.sectorCorr.names, Mx = D.sectorCorr.m;
     $('scT').innerHTML = '<tr><th></th>' + N.map(function (n) { return '<th>' + SHORT[n].slice(0, 8) + '</th>'; }).join('') + '</tr>' + N.map(function (n, i) { return '<tr><td><b>' + SHORT[n] + '</b></td>' + N.map(function (m, j) { var v = Mx[i][j]; return '<td style="' + (i === j ? '' : heat(v)) + '">' + (i === j ? '·' : cm(v)) + '</td>'; }).join('') + '</tr>'; }).join('');
     $('flt').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; FILTER = b.dataset.f; [].forEach.call($('flt').children, function (x) { x.setAttribute('aria-pressed', String(x === b)); }); table(); });
+  }
+
+  function modelPanel() {
+    var M = MODEL; if (!M) { $('mLine').textContent = 'The model has not run yet.'; return; }
+    var p = M.p4, st = M.stats, w = p >= 0.6 ? 'BULLISH' : p <= 0.4 ? 'BEARISH' : 'NEUTRAL', pc0 = function (x) { return Math.round(x * 100) + '%'; };
+    $('mPos').textContent = w; $('mPos').className = 'pos ' + (p >= 0.6 ? 'long' : p <= 0.4 ? 'short' : 'flat');
+    $('mLine').innerHTML = '<b>' + pc0(p) + '</b> chance the S&amp;P 500 is higher in 4 weeks.';
+    $('mSub').textContent = '11 INPUTS · WALK-FORWARD SINCE 2012 · RIGHT ' + pc0(st.hit) + ' · ALWAYS-UP ' + pc0(st.always_up) + ' · DATA TO ' + ds(M.asof).toUpperCase();
+    $('mProbs').innerHTML = '<i style="flex:' + (1 - p) + ';background:var(--short)"></i><i style="flex:' + p + ';background:var(--long)"></i>';
+    $('mLo').textContent = 'Lower ' + pc0(1 - p); $('mHi').textContent = 'Higher ' + pc0(p);
+    var fs = M.features.slice().sort(function (a, b) { return Math.abs(b.contrib) - Math.abs(a.contrib); }), mx = Math.max.apply(null, fs.map(function (f) { return Math.abs(f.contrib); }).concat([0.05]));
+    $('mDrv').innerHTML = fs.map(function (f) { var wd = Math.abs(f.contrib) / mx * 46; return '<div class="drv"><code>' + f.label + '</code><span class="bar"><i style="' + (f.contrib >= 0 ? 'left:50%' : 'left:' + (50 - wd) + '%') + ';width:' + wd + '%;background:' + (f.contrib >= 0 ? 'var(--long)' : 'var(--short)') + '"></i></span><em>' + (f.contrib >= 0 ? '+' : '\u2212') + Math.abs(f.contrib).toFixed(2) + '</em></div>'; }).join('');
+    var beats = st.hit > st.always_up + 0.02;
+    $('mRead').innerHTML = (beats ? 'In testing the model beat simply assuming the market rises.' : '<b>Honest result: in testing it did not beat simply assuming the market rises</b> (' + pc0(st.hit) + ' against ' + pc0(st.always_up) + ' over ' + st.n + ' weeks since 2012), because the S&amp;P 500 rises in most 4-week spells.') +
+      ' When it was most cautious (chance 40% or less, ' + st.low_n + ' weeks) the market still rose ' + pcs(st.low_avg) + ' on average over the next 4 weeks, against ' + pcs(st.avg_all) + ' for all weeks. Treat it as a description of conditions, not a timing tool. Bars: what each input adds to (blue) or takes from (red) the chance, in log-odds.';
+  }
+  function rotation() {
+    var S = D.sectors.filter(function (s) { return s.m1 != null; }).slice().sort(function (a, b) { return b.m3 - a.m3; }), R = D.rotation;
+    if (!R) return;
+    $('rotT').innerHTML = '<tr><th>Sector</th><th>Weight</th><th>1 month</th><th>3 months</th><th>Type</th></tr>' + S.map(function (s) { var def = ['Consumer Staples', 'Health Care', 'Utilities', 'Real Estate'].indexOf(s.sec) >= 0;
+      return '<tr><td>' + SHORT[s.sec] + '</td><td>' + nf(s.w, 1) + '%</td><td class="' + (s.m1 >= 0 ? 'up' : 'dn') + '" style="' + heat(s.m1 * 8) + '">' + pcs(s.m1) + '</td><td class="' + (s.m3 >= 0 ? 'up' : 'dn') + '" style="' + heat(s.m3 * 5) + '">' + pcs(s.m3) + '</td><td>' + (def ? 'defensive' : 'cyclical') + '</td></tr>'; }).join('') +
+      '<tr><td><b>Defensive</b></td><td></td><td><b>' + pcs(R.m1.def) + '</b></td><td><b>' + pcs(R.m3.def) + '</b></td><td></td></tr><tr><td><b>Cyclical</b></td><td></td><td><b>' + pcs(R.m1.cyc) + '</b></td><td><b>' + pcs(R.m3.cyc) + '</b></td><td></td></tr>';
+    var g3 = R.m3.def - R.m3.cyc, g1 = R.m1.def - R.m1.cyc;
+    $('rotRead').innerHTML = 'Over 3 months defensive sectors ' + (g3 > 0 ? 'led by ' : 'lagged by ') + '<b>' + nf(Math.abs(g3) * 100, 1) + ' points</b>' + (g3 > 0.02 ? ': money has been moving to safety (risk-off).' : g3 < -0.02 ? ': investors have favoured growth and cyclicals (risk-on).' : ': no strong tilt.') + ' Over the last month the gap is ' + sg(g1 * 100, 1) + ' points' + (Math.sign(g1) !== Math.sign(g3) && Math.abs(g1) > 0.01 ? ', a change of direction.' : '.') + ' Leaders over 3 months: ' + S.slice(0, 2).map(function (s) { return SHORT[s.sec] + ' ' + pcs(s.m3); }).join(', ') + '.';
+  }
+  function earningsPanel() {
+    var E = D.earnings; if (!E) { $('erRead').textContent = 'No earnings data yet.'; return; }
+    var BY = {}; D.stocks.forEach(function (x) { BY[x.s] = x; });
+    var up = E.upcoming || [];
+    $('erUp').innerHTML = '<tr><th>Date</th><th>Stock</th><th>When</th><th>Weight</th><th>EPS forecast</th><th>Typical move</th></tr>' + (up.length ? up.map(function (r) { var x = BY[r.s], h = E.history[r.s];
+      return '<tr><td>' + ds(r.date).slice(0, -5) + '</td><td style="text-align:left"><b>' + r.s + '</b> <span style="color:var(--muted)">' + (x ? x.n : '') + '</span></td><td>' + r.time + '</td><td>' + (x ? nf(x.w, 2) + '%' : '') + '</td><td>' + r.eps + '</td><td>' + (h ? '\u00b1' + nf(h.avgAbs * 100, 1) + '%' : '–') + '</td></tr>'; }).join('') : '<tr><td colspan="6">None of the 100 report in the next two weeks.</td></tr>');
+    var big = Object.keys(E.history).map(function (k) { return [k, E.history[k]]; }).sort(function (a, b) { return b[1].avgAbs - a[1].avgAbs; });
+    $('erBig').innerHTML = '<tr><th>Stock</th><th>Typical move</th><th style="text-align:left">Last four reports</th></tr>' + big.slice(0, 25).map(function (k) { var h = k[1];
+      return '<tr><td style="text-align:left"><b>' + k[0] + '</b></td><td>\u00b1' + nf(h.avgAbs * 100, 1) + '%</td><td style="text-align:left">' + h.moves.map(function (m) { return '<span class="' + (m[1] >= 0 ? 'up' : 'dn') + '">' + pcs(m[1], 1) + '</span>'; }).join(' ') + '</td></tr>'; }).join('');
+    var nx = up[0], idxImp = up.reduce(function (a, r) { var x = BY[r.s], h = E.history[r.s]; return a + (x && h ? x.w * h.avgAbs : 0); }, 0);
+    $('erRead').innerHTML = up.length ? up.length + ' of the 100 report in the next two weeks, together ' + nf(up.reduce(function (a, r) { return a + (BY[r.s] ? BY[r.s].w : 0); }, 0), 1) + '% of their value. Next: <b>' + nx.s + '</b> on ' + ds(nx.date) + ' (' + nx.time + '), which has typically moved \u00b1' + nf(((E.history[nx.s] || {}).avgAbs || 0) * 100, 1) + '% on its reports. A typical reaction from all of them together would move the 100-stock basket about ' + nf(idxImp, 2) + ' points.' : 'None of the 100 report in the next two weeks.';
   }
 
   function drawSectors() {

@@ -1,0 +1,9 @@
+{
+ "surveys": [
+  "AmSpec:2026-11:20",
+  "AmSpec:2026-11:25",
+  "ITS:2026-11:25"
+ ],
+ "mpob": "2026-10",
+ "model_zone": "neutral"
+}

@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: market-signals
@@ -28,11 +29,15 @@ jobs:
       - run: python scripts/update_market_signals.py
       - name: Track record of the Palm Oil Connections score
         run: pip install numpy && python scripts/backtest_connections.py || echo "::warning::backtest failed; page keeps the last result"
+      - name: Alerts (new surveyor figures, new MPOB month, FCPO Model turning)
+        run: python scripts/alerts.py || echo "::warning::alerts failed"
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Commit if anything changed
         run: |
-          if [ -z "$(git status --porcelain data/market_signals.json data/connections_backtest.json)" ]; then echo "No change."; exit 0; fi
+          if [ -z "$(git status --porcelain data/market_signals.json data/connections_backtest.json data/alerts_state.json)" ]; then echo "No change."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/market_signals.json data/connections_backtest.json
+          git add data/market_signals.json data/connections_backtest.json data/alerts_state.json
           git commit -m "Update palm market signals"
           for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; sleep 15; done
