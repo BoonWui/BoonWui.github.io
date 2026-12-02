@@ -97,6 +97,7 @@
       ['world-demand/', 'World Palm Oil Demand', 'Imports and use by country (USDA)'],
       ['india-imports/', 'India Veg Oil Imports', 'Palm against soybean and sunflower (SEA)'],
       ['import-margins/', 'Palm Import Margins', 'India and China: do importers make money?'],
+      ['refining-margins/', 'Palm Refining Margins', 'Malaysia and Indonesia: do refiners make money?'],
       ['palm-daily-notes/', 'Palm Daily Notes (locked)', 'Private daily notes, password needed'],
       ['biodiesel/', 'Palm Biodiesel Tracker', 'Mandates and the palm-gasoil spread']]],
     ['Trading tools', [
@@ -111,7 +112,7 @@
       ['monte-carlo/', 'Monte Carlo Simulator', 'Simulated price paths'],
       ['market-simulator/', 'Market Simulator', 'Practise trading in the browser'],
       ['backtester/', 'Strategy Backtester', 'Test a trading rule on history'],
-      ['strategy-lab/', 'Strategy Test Lab', '18 methods, 13 overfitting tests, walk-forward'],
+      ['strategy-lab/', 'Strategy Test Lab', '38 methods, 60-method guide, overfitting tests'],
       ['crypto-vol-desk/', 'Crypto Vol Desk', '15-min crypto odds: HAR vol, Student-t, paper bot'],
       ['etf-trend/', 'ETF Trend Allocator', 'Monthly ETF plan: hold the strongest trends, share orders'],
       ['funding-carry/', 'Funding Carry Desk', 'Crypto cash-and-carry: live funding, entry/exit, sizing'],
@@ -135,7 +136,8 @@
   // hand-picked related pages; otherwise the page's own group
   var REL = {
     'palm-world/': ['import-margins/', 'world-demand/', 'india-imports/', 'indonesia/'],
-    'import-margins/': ['india-imports/', 'palm-world/', 'fcpo-drivers/', 'bmd-fcpo/'],
+    'import-margins/': ['refining-margins/', 'india-imports/', 'palm-world/', 'fcpo-drivers/'],
+    'refining-margins/': ['import-margins/', 'indonesia-export-tax/', 'palm-supply/', 'bmd-fcpo/'],
     'open-interest/': ['dce-positions/', 'cftc-positions/', 'dce-report/', 'bmd-fcpo/'],
     'strategy-lab/': ['backtester/', 'rl-trader/', 'merlin-nasdaq/', 'fcpo-model/'],
     'crypto-vol-desk/': ['stock-odds-desk/', 'strategy-lab/', 'monte-carlo/', 'option-calculator/'],
