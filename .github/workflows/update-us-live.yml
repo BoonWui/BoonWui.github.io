@@ -1,0 +1,38 @@
+name: US market live prices
+
+# One job runs the US session (scripts/us_live.py): the 100 largest stocks, S&P 500, Nasdaq-100, Dow, dollar, oil
+# and gold every 10 minutes from 9:30 to 16:05 New York time, for the US Market Connections page. Extra starts
+# guard against a dropped schedule. Near GitHub's 6-hour limit the job starts its own successor.
+on:
+  schedule:
+    - cron: "25 13 * * 1-5"   # 08:25 / 09:25 New York (winter / summer)
+    - cron: "55 14 * * 1-5"   # backup starts
+    - cron: "55 16 * * 1-5"
+    - cron: "55 18 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: us-live
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Run the session
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python scripts/us_live.py
+        env:
+          GH_TOKEN: ${{ github.token }}
