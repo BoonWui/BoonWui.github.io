@@ -99,6 +99,7 @@
       ['import-margins/', 'Palm Import Margins', 'India and China: do importers make money?'],
       ['refining-margins/', 'Palm Refining Margins', 'Malaysia and Indonesia: do refiners make money?'],
       ['palm-signals/', 'Palm Market Signals', 'Surveyors, curve, China, biodiesel, fires, soil, FX'],
+      ['palm-connections/', 'Palm Oil Connections', 'All 22 drivers: how they link, weights, impact today'],
       ['palm-daily-notes/', 'Palm Daily Notes (locked)', 'Private daily notes, password needed'],
       ['biodiesel/', 'Palm Biodiesel Tracker', 'Mandates and the palm-gasoil spread']]],
     ['Trading tools', [
@@ -140,6 +141,7 @@
     'import-margins/': ['refining-margins/', 'india-imports/', 'palm-world/', 'fcpo-drivers/'],
     'refining-margins/': ['import-margins/', 'indonesia-export-tax/', 'palm-supply/', 'bmd-fcpo/'],
     'palm-signals/': ['mpob-nowcast/', 'bmd-fcpo/', 'weather-monitor/', 'biodiesel/'],
+    'palm-connections/': ['fcpo-drivers/', 'palm-signals/', 'palm-overview/', 'fcpo-model/'],
     'open-interest/': ['dce-positions/', 'cftc-positions/', 'dce-report/', 'bmd-fcpo/'],
     'strategy-lab/': ['backtester/', 'rl-trader/', 'merlin-nasdaq/', 'fcpo-model/'],
     'crypto-vol-desk/': ['stock-odds-desk/', 'strategy-lab/', 'monte-carlo/', 'option-calculator/'],
