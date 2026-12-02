@@ -231,7 +231,7 @@ def main():
     last_day = fc.d[-1]
     while d.isoformat() <= last_day:
         fridays.append(d.isoformat()); d += timedelta(days=7)
-    rows, per = [], {k: {"n": 0, "hit": 0, "n1": 0, "hit1": 0} for k in W}
+    rows, per, weekR = [], {k: {"n": 0, "hit": 0, "n1": 0, "hit1": 0} for k in W}, []
     for day in fridays:
         p0 = fc.at(day, 5)
         if not p0:
@@ -245,6 +245,7 @@ def main():
         r1 = p1 / p0 - 1 if p1 else None
         r4 = p4 / p0 - 1 if p4 and (date.fromisoformat(day) + timedelta(days=28)).isoformat() <= last_day else None
         rows.append([day, round(score, 1), len(R), round(p0), None if r1 is None else round(r1, 4), None if r4 is None else round(r4, 4)])
+        weekR.append((day, R, r4))
         for k, v in R.items():
             if k not in per or not v:
                 continue
@@ -267,8 +268,41 @@ def main():
                 "base": round(max(up, 1 - up), 3) if up is not None else None, "corr": round(cv / math.sqrt(vx * vy), 3) if vx and vy else None,
                 "avgBull": round(sum(r[col] for r in bull) / len(bull), 4) if bull else None, "avgBear": round(sum(r[col] for r in bear) / len(bear), 4) if bear else None}
 
+    # pruning: drop a rule only if it failed on data that was already known. A rule fails when it made 30 or more
+    # calls and was right less than 45% of the time over the next 4 weeks. Each year is scored with the rules that
+    # had not failed before that year began (walk-forward), so the result is not fitted to the year it is tested on.
+    def failing(before):
+        tally = {}
+        for day, R, r4 in weekR:
+            if day >= before or r4 is None or r4 == 0 or (date.fromisoformat(day) + timedelta(days=28)).isoformat() >= before:
+                continue
+            for k, v in R.items():
+                if v and k in W:
+                    t = tally.setdefault(k, [0, 0]); t[0] += 1; t[1] += (v > 0) == (r4 > 0)
+        return sorted(k for k, t in tally.items() if t[0] >= 30 and t[1] / t[0] < 0.45)
+    pr_rows, drops_by_year = [], {}
+    for day, R, r4 in weekR:
+        y = day[:4]
+        if y not in drops_by_year:
+            drops_by_year[y] = failing(f"{y}-01-01")
+        keep = {k: v for k, v in R.items() if k in W and k not in drops_by_year[y]}
+        tw = sum(W[k][1] for k in keep)
+        if tw:
+            pr_rows.append([day, sum(W[k][1] * v for k, v in keep.items()) / tw * 100, r4])
+    def hitrate(rs):
+        sel = [r for r in rs if r[2] is not None and r[2] != 0 and abs(r[1]) >= 15]
+        return (round(sum((r[1] > 0) == (r[2] > 0) for r in sel) / len(sel), 3) if sel else None), len(sel)
+    test_from = "2022"   # first year with a full prior year to judge rules on
+    wf_base = hitrate([[r[0], r[1], r[5]] for r in rows if r[0][:4] >= test_from])
+    wf_pruned = hitrate([r for r in pr_rows if r[0][:4] >= test_from])
+    by_year_pr = {}
+    for y in sorted({r[0][:4] for r in pr_rows}):
+        by_year_pr[y] = {"pruned": hitrate([r for r in pr_rows if r[0][:4] == y])[0], "all": hitrate([[r[0], r[1], r[5]] for r in rows if r[0][:4] == y])[0], "dropped": drops_by_year.get(y, [])}
+    drops_now = failing("9999-12-31")
     res = {"built": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "from": rows[0][0], "to": rows[-1][0], "weeks": len(rows),
            "drivers_tested": sorted(k for k in per if per[k]["n"] or per[k]["n1"]),
+           "prune": {"rule": "dropped when 30+ calls and under 45% right over the next 4 weeks, judged only on earlier data", "dropNow": drops_now,
+                     "testFrom": test_from, "allHit": wf_base[0], "allCalls": wf_base[1], "prunedHit": wf_pruned[0], "prunedCalls": wf_pruned[1], "byYear": by_year_pr},
            "w4": stats(5, 15), "w1": stats(4, 15), "w4all": stats(5, 0.01), "w1all": stats(4, 0.01),
            "per": {k: {"name": W[k][0], "w": W[k][1], "n": v["n"], "hit": round(v["hit"] / v["n"], 3) if v["n"] else None, "n1": v["n1"], "hit1": round(v["hit1"] / v["n1"], 3) if v["n1"] else None}
                    for k, v in per.items() if v["n"] or v["n1"]},
@@ -279,6 +313,7 @@ def main():
     except Exception:
         pass
     OUT.write_text(json.dumps(res, separators=(",", ":")), encoding="utf-8")
+    print("prune:", res["prune"])
     print(f"{len(rows)} weeks {rows[0][0]} to {rows[-1][0]}; 4-week: {res['w4']}; 1-week: {res['w1']}")
     for k, v in sorted(res["per"].items(), key=lambda kv: -(kv[1]["n"] or 0)):
         print(f"  {k:6} n={v['n']:4} hit4={v['hit']} n1={v['n1']} hit1={v['hit1']}")

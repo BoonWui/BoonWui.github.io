@@ -74,6 +74,57 @@ def sina_quotes(syms):
     return res
 
 
+NQ = {"User-Agent": "Mozilla/5.0", "Accept": "application/json"}
+DEFENSIVE = {"Consumer Staples", "Health Care", "Utilities", "Real Estate"}
+
+
+def earnings(stocks, df, ysym):
+    """Upcoming reports (next 14 days, Nasdaq calendar) and the 2-day price move around the last 4 reports."""
+    from datetime import date, timedelta
+    top = {x["s"]: x for x in stocks}
+    cal = []
+    d = date.today()
+    for k in range(15):
+        day = d + timedelta(days=k)
+        if day.weekday() >= 5:
+            continue
+        try:
+            rows = (requests.get("https://api.nasdaq.com/api/calendar/earnings", params={"date": day.isoformat()}, headers=NQ, timeout=40).json().get("data") or {}).get("rows") or []
+        except Exception:
+            rows = []
+        for r in rows:
+            sym = r.get("symbol", "").replace("/", ".")
+            if sym in top:
+                cal.append({"s": sym, "date": day.isoformat(), "time": {"time-pre-market": "before open", "time-after-hours": "after close"}.get(r.get("time"), "time not set"),
+                            "eps": r.get("epsForecast") or "", "lastEps": r.get("lastYearEPS") or ""})
+        time.sleep(0.4)
+    hist = {}
+    idx = list(df.index)
+    for x in stocks:
+        col = ysym[x["s"]]
+        try:
+            rows = requests.get(f"https://api.nasdaq.com/api/company/{x['s'].replace('.', '-')}/earnings-surprise", headers=NQ, timeout=40).json()["data"]["earningsSurpriseTable"]["rows"]
+        except Exception:
+            rows = []
+        out = []
+        for r in rows[:4]:
+            try:
+                m, dd, y = r["dateReported"].split("/")
+                rd = f"{y}-{int(m):02d}-{int(dd):02d}"
+                i = next(j for j, t in enumerate(idx) if t >= rd)
+                if i < 1 or i + 1 >= len(idx):
+                    continue
+                before, after = df[col].iloc[i - 1], df[col].iloc[i + 1]   # close before the report day to close of the day after
+                out.append([rd, round(float(after / before - 1), 4), r.get("percentageSurprise")])
+            except Exception:
+                continue
+        if out:
+            hist[x["s"]] = {"moves": out, "avgAbs": round(sum(abs(m[1]) for m in out) / len(out), 4)}
+        time.sleep(0.3)
+    cal.sort(key=lambda r: (r["date"], -top[r["s"]]["w"]))
+    return {"upcoming": cal, "history": hist}
+
+
 def main():
     M = members()
     q = sina_quotes(sorted(M))
@@ -141,6 +192,20 @@ def main():
                         "fx": {k: round(beta(SR[sec], last1y[k])[0], 3) for k in FACTORS if k in last1y},
                         "d1": round(sum(x["w"] * (x["d1"] or 0) for x in mem) / sum(x["w"] for x in mem), 4)})
     scorr = SR.corr().round(3)
+    # sector rotation: value-weighted returns over 1 and 3 months, defensive against cyclical
+    for sx in sectors:
+        mem = [x for x in stocks if x["sec"] == sx["sec"]]
+        for key, n in (("m1", 21), ("m3", 63)):
+            vals = [(x["w"], ch(ysym[x["s"]], n)) for x in mem]
+            vals = [v for v in vals if v[1] is not None]
+            sx[key] = round(sum(w * r for w, r in vals) / sum(w for w, r in vals), 4) if vals else None
+    rot = {}
+    for key in ("m1", "m3"):
+        de = [s2 for s2 in sectors if s2["sec"] in DEFENSIVE and s2[key] is not None]
+        cy = [s2 for s2 in sectors if s2["sec"] not in DEFENSIVE and s2["sec"] != "Other" and s2[key] is not None]
+        dv = sum(s2["w"] * s2[key] for s2 in de) / sum(s2["w"] for s2 in de)
+        cv = sum(s2["w"] * s2[key] for s2 in cy) / sum(s2["w"] for s2 in cy)
+        rot[key] = {"def": round(dv, 4), "cyc": round(cv, 4)}
     idx = {k: {"last": round(float(df[c].dropna().iloc[-1]), 2), "d1": round(ch(c, 1), 4), "m1": round(ch(c, 21), 4), "ytd": round(ytd(c), 4)} for k, c in (("spx", "^GSPC"), ("ndx", "^NDX"))}
     fac = {}
     for k, nm in FACTORS.items():
@@ -158,7 +223,14 @@ def main():
     spark = {k: [[d, round(float(v), 2)] for d, v in df[c].dropna().iloc[-252:].items()] for k, c in (("spx", "^GSPC"), ("ndx", "^NDX"))}
     res = {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "asof": df.index[-1], "count": len(stocks), "totalCap": round(tot / 1e12, 2),
            "top10": round(top10, 1), "avgCorrTop30": round(avgc, 3), "factors": fac, "index": idx, "sectors": sectors,
-           "sectorCorr": {"names": list(scorr.columns), "m": scorr.values.tolist()}, "stocks": stocks, "spark": spark}
+           "sectorCorr": {"names": list(scorr.columns), "m": scorr.values.tolist()}, "stocks": stocks, "spark": spark, "rotation": rot}
+    try:
+        res["earnings"] = earnings(stocks, df, ysym)
+    except Exception as e:
+        print("earnings failed:", e)
+        old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
+        if old.get("earnings"):
+            res["earnings"] = old["earnings"]
     OUT.write_text(json.dumps(res, separators=(",", ":"), ensure_ascii=False, allow_nan=False), encoding="utf-8")
     print(f"wrote {len(stocks)} stocks, total ${res['totalCap']}T, top-10 {top10:.1f}%, as of {res['asof']}")
 
