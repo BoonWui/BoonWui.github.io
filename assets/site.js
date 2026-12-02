@@ -292,3 +292,21 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
+
+// ---------- page views (GoatCounter): shown at the bottom of each page once the GoatCounter account exists ----------
+(function () {
+  function show() {
+    if (document.getElementById('bw-views')) return;
+    var path = location.pathname || '/';
+    var get = function (u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
+    Promise.all([get('https://boonwui.goatcounter.com/counter/' + encodeURIComponent(path) + '.json'), get('https://boonwui.goatcounter.com/counter/TOTAL.json')]).then(function (a) {
+      if (!a[0] && !a[1]) return;            // no account yet, or counters not public: show nothing
+      var el = document.createElement('div');
+      el.id = 'bw-views';
+      el.style.cssText = 'max-width:1320px;margin:4px auto 16px;padding:0 16px;font:12.5px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--muted,#5d6a7e)';
+      el.textContent = (a[0] ? 'This page: ' + a[0].count + ' views' : '') + (a[0] && a[1] ? ' · ' : '') + (a[1] ? 'whole site: ' + a[1].count + ' views' : '') + ' (counted without cookies by GoatCounter)';
+      document.body.appendChild(el);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', show); else show();
+})();
