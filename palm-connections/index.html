@@ -137,11 +137,11 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
 <body>
 <div class="wrap">
 <header>
-  <h1>Palm Oil Connections<small>46 DRIVERS · HOW THEY LINK · WEIGHT AND IMPACT ON FCPO · RULE-BASED, NOT ADVICE</small></h1>
+  <h1>Palm Oil Connections<small>52 DRIVERS · HOW THEY LINK · WEIGHT AND IMPACT ON FCPO · RULE-BASED, NOT ADVICE</small></h1>
   <span class="status" id="upd">LOADING</span>
   <div class="hlinks"><a href="../">Portfolio</a><a href="../palm-hub/">Palm Oil Hub</a></div>
 </header>
-<p class="lede">All the palm oil data on this site in one place: rival oils and energy, currencies, weather, Malaysian and Indonesian supply, buyers, and what traders are doing. The map shows how each driver feeds into the FCPO price, the weights say how much each one counts, the data panels show how strongly each link has really moved prices, and the impact table adds up where they point today. 46 drivers, from soybean oil and Brent to rainfall, fertiliser, India’s stocks and duty, refining margins and Dalian options.</p>
+<p class="lede">All the palm oil data on this site in one place: rival oils and energy, currencies, weather, Malaysian and Indonesian supply, buyers, and what traders are doing. The map shows how each driver feeds into the FCPO price, the weights say how much each one counts, the data panels show how strongly each link has really moved prices, and the impact table adds up where they point today. 52 drivers, from soybean oil and Brent to rainfall, fertiliser, India’s stocks and duty, refining margins and Dalian options.</p>
 
 <section class="livebar" id="live">
   <div class="panel lp">
@@ -160,7 +160,7 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
 </section>
 <section class="top">
   <div class="panel">
-    <div class="ph"><h2>Net impact from all 46 drivers</h2><span id="asof">–</span></div>
+    <div class="ph"><h2>Net impact from all 52 drivers</h2><span id="asof">–</span></div>
     <div class="decision">
       <div class="pos flat" id="pos">–</div>
       <div><div id="dline">Reading every driver…</div><div class="dsub" id="dsub"></div></div>
@@ -253,8 +253,9 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
     { id: 'myr', g: 'fx', n: 'Ringgit', w: 4, page: 'energy-monitor', rule: '4-week change in USD/MYR: ringgit more than 1% weaker bullish (cheaper FCPO abroad), more than 1% stronger bearish' },
     { id: 'idr', g: 'fx', n: 'Rupiah', w: 2, page: 'palm-signals', rule: 'Rupiah more than 2% weaker in 4 weeks bearish (Indonesian oil undercuts), more than 2% stronger bullish' },
     { id: 'cny', g: 'fx', n: 'Yuan', w: 2, page: 'dce-positions', rule: 'Yuan more than 1% weaker in 4 weeks bearish (China buys less), more than 1% stronger bullish' },
-    { id: 'stk', g: 'sup', n: 'MY stocks (MPOB)', w: 7, page: 'mpob-nowcast', rule: 'Latest month: stocks up more than 5% bearish, down more than 5% bullish' },
-    { id: 'prd', g: 'sup', n: 'MY production', w: 4, page: 'seasonality', rule: 'Against the same month a year earlier: above +5% bearish, below −5% bullish' },
+    { id: 'stk', g: 'sup', n: 'MY stocks (MPOB)', w: 6, page: 'mpob-nowcast', rule: 'Latest month: stocks up more than 5% bearish, down more than 5% bullish' },
+    { id: 'stkz', g: 'sup', n: 'Stocks vs 3-yr average', w: 2, page: 'palm-oil-monitor', rule: 'Latest MPOB stocks against the average for the same month in the last 3 years: more than 10% higher bearish (heavy), more than 10% lower bullish (tight)' },
+    { id: 'prd', g: 'sup', n: 'MY production', w: 3, page: 'seasonality', rule: 'Against the same month a year earlier: above +5% bearish, below −5% bullish' },
     { id: 'now', g: 'sup', n: 'Stocks nowcast', w: 2, page: 'mpob-nowcast', rule: 'Our estimate of next MPOB stocks against the latest: up more than 3% bearish, down more than 3% bullish' },
     { id: 'oni', g: 'sup', n: 'El Niño (ONI)', w: 3, page: 'palm-oil-monitor', rule: 'ONI 0.5 °C or more (El Niño, lower output in 6–12 months) bullish; −0.5 or less (La Niña) bearish' },
     { id: 'rain', g: 'sup', n: 'Rainfall', w: 1, page: 'weather-monitor', rule: 'Last 30 days: 3 or more of 8 palm belts under 70% of normal rain bullish (drought cuts yields later); 3 or more over 140% neutral' },
@@ -268,9 +269,9 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
     { id: 'wstu', g: 'sup', n: 'World stocks/use (USDA)', w: 1, page: 'world-demand', rule: 'USDA world palm oil ending stocks as a share of use, this season against last: 1 point or more lower bullish, 1 point or more higher bearish' },
     { id: 'seas', g: 'sup', n: 'Seasonal cycle', w: 1, page: 'seasonality', rule: 'Average change in Malaysian output over the next 3 months in the last 10 years: falling more than 5% bullish (low season), rising more than 5% bearish (peak season)' },
     { id: 'wxf', g: 'sup', n: 'Rain forecast', w: 1, page: 'weather-monitor', rule: 'Next 16 days: 3 or more of 8 belts forecast under 60% of normal rain bullish; otherwise neutral' },
-    { id: 'exp', g: 'dem', n: 'MY exports (MPOB)', w: 4, page: 'palm-oil-monitor', rule: 'Against the same month a year earlier: above +5% bullish, below −5% bearish' },
-    { id: 'srv', g: 'dem', n: 'Cargo surveyors', w: 3, page: 'palm-signals', rule: 'Exports month to date against last month: above +2% bullish, below −2% bearish' },
-    { id: 'chn', g: 'dem', n: 'Dalian palm price', w: 3, page: 'dce-positions', rule: 'Most traded Dalian palm olein contract, 4-week change: above +3% bullish, below −3% bearish' },
+    { id: 'exp', g: 'dem', n: 'MY exports (MPOB)', w: 3, page: 'palm-oil-monitor', rule: 'Against the same month a year earlier: above +5% bullish, below −5% bearish' },
+    { id: 'srv', g: 'dem', n: 'Cargo surveyors', w: 2, page: 'palm-signals', rule: 'Exports month to date against last month: above +2% bullish, below −2% bearish' },
+    { id: 'chn', g: 'dem', n: 'Dalian palm price', w: 2, page: 'dce-positions', rule: 'Most traded Dalian palm olein contract, 4-week change: above +3% bullish, below −3% bearish' },
     { id: 'ind', g: 'dem', n: 'India imports (SEA)', w: 2, page: 'india-imports', rule: 'India\u2019s palm oil imports, latest month against a year earlier: above +10% bullish, below −10% bearish' },
     { id: 'trd', g: 'dem', n: 'China + India buying', w: 1, page: 'palm-signals', rule: 'MY+ID exports to China and India against a year earlier: above +5% bullish, below −5% bearish' },
     { id: 'imi', g: 'dem', n: 'India import margin', w: 1, page: 'import-margins', rule: 'Positive margin bullish (importers buy), negative bearish' },
@@ -282,9 +283,14 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
     { id: 'indd', g: 'dem', n: 'India import duty', w: 1, page: 'import-margins', rule: 'India\u2019s crude palm oil duty changed in the last 90 days: cut bullish, raised bearish; otherwise neutral' },
     { id: 'myd', g: 'dem', n: 'MY export duty', w: 1, page: 'palm-supply', rule: 'Malaysia\u2019s crude palm oil export duty this month against last month: lower bullish, higher bearish' },
     { id: 'idd', g: 'dem', n: 'Indonesia domestic use', w: 1, page: 'indonesia', rule: 'GAPKI domestic consumption (mostly food and B40 biodiesel) against a year earlier: above +5% bullish (less left to export), below −5% bearish' },
-    { id: 'mom', g: 'pos', n: 'FCPO momentum', w: 6, page: 'bmd-fcpo', rule: 'Close above both its 20- and 50-day averages bullish, below both bearish' },
-    { id: 'cft', g: 'pos', n: 'US funds in soy oil', w: 4, page: 'cftc-positions', rule: 'Weekly net change more than 2% of open interest: bought bullish, sold bearish' },
-    { id: 'dce', g: 'pos', n: 'Dalian top-20 brokers', w: 4, page: 'dce-positions', rule: 'Latest day: brokers added net longs bullish, cut bearish' },
+    { id: 'chimp', g: 'dem', n: 'China imports (USDA)', w: 1, page: 'world-demand', rule: 'USDA forecast of China\u2019s palm oil imports, this season against last: 10% or more higher bullish, 10% or more lower bearish' },
+    { id: 'bio', g: 'dem', n: 'Biodiesel mandates', w: 1, page: 'biodiesel', rule: 'Policy reading, updated by hand: Indonesia raising its blend (B40 now, B50 planned) bullish; a cut or delay bearish' },
+    { id: 'incif', g: 'dem', n: 'India palm vs soy (CIF)', w: 1, page: 'oil-price-map', rule: 'Crude soybean oil minus crude palm oil landed in India, latest month against its 12-month average: $30 or more wider (palm cheaper for India) bullish; $30 or more narrower bearish' },
+    { id: 'val', g: 'pos', n: 'Valuation (stocks)', w: 2, page: 'palm-oil-monitor', rule: 'Palm price against the fair value implied by Malaysian stock-to-usage (regression since 2014): more than 10% above bearish (expensive), more than 10% below bullish (cheap)' },
+    { id: 'tech', g: 'pos', n: 'Technicals', w: 2, page: 'bmd-fcpo', rule: 'RSI(14) above 55 / below 45, MACD above / below its signal, 50-day above / below 200-day: 2 or more up bullish, 2 or more down bearish' },
+    { id: 'mom', g: 'pos', n: 'FCPO momentum', w: 4, page: 'bmd-fcpo', rule: 'Close above both its 20- and 50-day averages bullish, below both bearish' },
+    { id: 'cft', g: 'pos', n: 'US funds in soy oil', w: 3, page: 'cftc-positions', rule: 'Weekly net change more than 2% of open interest: bought bullish, sold bearish' },
+    { id: 'dce', g: 'pos', n: 'Dalian top-20 brokers', w: 3, page: 'dce-positions', rule: 'Latest day: brokers added net longs bullish, cut bearish' },
     { id: 'opt', g: 'pos', n: 'Dalian options', w: 2, page: 'dce-report', rule: 'Call/put open interest ratio above its 20-day average by 5% bullish, below by 5% bearish' },
     { id: 'oi', g: 'pos', n: 'Dalian open interest', w: 2, page: 'open-interest', rule: 'Total open interest up more than 3% in 5 days: with a rising price bullish (new buying), with a falling price bearish (new selling)' }
   ];
@@ -292,15 +298,15 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
   var CHAIN = [['brent', 'soy'], ['brent', 'boho'], ['boho', 'soy'], ['crush', 'soy'], ['cft', 'soy'], ['soy', 'spr'], ['sunr', 'ind'], ['spr', 'ind'], ['brent', 'pogo'],
     ['oni', 'rain'], ['oni', 'soil'], ['rain', 'prd'], ['soil', 'prd'], ['fire', 'prd'], ['fert', 'prd'], ['oer', 'prd'], ['prd', 'now'], ['prd', 'stk'], ['now', 'stk'], ['exp', 'stk'], ['stk', 'crv'], ['idp', 'idn'], ['oni', 'idp'],
     ['srv', 'exp'], ['trd', 'exp'], ['ind', 'exp'], ['ref', 'exp'], ['lev', 'exp'], ['imi', 'ind'], ['chn', 'imc'], ['imc', 'trd'], ['cny', 'trd'], ['idr', 'lev'], ['pogo', 'idn'],
-    ['dce', 'chn'], ['opt', 'chn'], ['oi', 'chn'], ['dsy', 'chn'], ['idr', 'idpx'], ['lev', 'idpx'], ['idpx', 'idgap'], ['seas', 'prd'], ['wxf', 'prd'], ['oni', 'wxf'], ['inds', 'ind'], ['indd', 'ind'], ['myd', 'exp'], ['pogo', 'idd'], ['idd', 'idn']];
-  var DIRECT = ['soy', 'brent', 'spr', 'myr', 'idr', 'stk', 'now', 'crv', 'idn', 'exp', 'srv', 'chn', 'pogo', 'mom', 'cft', 'dce', 'oni', 'dsy', 'wstu', 'idpx', 'idgap'];
+    ['dce', 'chn'], ['opt', 'chn'], ['oi', 'chn'], ['dsy', 'chn'], ['idr', 'idpx'], ['lev', 'idpx'], ['idpx', 'idgap'], ['stk', 'stkz'], ['stkz', 'val'], ['chimp', 'trd'], ['bio', 'idd'], ['incif', 'ind'], ['mom', 'tech'], ['seas', 'prd'], ['wxf', 'prd'], ['oni', 'wxf'], ['inds', 'ind'], ['indd', 'ind'], ['myd', 'exp'], ['pogo', 'idd'], ['idd', 'idn']];
+  var DIRECT = ['soy', 'brent', 'spr', 'myr', 'idr', 'stk', 'now', 'crv', 'idn', 'exp', 'srv', 'chn', 'pogo', 'mom', 'cft', 'dce', 'oni', 'dsy', 'wstu', 'idpx', 'idgap', 'stkz', 'val', 'tech'];
   var BY = {}; F.forEach(function (f) { BY[f.id] = f; f.d = null; f.read = 'no data'; f.link = null; f.linkTxt = 'rule only'; });
   var put = function (id, d, read) { BY[id].d = d; BY[id].read = read; };
 
   Promise.all([J('../data/bmd_fcpo.json'), J('../data/model_inputs.json'), J('../data/market_signals.json'), J('../palm-oil-monitor/data.json'), J('../data/fcpo_driver_evidence.json'),
     J('../data/palm_surveys_log.json'), J('../data/cftc_managed_money.json'), J('../data/dce_palm_positions.json'), J('../data/import_margins.json'), J('../data/indonesia_ref_forecast.json'), T('../data/gapki_indonesia.csv'),
-    J('../energy-monitor/data.json'), J('../weather-monitor/data.json'), J('../data/mpob_nowcast_log.json'), J('../data/dce_options.json'), J('../data/open_interest.json'), T('../data/sea_india_imports.csv'), J('../data/palm_supply.json'), T('../data/sea_daily_prices.csv'), J('../data/usda_palm_psd.json'), J('../data/sea_india_stocks.json'), J('../data/india_import_terms.json'), J('../data/dce_soyoil_positions.json'), T('../data/sea_daily_history.csv')]).then(function (A) {
-    var US = A[19], IS = A[20], IT = A[21], DY = A[22], SH = A[23] ? csv(A[23]) : [];
+    J('../energy-monitor/data.json'), J('../weather-monitor/data.json'), J('../data/mpob_nowcast_log.json'), J('../data/dce_options.json'), J('../data/open_interest.json'), T('../data/sea_india_imports.csv'), J('../data/palm_supply.json'), T('../data/sea_daily_prices.csv'), J('../data/usda_palm_psd.json'), J('../data/sea_india_stocks.json'), J('../data/india_import_terms.json'), J('../data/dce_soyoil_positions.json'), T('../data/sea_daily_history.csv'), T('../data/sea_india_cif_prices.csv')]).then(function (A) {
+    var US = A[19], IS = A[20], IT = A[21], DY = A[22], SH = A[23] ? csv(A[23]) : [], CIF = A[24] ? csv(A[24]) : [];
     var EN = A[11], WX = A[12], NC = A[13], OP = A[14], OIx = A[15], SI = A[16] ? csv(A[16]) : [], PS = A[17] || {}, SD = A[18] ? csv(A[18]) : [];
     var B = A[0], M = A[1], S = A[2] || {}, PM = A[3], EV = A[4], SV = A[5], CF = A[6], DC = A[7], IM = A[8], RF = A[9], GK = A[10] ? csv(A[10]) : [];
     var bars = (B && B.bars) || [];
@@ -376,6 +382,26 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
     if (Object.keys(idf).length > 3) { var il = last(idf), i4 = ago(idf, 28); if (i4) { c = il[1] / i4[1] - 1; put('idpx', c > 0.03 ? 1 : c < -0.03 ? -1 : 0, '$' + nf(il[1]) + ' on ' + ds(il[0]).slice(0, -5) + ', ' + pc(c) + ' in 4 weeks'); }
       var gp = {}; Object.keys(idf).forEach(function (d) { if (palmUsd[d]) gp[d] = idf[d] - palmUsd[d]; }); var gl = last(gp), ga = avgOver(gp, 90);
       if (gl && ga != null) { c = gl[1] - ga; put('idgap', c >= 20 ? 1 : c <= -20 ? -1 : 0, 'Indonesia ' + sg(gl[1]) + ' $/t vs Malaysia (90-day avg ' + sg(ga) + ')'); } }
+    if (PM) { // stocks against the same month in the last 3 years, and the stock-to-usage valuation
+      var mb = {}; PM.mpob.forEach(function (r) { mb[r.month] = r; }); var Lm = PM.mpob[PM.mpob.length - 1], prev3 = [1, 2, 3].map(function (k) { return mb[(+Lm.month.slice(0, 4) - k) + Lm.month.slice(4)]; }).filter(Boolean);
+      if (prev3.length === 3) { var av3 = prev3.reduce(function (a, r) { return a + r.stock; }, 0) / 3; c = Lm.stock / av3 - 1; put('stkz', c > 0.1 ? -1 : c < -0.1 ? 1 : 0, nf(Lm.stock / 1e6, 2) + ' Mt vs 3-yr ' + MON[+Lm.month.slice(5, 7) - 1] + ' avg ' + nf(av3 / 1e6, 2) + ' (' + pc(c, 0) + ')'); }
+      var pxm = {}; PM.prices.forEach(function (r) { pxm[r.month] = r.palm; }); var X3 = [], Yv = [];
+      PM.mpob.forEach(function (r, i) { if (r.month < '2014-01' || !pxm[r.month]) return; var use = r.exp + r.dom; if (!use) return; X3.push([1, r.stock / use, i]); Yv.push(pxm[r.month]); });
+      if (X3.length > 36) { // least squares with 3 terms (constant, stock-to-usage, trend)
+        var XtX = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], XtY = [0, 0, 0]; X3.forEach(function (x, k) { for (var a1 = 0; a1 < 3; a1++) { XtY[a1] += x[a1] * Yv[k]; for (var b1 = 0; b1 < 3; b1++) XtX[a1][b1] += x[a1] * x[b1]; } });
+        var M3 = XtX.map(function (r, i) { return r.concat([XtY[i]]); }); for (var i3 = 0; i3 < 3; i3++) { var pv = M3[i3][i3]; for (var j3 = i3; j3 < 4; j3++) M3[i3][j3] /= pv; for (var r3 = 0; r3 < 3; r3++) if (r3 !== i3) { var fct = M3[r3][i3]; for (var j4 = i3; j4 < 4; j4++) M3[r3][j4] -= fct * M3[i3][j4]; } }
+        var bb = M3.map(function (r) { return r[3]; }), lx = X3[X3.length - 1], fit = bb[0] + bb[1] * lx[1] + bb[2] * lx[2], act = Yv[Yv.length - 1]; c = act / fit - 1;
+        put('val', c > 0.1 ? -1 : c < -0.1 ? 1 : 0, 'palm $' + nf(act) + ' vs fair value $' + nf(fit) + ' (' + pc(c, 0) + '), stock-to-usage ' + nf(lx[1], 2)); } }
+    if (bars.length > 220) { var cls2 = bars.map(function (b) { return b[4]; }), N = cls2.length, ema = function (k) { var a = 2 / (k + 1), e = cls2[0], o = []; cls2.forEach(function (v) { e = a * v + (1 - a) * e; o.push(e); }); return o; };
+      var e12 = ema(12), e26 = ema(26), macd = e12.map(function (v, i) { return v - e26[i]; }), sgl = (function () { var a = 2 / 10, e = macd[0], o = []; macd.forEach(function (v) { e = a * v + (1 - a) * e; o.push(e); }); return o; })();
+      var g = 0, l = 0; for (var q = N - 14; q < N; q++) { var dd2 = cls2[q] - cls2[q - 1]; if (dd2 > 0) g += dd2; else l -= dd2; } var rsi = l ? 100 - 100 / (1 + g / l) : 100;
+      var mean = function (k) { var s2 = 0; for (var q2 = N - k; q2 < N; q2++) s2 += cls2[q2]; return s2 / k; }, s50 = mean(50), s200 = mean(200);
+      var sc3 = (rsi >= 55 ? 1 : rsi <= 45 ? -1 : 0) + (macd[N - 1] > sgl[N - 1] ? 1 : -1) + (s50 > s200 ? 1 : -1);
+      put('tech', sc3 >= 2 ? 1 : sc3 <= -2 ? -1 : 0, 'RSI ' + nf(rsi, 0) + ', MACD ' + (macd[N - 1] > sgl[N - 1] ? 'above' : 'below') + ' signal, 50-day ' + (s50 > s200 ? 'above' : 'below') + ' 200-day'); }
+    if (US && US.countries && US.countries.China) { var ch = US.countries.China.imp, nC = ch.length; c = ch[nC - 1] / ch[nC - 2] - 1; put('chimp', c >= 0.1 ? 1 : c <= -0.1 ? -1 : 0, nf(ch[nC - 1]) + ' kt for ' + US.years[nC - 1] + '/' + String(+US.years[nC - 1] + 1).slice(2) + ', ' + pc(c, 0) + ' on last season'); }
+    put('bio', 1, 'Indonesia B40 in force, B50 planned (policy reading)');
+    if (CIF.length > 12) { var dsc = CIF.map(function (r) { return +r.crude_soybean_usd_t - +r.cpo_usd_t; }), dl2 = dsc[dsc.length - 1], dav = dsc.slice(-13, -1).reduce(function (a, b) { return a + b; }, 0) / 12; c = dl2 - dav;
+      put('incif', c >= 30 ? 1 : c <= -30 ? -1 : 0, 'palm $' + nf(dl2) + ' below soy in ' + mn(CIF[CIF.length - 1].month) + ' (12-mo avg $' + nf(dav) + ')'); }
     if (DY && DY.contracts) { try { var yc = Object.keys(DY.contracts).sort(function (a, b) { var pa = DY.contracts[a].prices, pb = DY.contracts[b].prices; return (pb.length ? pb[pb.length - 1][6] : 0) - (pa.length ? pa[pa.length - 1][6] : 0); }), ypx = DY.contracts[yc[0]].prices, yl = ypx[ypx.length - 1], y4 = ypx.filter(function (r) { return Date.parse(r[0]) <= Date.parse(yl[0]) - 28 * 864e5; }).pop();
       if (y4) { c = yl[4] / y4[4] - 1; put('dsy', c > 0.03 ? 1 : c < -0.03 ? -1 : 0, yc[0] + ' ¥' + nf(yl[4]) + ', ' + pc(c) + ' in 4 weeks'); } } catch (e) {} }
     if (US && US.world) { var uw = US.world, n2 = uw.stocks.length, su1 = uw.stocks[n2 - 1] / uw.cons[n2 - 1] * 100, su0 = uw.stocks[n2 - 2] / uw.cons[n2 - 2] * 100; c = su1 - su0;
@@ -511,7 +537,7 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
       myr: [300, 430, 'l'], idr: [105, 455, 'b'], cny: [105, 560, 'b'], pogo: [215, 380, 'b'],
       opt: [330, 40, 'r'], oi: [480, 40, 'r'], dce: [640, 60, 'r'], mom: [565, 165, 'r'], chn: [430, 185, 'r'],
       rain: [790, 65, 'r'], oni: [925, 110, 'b'], fert: [775, 160, 'r'], soil: [925, 215, 'b'], fire: [925, 305, 'b'], oer: [655, 150, 'r'], prd: [760, 255, 'r'], now: [650, 300, 'r'], stk: [690, 420, 'b'], crv: [830, 410, 'r'], idp: [925, 470, 'b'], idn: [830, 540, 'r'],
-      dsy: [395, 110, 'r'], idpx: [250, 490, 'b'], idgap: [385, 465, 'r'], wstu: [790, 345, 'r'], seas: [640, 225, 'l'], wxf: [925, 30, 'l'], inds: [760, 705, 'b'], indd: [930, 605, 'b'], myd: [650, 585, 'r'], idd: [760, 490, 'b'],
+      dsy: [395, 110, 'r'], idpx: [250, 490, 'b'], stkz: [640, 465, 'b'], val: [560, 98, 'r'], tech: [690, 105, 'r'], chimp: [455, 705, 'b'], bio: [875, 445, 'l'], incif: [595, 700, 'b'], idgap: [385, 465, 'r'], wstu: [790, 345, 'r'], seas: [640, 225, 'l'], wxf: [925, 30, 'l'], inds: [760, 705, 'b'], indd: [930, 605, 'b'], myd: [650, 585, 'r'], idd: [760, 490, 'b'],
       lev: [235, 565, 'b'], srv: [420, 540, 'l'], exp: [570, 530, 'r'], trd: [520, 665, 'b'], ref: [360, 655, 'b'], imc: [400, 595, 'l'], ind: [690, 640, 'r'], imi: [840, 665, 'b'] };
     F.forEach(function (f) { var q = POS[f.id] || [cx, cy, 'b']; f.x = q[0]; f.y = q[1]; f.lp = q[2]; });
     var svg = '<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--faint)"/></marker></defs>';
