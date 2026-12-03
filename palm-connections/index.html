@@ -145,6 +145,19 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
 details.evl{margin-top:10px}details.evl summary{cursor:pointer;font:600 12.5px var(--mono);color:var(--muted);padding:4px 0}
 #net .nd.evhl circle{stroke:var(--warn)!important;stroke-width:4!important}
 @media (max-width:640px){.ev{grid-template-columns:72px minmax(0,1fr)}.ev .cf{grid-column:2}}
+#net .fl{stroke-dasharray:7 9;animation:flow 1.6s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-32}}
+#net .chl{animation:drift 3s linear infinite}
+@keyframes drift{to{stroke-dashoffset:-14}}
+#net .halo{transform-box:fill-box;transform-origin:center;opacity:0;animation:glow 2.4s ease-out infinite;pointer-events:none}
+@keyframes glow{0%{opacity:.55;transform:scale(1)}70%{opacity:0;transform:scale(1.9)}100%{opacity:0;transform:scale(1.9)}}
+#net .beat{transform-box:fill-box;transform-origin:center;opacity:0;animation:beat 2.6s ease-out infinite;pointer-events:none}
+#net .beat.b2{animation-delay:.25s}
+@keyframes beat{0%{opacity:.7;transform:scale(1)}60%{opacity:0;transform:scale(1.45)}100%{opacity:0;transform:scale(1.45)}}
+#net .halo.lo{animation:glowlo 4.5s ease-out infinite}
+@keyframes glowlo{0%{opacity:.3;transform:scale(1)}70%{opacity:0;transform:scale(1.6)}100%{opacity:0;transform:scale(1.6)}}
+#net .nd:hover .halo{animation-duration:.8s!important}
+@media (prefers-reduced-motion:reduce){#net .fl,#net .chl,#net .halo,#net .beat,.ring,.live-dot{animation:none!important}#net .halo,#net .beat{display:none}}
 </style>
 <script src="../assets/site.js"></script>
 </head>
@@ -194,7 +207,7 @@ details.evl{margin-top:10px}details.evl summary{cursor:pointer;font:600 12.5px v
   </div>
   <div class="panel">
     <div class="ph"><h2>How the drivers connect</h2><span>hover or tap a driver</span></div>
-    <div class="legend"><span><i style="background:var(--long)"></i>model: pushing up</span><span><i style="background:var(--short)"></i>model: pushing down</span><span><i style="background:var(--flat)"></i>neutral</span><span style="opacity:.6"><i style="background:var(--faint)"></i>faded = not in the model (rule reading)</span><span><i class="d" style="color:var(--faint)"></i>feeds another driver</span><span>bigger circle = bigger effect</span><span><i style="background:none;border:2px solid var(--long);height:10px;width:10px;border-radius:50%"></i>ring = moving FCPO today</span></div>
+    <div class="legend"><span><i style="background:var(--long)"></i>model: pushing up</span><span><i style="background:var(--short)"></i>model: pushing down</span><span><i style="background:var(--flat)"></i>neutral</span><span style="opacity:.6"><i style="background:var(--faint)"></i>faded = not in the model (rule reading)</span><span><i class="d" style="color:var(--faint)"></i>feeds another driver</span><span>bigger circle = bigger effect</span><span><i style="background:none;border:2px solid var(--long);height:10px;width:10px;border-radius:50%"></i>ring = moving FCPO today</span><span>flowing line = model input feeding FCPO · glow = model driver, faster = stronger push · faint glow = rule reading</span></div>
     <div class="chart" id="net"></div>
     <div class="read" id="netInfo">Bigger circle = bigger effect on the palm price (its weight; the number inside). Line width shows the same; its colour shows where it points today. Dashed lines show one driver feeding another, for example El Niño → output → stocks → price.</div>
   </div>
@@ -584,6 +597,8 @@ details.evl{margin-top:10px}details.evl summary{cursor:pointer;font:600 12.5px v
       var c = document.createElementNS(NS, 'circle'); c.setAttribute('class', 'ring'); c.setAttribute('cx', nd.x); c.setAttribute('cy', nd.y); c.setAttribute('r', RAD(nd.w) + 6);
       c.setAttribute('stroke', push * dir > 0 ? (dir > 0 ? 'var(--long)' : 'var(--short)') : 'var(--faint)'); sv.insertBefore(c, sv.querySelector('.nd'));
       if (push * dir > 0) nd.today = (it.pct >= 0 ? '+' : '−') + nf(Math.abs(it.pct), 2) + '% today, helping FCPO\u2019s move'; });
+    var mo = (Date.now() - Date.parse(LIVE.myt.replace(' ', 'T') + ':00+08:00')) / 6e4 < 25;
+    sv.querySelectorAll('.beat').forEach(function (b) { b.setAttribute('stroke', dir > 0 ? 'var(--long)' : 'var(--short)'); b.style.animationDuration = mo ? '1.3s' : '2.6s'; });
     var ft = sv.querySelector('.fcpoLive'); if (ft) ft.textContent = 'RM' + nf(f.last) + ' ' + (f.chg >= 0 ? '+' : '−') + nf(Math.abs(f.chg));
   }
   // ---- coming up: scheduled events and the drivers they hit ----
@@ -693,12 +708,14 @@ details.evl{margin-top:10px}details.evl summary{cursor:pointer;font:600 12.5px v
     var svg = '<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--faint)"/></marker></defs>';
     var GL = { sup: [985, 272, 'end'], dem: [985, H - 8, 'end'], fx: [15, 410, 'start'], sub: [15, 22, 'start'], pos: [cx - 60, 14, 'middle'] };
     Object.keys(GL).forEach(function (g) { svg += '<text x="' + GL[g][0] + '" y="' + GL[g][1] + '" text-anchor="' + GL[g][2] + '" style="font:600 11px var(--mono);fill:var(--faint);letter-spacing:.06em">' + G[g].toUpperCase() + '</text>'; });
-    F.forEach(function (f) { if (DIRECT.indexOf(f.id) < 0) return; svg += '<line x1="' + f.x.toFixed(1) + '" y1="' + f.y.toFixed(1) + '" x2="' + cx + '" y2="' + cy + '" stroke="' + col(f.inM ? f.md : f.d) + '" stroke-opacity="' + (f.inM ? .6 : .18) + '" stroke-width="' + (1 + f.w * 0.6).toFixed(1) + '"/>'; });
+    F.forEach(function (f) { if (DIRECT.indexOf(f.id) < 0) return; var on = f.inM && f.md, sp = on ? Math.max(0.6, 2.6 - Math.min(2, Math.abs(f.mc || 0) * 3)) : 0;
+      svg += '<line' + (on ? ' class="fl" style="animation-duration:' + sp.toFixed(2) + 's"' : '') + ' x1="' + f.x.toFixed(1) + '" y1="' + f.y.toFixed(1) + '" x2="' + cx + '" y2="' + cy + '" stroke="' + col(f.inM ? f.md : f.d) + '" stroke-opacity="' + (f.inM ? .6 : .18) + '" stroke-width="' + (1 + f.w * 0.6).toFixed(1) + '"/>'; });
     CHAIN.forEach(function (c) { var a = BY[c[0]], b = BY[c[1]], dx = b.x - a.x, dy = b.y - a.y, len = Math.sqrt(dx * dx + dy * dy) || 1, rb = RAD(b.w);
-      svg += '<line x1="' + a.x.toFixed(1) + '" y1="' + a.y.toFixed(1) + '" x2="' + (b.x - dx / len * (rb + 3)).toFixed(1) + '" y2="' + (b.y - dy / len * (rb + 3)).toFixed(1) + '" stroke="var(--faint)" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ar)"/>'; });
-    svg += '<circle cx="' + cx + '" cy="' + cy + '" r="46" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/><text x="' + cx + '" y="' + (cy - 3) + '" text-anchor="middle" style="font:700 17px var(--display);fill:var(--ink)">FCPO</text><text class="fcpoLive" x="' + cx + '" y="' + (cy + 15) + '" text-anchor="middle" style="font:600 10.5px var(--mono);fill:var(--muted)">palm oil price</text>';
+      svg += '<line x1="' + a.x.toFixed(1) + '" y1="' + a.y.toFixed(1) + '" x2="' + (b.x - dx / len * (rb + 3)).toFixed(1) + '" y2="' + (b.y - dy / len * (rb + 3)).toFixed(1) + '" class="chl" stroke="var(--faint)" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ar)"/>'; });
+    svg += '<circle class="beat" cx="' + cx + '" cy="' + cy + '" r="46" fill="none" stroke="var(--accent)" stroke-width="3"/><circle class="beat b2" cx="' + cx + '" cy="' + cy + '" r="46" fill="none" stroke="var(--accent)" stroke-width="2"/><circle cx="' + cx + '" cy="' + cy + '" r="46" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/><text x="' + cx + '" y="' + (cy - 3) + '" text-anchor="middle" style="font:700 17px var(--display);fill:var(--ink)">FCPO</text><text class="fcpoLive" x="' + cx + '" y="' + (cy + 15) + '" text-anchor="middle" style="font:600 10.5px var(--mono);fill:var(--muted)">palm oil price</text>';
     F.forEach(function (f) { var r = RAD(f.w), side = f.lp === 'r' ? 1 : f.lp === 'l' ? -1 : 0, ly = side ? f.y + 4 : f.lp === 't' ? f.y - r - 6 : f.y + r + 13, lx = side ? f.x + side * (r + 5) : f.x;
-      svg += '<g class="nd" data-id="' + f.id + '" style="cursor:pointer"><circle cx="' + f.x.toFixed(1) + '" cy="' + f.y.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + col(f.inM ? f.md : f.d) + '" fill-opacity="' + (f.inM ? .95 : f.d == null ? .15 : .32) + '" stroke="' + (f.inM ? 'var(--ink)' : 'var(--panel)') + '" stroke-width="' + (f.inM ? 1.5 : 2) + '"/>' +
+      var hs = f.inM && f.md ? Math.max(1.1, 3.2 - Math.min(2.1, Math.abs(f.mc || 0) * 3.2)) : 0;
+      svg += '<g class="nd" data-id="' + f.id + '" style="cursor:pointer">' + (hs ? '<circle class="halo" cx="' + f.x.toFixed(1) + '" cy="' + f.y.toFixed(1) + '" r="' + (r + 3).toFixed(1) + '" fill="' + col(f.md) + '" style="animation-duration:' + hs.toFixed(2) + 's;animation-delay:-' + ((f.x * 7 + f.y * 3) % 30 / 10).toFixed(1) + 's"/>' : !f.inM && f.d ? '<circle class="halo lo" cx="' + f.x.toFixed(1) + '" cy="' + f.y.toFixed(1) + '" r="' + (r + 2).toFixed(1) + '" fill="' + col(f.d) + '" style="animation-delay:-' + ((f.x * 3 + f.y * 7) % 45 / 10).toFixed(1) + 's"/>' : '') + '<circle cx="' + f.x.toFixed(1) + '" cy="' + f.y.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + col(f.inM ? f.md : f.d) + '" fill-opacity="' + (f.inM ? .95 : f.d == null ? .15 : .32) + '" stroke="' + (f.inM ? 'var(--ink)' : 'var(--panel)') + '" stroke-width="' + (f.inM ? 1.5 : 2) + '"/>' +
         (r >= 9 ? '<text x="' + f.x.toFixed(1) + '" y="' + (f.y + 4).toFixed(1) + '" text-anchor="middle" style="font:700 ' + (r >= 18 ? 13 : 10) + 'px var(--mono);fill:#fff">' + f.w + '</text>' : '') +
         '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="' + (side > 0 ? 'start' : side < 0 ? 'end' : 'middle') + '" style="font:600 11px var(--display);fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3px">' + f.n + '</text></g>'; });
     $('net').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Map of palm oil drivers and how they connect to the FCPO price">' + svg + '</svg>';
