@@ -27,11 +27,13 @@ jobs:
       - run: python scripts/update_us_connections.py
       - name: US model (chance the S&P 500 is higher in 4 weeks)
         run: python scripts/us_model.py || echo "::warning::US model failed; page keeps the last result"
+      - name: Crisis check (warning lights tested since 1990)
+        run: python scripts/us_crisis.py || echo "::warning::Crisis check failed; page keeps the last result"
       - name: Commit if anything changed
         run: |
-          if [ -z "$(git status --porcelain data/us_connections.json data/us_model.json)" ]; then echo "No change."; exit 0; fi
+          if [ -z "$(git status --porcelain data/us_connections.json data/us_model.json data/us_crisis.json)" ]; then echo "No change."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/us_connections.json data/us_model.json
+          git add data/us_connections.json data/us_model.json data/us_crisis.json
           git commit -m "Update US market connections"
           for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; sleep 15; done

@@ -143,6 +143,40 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
 .kp2{grid-template-columns:repeat(2,minmax(0,1fr))}
 #stT td,#stT th{font-size:12px}
 @media (max-width:640px){.two2{grid-template-columns:minmax(0,1fr)}.idxrow{grid-template-columns:1fr 1fr}.lp .px{font-size:24px}}
+#net .fl{stroke-dasharray:7 9;animation:flow 1.6s linear infinite}
+@keyframes flow{to{stroke-dashoffset:32}}
+#net .chl{stroke-dasharray:6 6;animation:drift 3s linear infinite}
+@keyframes drift{to{stroke-dashoffset:-24}}
+#net .halo{transform-box:fill-box;transform-origin:center;opacity:0;animation:glow 2.4s ease-out infinite;pointer-events:none}
+@keyframes glow{0%{opacity:.6;transform:scale(1)}70%{opacity:0;transform:scale(2)}100%{opacity:0;transform:scale(2)}}
+#net .halo.lo{animation:glowlo 4.5s ease-out infinite}
+@keyframes glowlo{0%{opacity:.25;transform:scale(1)}70%{opacity:0;transform:scale(1.6)}100%{opacity:0;transform:scale(1.6)}}
+#net .beat{transform-box:fill-box;transform-origin:center;opacity:0;animation:beat 2.6s ease-out infinite;pointer-events:none}
+#net .beat.b2{animation-delay:.25s}
+@keyframes beat{0%{opacity:.7;transform:scale(1)}60%{opacity:0;transform:scale(1.45)}100%{opacity:0;transform:scale(1.45)}}
+#net .nd:hover .halo{animation-duration:.8s!important}
+/* crisis check */
+.cr-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:stretch}
+.cr-box{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:grid;gap:4px;align-content:start}
+.cr-box .k{font:600 11px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.cr-box .big{font:700 34px/1.05 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.cr-box .big small{font:600 15px var(--display);color:var(--muted)}
+.cr-box .v{font:700 13px var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.cr-lights{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:10px;margin-top:14px}
+.lt{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:4px;background:var(--panel)}
+.lt.on{border-color:color-mix(in srgb,var(--warn) 60%,var(--line));background:color-mix(in srgb,var(--warn) 7%,var(--panel))}
+.lt .hd{display:flex;align-items:center;gap:8px;font:600 13.5px var(--display)}
+.lt .dot{width:11px;height:11px;border-radius:50%;background:var(--line);flex:none;border:1px solid var(--faint)}
+.lt.on .dot{background:var(--warn);border-color:var(--warn);box-shadow:0 0 0 0 var(--warn);animation:lamp 1.6s ease-out infinite}
+@keyframes lamp{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--warn) 70%,transparent)}80%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.lt .st{margin-left:auto;font:700 10.5px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}.lt.on .st{color:var(--warn)}
+.lt .now{font:600 12.5px var(--mono)}
+.lt .how{font-size:12px;color:var(--muted)}
+.lt .hist{font:12px var(--mono);color:var(--ink)}
+.cr-charts svg{width:100%;display:block}
+.cr-tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:12px var(--mono);box-shadow:0 4px 14px rgba(0,0,0,.12);display:none;z-index:5;white-space:nowrap}
+@media (max-width:980px){.cr-top{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){#net .fl,#net .chl,#net .halo,#net .beat,.lt.on .dot{animation:none!important}#net .halo,#net .beat{display:none}}
 </style>
 <script src="../assets/site.js"></script>
 </head>
@@ -190,6 +224,25 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
     <div class="tablewrap"><table id="rotT"></table></div>
   </section>
 </div>
+
+<section class="panel" id="crisis">
+  <div class="ph"><h2>Crisis check: real warning or just noise?</h2><span id="crAsof">–</span></div>
+  <p class="sub" style="margin:0 0 12px">Crash and recession calls are everywhere. This checks the seven warning signs they usually point to, using official data, and tests each one against what actually happened after every month since 1990.</p>
+  <div class="cr-top">
+    <div class="cr-box"><span class="k">Warning lights on now</span><div class="big" id="crN">–</div><span class="v" id="crV">–</span></div>
+    <div class="cr-box"><span class="k">What that meant in the past</span><div id="crRead" style="font-size:14px;line-height:1.5">Loading…</div></div>
+    <div class="cr-box"><span class="k">Recession in 12 months (NY Fed curve model)</span><div class="big" id="crFed">–</div><span class="note" id="crFedT" style="font-size:12px;color:var(--muted)"></span></div>
+  </div>
+  <div class="cr-lights" id="crL"></div>
+  <div class="two" style="margin-top:14px">
+    <div><h3 class="sub2">The lights against the next 12 months</h3><div class="tablewrap"><table id="crB"></table></div>
+      <h3 class="sub2" style="margin-top:14px">Every bear market since 1990: did the lights warn?</h3><div class="tablewrap"><table id="crBear"></table></div></div>
+    <div class="cr-charts" style="position:relative"><h3 class="sub2">S&amp;P 500 and warning lights since 1990</h3><div id="crC1"></div><div id="crC2"></div><div class="cr-tip" id="crTip"></div>
+      <p class="note" style="font-size:12px;color:var(--muted);margin:6px 0 0">Shaded bands are US recessions (NBER). Top: S&amp;P 500 at each month-end, log scale. Bottom: how many of the seven lights were on.</p></div>
+  </div>
+  <p class="read" id="crSo" style="margin-top:12px"></p>
+  <p class="note" style="font-size:12px;color:var(--muted);margin:6px 0 0" id="crSrc"></p>
+</section>
 
 <section class="top">
   <div class="panel">
@@ -374,27 +427,84 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
         x.x = cx + RX[row] * Math.cos(ang); x.y = cy + RY[row] * Math.sin(ang); });
       a0 += span; });
     // factor -> sector links
-    S.forEach(function (s) { FK.forEach(function (k) { var v = s.fx[k]; if (v == null || Math.abs(v) < 0.3) return; svg += '<line x1="' + fpos[k][0].toFixed(1) + '" y1="' + fpos[k][1].toFixed(1) + '" x2="' + s.x.toFixed(1) + '" y2="' + s.y.toFixed(1) + '" stroke="' + (v > 0 ? 'var(--long)' : 'var(--short)') + '" stroke-opacity=".35" stroke-width="' + (Math.abs(v) * 4).toFixed(1) + '"/>'; }); });
+    S.forEach(function (s) { FK.forEach(function (k) { var v = s.fx[k]; if (v == null || Math.abs(v) < 0.3) return; svg += '<line x1="' + fpos[k][0].toFixed(1) + '" y1="' + fpos[k][1].toFixed(1) + '" x2="' + s.x.toFixed(1) + '" y2="' + s.y.toFixed(1) + '" stroke="' + (v > 0 ? 'var(--long)' : 'var(--short)') + '" stroke-opacity=".35" stroke-width="' + (Math.abs(v) * 4).toFixed(1) + '" class="chl"/>'; }); });
     // sector -> index links and stock clusters
     S.forEach(function (s) { var mem = D.stocks.filter(function (x) { return x.sec === s.sec; }), sm = mem.reduce(function (a, x) { return a + x.w * (MOVE[x.s] || 0); }, 0) / s.w;
-      svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + s.x.toFixed(1) + '" y2="' + s.y.toFixed(1) + '" stroke="' + col(sm) + '" stroke-opacity=".55" stroke-width="' + (1 + s.w / 3).toFixed(1) + '"/>';
+      var fsp = Math.max(0.6, 2.6 - Math.min(2, Math.abs(sm || 0) * 120));
+      svg += '<line class="fl" style="animation-duration:' + fsp.toFixed(2) + 's" x1="' + cx + '" y1="' + cy + '" x2="' + s.x.toFixed(1) + '" y2="' + s.y.toFixed(1) + '" stroke="' + col(sm) + '" stroke-opacity=".55" stroke-width="' + (1 + s.w / 3).toFixed(1) + '"/>';
       mem.forEach(function (x) { svg += '<line x1="' + s.x.toFixed(1) + '" y1="' + s.y.toFixed(1) + '" x2="' + x.x.toFixed(1) + '" y2="' + x.y.toFixed(1) + '" stroke="var(--line)" stroke-width="1"/>'; });
       nodes[s.sec] = s; });
     S.forEach(function (s) { D.stocks.filter(function (x) { return x.sec === s.sec; }).forEach(function (x) { var r = 3 + Math.sqrt(x.w) * 5.2, m = MOVE[x.s];
-      svg += '<g class="nd" data-s="' + x.s + '" style="cursor:pointer"><circle cx="' + x.x.toFixed(1) + '" cy="' + x.y.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + col(m) + '" stroke="var(--panel)" stroke-width="1.5"/>' + (r >= 11 ? '<text x="' + x.x.toFixed(1) + '" y="' + (x.y + 3.5).toFixed(1) + '" text-anchor="middle" style="font:700 ' + (r >= 16 ? 10.5 : 9) + 'px var(--mono);fill:#fff">' + x.s + '</text>' : '') + '</g>'; }); });
+      var am = Math.abs(m || 0), hs = am >= 0.01 ? Math.max(0.9, 3 - Math.min(2.1, am * 50)) : 0;
+      svg += '<g class="nd" data-s="' + x.s + '" style="cursor:pointer">' + (hs ? '<circle class="halo" cx="' + x.x.toFixed(1) + '" cy="' + x.y.toFixed(1) + '" r="' + (r + 2).toFixed(1) + '" fill="' + (m >= 0 ? 'var(--long)' : 'var(--short)') + '" style="animation-duration:' + hs.toFixed(2) + 's;animation-delay:-' + ((x.x * 7 + x.y * 3) % 30 / 10).toFixed(1) + 's"/>' : (m != null ? '<circle class="halo lo" cx="' + x.x.toFixed(1) + '" cy="' + x.y.toFixed(1) + '" r="' + (r + 1).toFixed(1) + '" fill="' + col(m) + '" style="animation-delay:-' + ((x.x * 3 + x.y * 7) % 45 / 10).toFixed(1) + 's"/>' : '')) + '<circle cx="' + x.x.toFixed(1) + '" cy="' + x.y.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + col(m) + '" stroke="var(--panel)" stroke-width="1.5"/>' + (r >= 11 ? '<text x="' + x.x.toFixed(1) + '" y="' + (x.y + 3.5).toFixed(1) + '" text-anchor="middle" style="font:700 ' + (r >= 16 ? 10.5 : 9) + 'px var(--mono);fill:#fff">' + x.s + '</text>' : '') + '</g>'; }); });
     S.forEach(function (s) { var r = 9 + Math.sqrt(s.w) * 2.4, sm = D.stocks.filter(function (x) { return x.sec === s.sec; }).reduce(function (a, x) { return a + x.w * (MOVE[x.s] || 0); }, 0) / s.w;
       svg += '<g class="sc" data-sec="' + s.sec + '" style="cursor:pointer"><circle cx="' + s.x.toFixed(1) + '" cy="' + s.y.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="var(--panel)" stroke="' + col(sm) + '" stroke-width="3"/><text x="' + s.x.toFixed(1) + '" y="' + (s.y + 4).toFixed(1) + '" text-anchor="middle" style="font:700 10px var(--mono);fill:var(--ink)">' + nf(s.w, 0) + '%</text>' +
         '<text x="' + s.x.toFixed(1) + '" y="' + (s.y - r - 5).toFixed(1) + '" text-anchor="middle" style="font:700 11.5px var(--display);fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3px">' + SHORT[s.sec] + '</text></g>'; });
     FK.forEach(function (k) { var f = D.factors[k], p = fpos[k];
       svg += '<g class="fc" data-f="' + k + '" style="cursor:pointer"><rect x="' + (p[0] - 48).toFixed(1) + '" y="' + (p[1] - 15).toFixed(1) + '" width="96" height="30" rx="7" fill="var(--panel-2)" stroke="var(--line)"/><text x="' + p[0].toFixed(1) + '" y="' + (p[1] - 1).toFixed(1) + '" text-anchor="middle" style="font:700 11px var(--display);fill:var(--ink)">' + FN[k] + '</text><text x="' + p[0].toFixed(1) + '" y="' + (p[1] + 11).toFixed(1) + '" text-anchor="middle" style="font:500 9.5px var(--mono);fill:var(--muted)">' + (f.pts ? sg(f.d1, 2) + ' pt' : pcs(f.d1, 1)) + ' (close)</text></g>'; });
     var spx = (L && L.idx && L.idx.spx) ? L.idx.spx.pct / 100 : D.index.spx.d1;
-    svg += '<circle cx="' + cx + '" cy="' + cy + '" r="52" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/><text x="' + cx + '" y="' + (cy - 6) + '" text-anchor="middle" style="font:700 15px var(--display);fill:var(--ink)">S&amp;P 500</text><text x="' + cx + '" y="' + (cy + 12) + '" text-anchor="middle" style="font:700 12px var(--mono);fill:' + (spx >= 0 ? 'var(--long)' : 'var(--short)') + '">' + pcs(spx, 2) + '</text><text x="' + cx + '" y="' + (cy + 27) + '" text-anchor="middle" style="font:500 9.5px var(--mono);fill:var(--muted)">and Nasdaq-100</text>';
+    var bc = spx >= 0 ? 'var(--long)' : 'var(--short)', bd = LIVEON ? '1.3s' : '2.6s';
+    svg += '<circle class="beat" style="animation-duration:' + bd + '" cx="' + cx + '" cy="' + cy + '" r="52" fill="none" stroke="' + bc + '" stroke-width="3"/><circle class="beat b2" style="animation-duration:' + bd + '" cx="' + cx + '" cy="' + cy + '" r="52" fill="none" stroke="' + bc + '" stroke-width="2"/><circle cx="' + cx + '" cy="' + cy + '" r="52" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/><text x="' + cx + '" y="' + (cy - 6) + '" text-anchor="middle" style="font:700 15px var(--display);fill:var(--ink)">S&amp;P 500</text><text x="' + cx + '" y="' + (cy + 12) + '" text-anchor="middle" style="font:700 12px var(--mono);fill:' + (spx >= 0 ? 'var(--long)' : 'var(--short)') + '">' + pcs(spx, 2) + '</text><text x="' + cx + '" y="' + (cy + 27) + '" text-anchor="middle" style="font:500 9.5px var(--mono);fill:var(--muted)">and Nasdaq-100</text>';
     $('net').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Map of the 100 largest US stocks by sector, linked to the index and to macro factors">' + svg + '</svg>';
     var info = $('netInfo'), BYS = {}; D.stocks.forEach(function (x) { BYS[x.s] = x; });
     $('net').querySelectorAll('.nd').forEach(function (g) { var x = BYS[g.dataset.s]; var show = function () { var m = MOVE[x.s]; info.innerHTML = '<b>' + x.s + '</b> ' + x.n + ' · ' + x.sec + ' · ' + (x.sp && x.ndx ? 'S&amp;P 500 and Nasdaq-100' : x.sp ? 'S&amp;P 500' : 'Nasdaq-100') + '<br>Weight ' + nf(x.w, 2) + '% ($' + nf(x.cap) + 'B) · today <b class="' + (m >= 0 ? 'up' : 'dn') + '">' + pcs(m, 2) + '</b> = ' + sg((m || 0) * x.w * 100, 1) + ' bp of the 100 · 1 month ' + pcs(x.m1) + ' · this year ' + pcs(x.ytd) + '<br>Beta to the S&amp;P 500 ' + nf(x.betaSpx, 2) + ', correlation ' + cm(x.corrSpx) + '. With the factors: ' + Object.keys(x.fx).map(function (k) { return FN[k] + ' ' + cm(x.fx[k]); }).join(', ') + '.'; }; g.addEventListener('pointerenter', show); g.addEventListener('click', show); });
     $('net').querySelectorAll('.sc').forEach(function (g) { var s = D.sectors.filter(function (q) { return q.sec === g.dataset.sec; })[0]; var show = function () { var mem = D.stocks.filter(function (x) { return x.sec === s.sec; }); info.innerHTML = '<b>' + s.sec + '</b>: ' + s.n + ' of the 100, ' + nf(s.w, 1) + '% of their value, beta ' + nf(s.betaSpx, 2) + '.<br>Biggest: ' + mem.slice(0, 5).map(function (x) { return x.s + ' ' + pcs(MOVE[x.s], 1); }).join(', ') + '.<br>With the factors: ' + Object.keys(s.fx).map(function (k) { return FN[k] + ' ' + cm(s.fx[k]); }).join(', ') + '.'; }; g.addEventListener('pointerenter', show); g.addEventListener('click', show); });
     $('net').querySelectorAll('.fc').forEach(function (g) { var k = g.dataset.f, f = D.factors[k]; var show = function () { var S2 = D.sectors.slice().sort(function (a, b) { return (b.fx[k] || 0) - (a.fx[k] || 0); }); info.innerHTML = '<b>' + f.n + '</b>: ' + (f.pts ? nf(f.last, 2) + ', ' + sg(f.d1, 2) + ' points at the close' : nf(f.last, 2) + ', ' + pcs(f.d1, 2) + ' at the close') + '. Correlation with the S&amp;P 500 ' + cm(f.corrSpx) + ', Nasdaq-100 ' + cm(f.corrNdx) + '.<br>Moves most with: ' + S2.slice(0, 2).map(function (s) { return SHORT[s.sec] + ' ' + cm(s.fx[k]); }).join(', ') + ' · most against: ' + S2.slice(-2).reverse().map(function (s) { return SHORT[s.sec] + ' ' + cm(s.fx[k]); }).join(', ') + '.'; }; g.addEventListener('pointerenter', show); g.addEventListener('click', show); });
   }
+  // ---------- crisis check ----------
+  J('../data/us_crisis.json').then(function (C) {
+    if (!C) { $('crRead').textContent = 'Crisis data is not available yet.'; return; }
+    var p0 = function (x) { return x == null ? '–' : Math.round(x * 100) + '%'; }, ym = function (m) { return MON[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4); };
+    var n = C.now.n, B = C.base, bk = C.buckets.filter(function (b) { return n >= b.lo && n <= b.hi; })[0];
+    var verdict = n >= 4 ? ['Warning', 'var(--short)'] : n >= 2 ? ['Watch', 'var(--warn)'] : ['Calm', 'var(--long)'];
+    $('crAsof').textContent = 'data to ' + ym(C.asof) + ' · S&P ' + ds(C.now.spxDay);
+    $('crN').innerHTML = n + ' <small>of 7</small>'; $('crV').textContent = verdict[0]; $('crV').style.color = verdict[1];
+    $('crRead').innerHTML = 'In months with <b>' + bk.label + '</b> on, the S&amp;P 500 fell <b>20% or more</b> within the next year <b>' + p0(bk.fall20) + '</b> of the time, and a US recession followed <b>' + p0(bk.rec12) + '</b> of the time. Across all months since 1990 the rates were ' + p0(B.fall20) + ' and ' + p0(B.rec12) + '. So today\u2019s risk is <b>' + (bk.fall20 < B.fall20 * 0.8 ? 'below' : bk.fall20 > B.fall20 * 1.25 ? 'above' : 'about') + ' normal</b>.';
+    $('crFed').textContent = p0(C.now.nyfed);
+    $('crFedT').textContent = 'From the gap between 10-year and 3-month Treasury yields (' + (C.now.vals.curve >= 0 ? '+' : '−') + nf(Math.abs(C.now.vals.curve), 2) + ' points now' + (C.now.curveLastInv ? '; last inverted ' + ds(C.now.curveLastInv) : '') + '). The New York Fed\u2019s published formula.';
+    var V = C.now.vals, NOW = {
+      curve: 'Gap now ' + sg(V.curve, 2) + ' pts' + (C.now.curveLastInv ? ' · last below zero ' + ds(C.now.curveLastInv) : ''),
+      sahm: 'Sahm reading ' + nf(V.sahm, 2) + ' (light at 0.50)',
+      credit: 'Baa spread ' + nf(V.baa, 2) + ' pts, 12-month low ' + nf(V.baa_lo, 2),
+      nfci: 'NFCI ' + sg(V.nfci, 2) + ' (light above 0)',
+      vix: 'VIX ' + nf(V.vix, 1) + ' this month (light above 25)',
+      trend: 'S&P ' + nf(C.now.spx, 0) + ' vs 10-month average ' + nf(V.spx_ma10, 0),
+      claims: 'Claims ' + nf(V.claims4 / 1000, 0) + 'k vs 12-month low ' + nf(V.claims_lo / 1000, 0) + 'k' };
+    $('crL').innerHTML = C.lights.map(function (l) { var on = l.on === true;
+      return '<div class="lt' + (on ? ' on' : '') + '"><div class="hd"><span class="dot"></span>' + l.name + '<span class="st">' + (l.on == null ? 'no data' : on ? 'on' : 'off') + '</span></div><div class="now">' + NOW[l.id] + '</div><div class="how">' + l.how + '</div>' +
+        '<div class="hist">When on: 20% fall ' + p0(l.when_on.fall20) + ', recession ' + p0(l.when_on.rec12) + ' · when off: ' + p0(l.when_off.fall20) + ', ' + p0(l.when_off.rec12) + '</div></div>'; }).join('');
+    $('crB').innerHTML = '<tr><th>Lights on</th><th>Months</th><th>Fell 10%+</th><th>Fell 20%+</th><th>Recession</th><th>Avg worst fall</th></tr>' + C.buckets.map(function (b) {
+      return '<tr' + (b === bk ? ' style="font-weight:700;background:var(--chip)"' : '') + '><td>' + b.label + (b === bk ? ' ← now' : '') + '</td><td>' + b.months + '</td><td>' + p0(b.fall10) + '</td><td>' + p0(b.fall20) + '</td><td>' + p0(b.rec12) + '</td><td class="dn">' + pcs(b.avgWorst, 0) + '</td></tr>'; }).join('') +
+      '<tr><td>Any month</td><td>' + B.months + '</td><td>' + p0(B.fall10) + '</td><td>' + p0(B.fall20) + '</td><td>' + p0(B.rec12) + '</td><td></td></tr>';
+    $('crBear').innerHTML = '<tr><th>Top</th><th>Fall</th><th>Lights at the top</th><th>Most in 6 months before</th><th>4+ lights first</th></tr>' + C.bears.map(function (b) {
+      return '<tr><td>' + ds(b.peak) + '</td><td class="dn">' + pcs(b.depth, 0) + '</td><td>' + b.litAtPeak + '</td><td>' + b.maxLit6mBefore + (b.curveBefore ? ' (curve on)' : '') + '</td><td>' + (b.litFirst4 ? ym(b.litFirst4) : 'never') + '</td></tr>'; }).join('');
+    var early = C.bears.filter(function (b) { return b.curveBefore; }).length, four = C.bears.filter(function (b) { return b.maxLit6mBefore >= 4; }).length;
+    var fa = C.episodes.filter(function (e) { return !e.ongoing && e.worst != null && e.worst > -0.1 && !e.rec12; });
+    $('crSo').innerHTML = '<b>So, is a crisis coming?</b> ' + (n >= 4 ? 'Several independent warning signs are on at once. That has been a real signal: half the time a bear market or recession followed.' : n >= 2 ? 'Some warning signs are on. That raises the odds, but most such months passed without a crash.' : 'The evidence does not back the doom talk right now. Most of the warning signs that came before past crises are off.') +
+      ' Be clear on the limits: ' + (four ? 'only ' + four + ' of the ' + C.bears.length : 'none of the ' + C.bears.length) + ' bear markets since 1990 had 4 or more lights on before the top. The lights mostly confirm trouble once it has started, and sudden shocks (2020) give no warning at all. The yield curve is the one sign that tends to come early: it had been inverted in the 18 months before ' + early + ' of the ' + C.bears.length + ' tops. But its lead time ranges from months to two years, and its long 2022–24 inversion has not been followed by a recession so far. ' + (fa.length ? 'False alarms happen too: 4+ lights in ' + fa.map(function (e) { return ym(e.from); }).join(' and ') + ' led to neither. ' : '') +
+      'Use this to judge whether a crash call has evidence behind it, not to time the market.';
+    $('crSrc').textContent = 'Data: ' + C.source + '. Each month is scored only on data available by then (the Sahm rule uses the month before). The last 12 months are not scored yet. Updated ' + C.updated + '. Not financial advice.';
+    // charts: S&P (log) on top, lights below, shared x, recessions shaded
+    var H = C.hist, N = H.length, W = 640, Lp = 46, Rp = 8, X = function (i) { return Lp + i / (N - 1) * (W - Lp - Rp); };
+    var shade = function (top, h) { var o = '', st = null; H.forEach(function (r, i) { if (r[3] === 1 && st == null) st = i; if ((r[3] !== 1 || i === N - 1) && st != null) { o += '<rect x="' + X(st).toFixed(1) + '" y="' + top + '" width="' + Math.max(2, X(i) - X(st)).toFixed(1) + '" height="' + h + '" fill="var(--flat)" fill-opacity=".18"/>'; st = null; } }); return o; };
+    var yrs = function (y0, h) { var o = ''; H.forEach(function (r, i) { if (r[0].slice(5) === '01' && +r[0].slice(0, 4) % 5 === 0) o += '<line x1="' + X(i).toFixed(1) + '" x2="' + X(i).toFixed(1) + '" y1="' + y0 + '" y2="' + (y0 + h) + '" stroke="var(--line)"/><text x="' + X(i).toFixed(1) + '" y="' + (y0 + h + 13) + '" text-anchor="middle" style="font:10.5px var(--mono);fill:var(--muted)">' + r[0].slice(0, 4) + '</text>'; }); return o; };
+    var lg = H.map(function (r) { return Math.log(r[1]); }), lo = Math.min.apply(null, lg), hi = Math.max.apply(null, lg), Y1 = function (v) { return 8 + (1 - (v - lo) / (hi - lo)) * 150; };
+    var ticks = [500, 1000, 2000, 4000, 8000].filter(function (t) { var l = Math.log(t); return l >= lo - 0.05 && l <= hi + 0.05; });
+    $('crC1').innerHTML = '<svg viewBox="0 0 ' + W + ' 180" role="img" aria-label="S&P 500 monthly since 1990, log scale">' + shade(4, 158) + yrs(4, 158) + ticks.map(function (t) { return '<text x="' + (Lp - 6) + '" y="' + (Y1(Math.log(t)) + 4).toFixed(1) + '" text-anchor="end" style="font:10.5px var(--mono);fill:var(--muted)">' + nf(t) + '</text>'; }).join('') +
+      '<path d="' + H.map(function (r, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y1(lg[i]).toFixed(1); }).join('') + '" fill="none" stroke="var(--long)" stroke-width="2"/><rect class="hit" x="' + Lp + '" y="0" width="' + (W - Lp - Rp) + '" height="180" fill="transparent"/><line class="xh" y1="4" y2="162" stroke="var(--ink)" stroke-opacity=".4" style="display:none"/></svg>';
+    var Y2 = function (v) { return 8 + (1 - v / 7) * 90; };
+    $('crC2').innerHTML = '<svg viewBox="0 0 ' + W + ' 122" role="img" aria-label="Number of warning lights on each month since 1990">' + shade(4, 94) + '<line x1="' + Lp + '" x2="' + (W - Rp) + '" y1="' + Y2(4) + '" y2="' + Y2(4) + '" stroke="var(--short)" stroke-dasharray="3 3" stroke-opacity=".7"/><text x="' + (W - Rp) + '" y="' + (Y2(4) - 3) + '" text-anchor="end" style="font:10px var(--mono);fill:var(--short)">4 = warning</text>' +
+      [2, 4, 6].map(function (t) { return '<text x="' + (Lp - 6) + '" y="' + (Y2(t) + 4) + '" text-anchor="end" style="font:10.5px var(--mono);fill:var(--muted)">' + t + '</text>'; }).join('') + yrs(4, 94) +
+      H.map(function (r, i) { var h = r[2] / 7 * 90; return h ? '<rect x="' + (X(i) - 0.9).toFixed(1) + '" y="' + (98 - h).toFixed(1) + '" width="1.8" height="' + h.toFixed(1) + '" fill="' + (r[2] >= 4 ? 'var(--short)' : r[2] >= 2 ? 'var(--warn)' : 'var(--flat)') + '"/>' : ''; }).join('') +
+      '<rect class="hit" x="' + Lp + '" y="0" width="' + (W - Lp - Rp) + '" height="122" fill="transparent"/><line class="xh" y1="4" y2="98" stroke="var(--ink)" stroke-opacity=".4" style="display:none"/></svg>';
+    var tip = $('crTip'), wrap = tip.parentNode;
+    var move = function (e) { var sv = e.currentTarget.ownerSVGElement || e.currentTarget, bx = sv.getBoundingClientRect(), fx = (e.clientX - bx.left) / bx.width * W, i = Math.max(0, Math.min(N - 1, Math.round((fx - Lp) / (W - Lp - Rp) * (N - 1)))), r = H[i];
+      wrap.querySelectorAll('.xh').forEach(function (l) { l.setAttribute('x1', X(i)); l.setAttribute('x2', X(i)); l.style.display = ''; });
+      tip.innerHTML = '<b>' + ym(r[0]) + '</b><br>S&amp;P ' + nf(r[1]) + '<br>' + r[2] + ' of 7 lights' + (r[3] === 1 ? '<br>in recession' : ''); tip.style.display = 'block';
+      var wb = wrap.getBoundingClientRect(); tip.style.left = Math.max(0, Math.min(e.clientX - wb.left + 12, wb.width - tip.offsetWidth)) + 'px'; tip.style.top = (e.clientY - wb.top + 12) + 'px'; };
+    var out = function () { tip.style.display = 'none'; wrap.querySelectorAll('.xh').forEach(function (l) { l.style.display = 'none'; }); };
+    wrap.querySelectorAll('.hit').forEach(function (h) { h.addEventListener('pointermove', move); h.addEventListener('pointerleave', out); });
+  });
 })();
 </script>
 </body>
