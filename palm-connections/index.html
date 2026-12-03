@@ -158,6 +158,11 @@ details.evl{margin-top:10px}details.evl summary{cursor:pointer;font:600 12.5px v
 @keyframes glowlo{0%{opacity:.3;transform:scale(1)}70%{opacity:0;transform:scale(1.6)}100%{opacity:0;transform:scale(1.6)}}
 #net .nd:hover .halo{animation-duration:.8s!important}
 @media (prefers-reduced-motion:reduce){#net .fl,#net .chl,#net .halo,#net .beat,.ring,.live-dot{animation:none!important}#net .halo,#net .beat{display:none}}
+.vt{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;margin-left:10px;vertical-align:middle}
+.vt button{font:700 11px var(--mono);letter-spacing:.06em;padding:4px 10px;border:0;background:transparent;color:var(--muted);cursor:pointer}
+.vt button.on{background:var(--accent);color:#fff}
+.vt button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#net3{height:clamp(420px,72vh,700px);margin-top:6px}
 </style>
 <script src="../assets/site.js"></script>
 </head>
@@ -206,9 +211,10 @@ details.evl{margin-top:10px}details.evl summary{cursor:pointer;font:600 12.5px v
     <p class="note" id="modelNote" style="margin:10px 0 0">Loading the model…</p>
   </div>
   <div class="panel">
-    <div class="ph"><h2>How the drivers connect</h2><span>hover or tap a driver</span></div>
+    <div class="ph"><h2>How the drivers connect</h2><span>hover or tap a driver<span class="vt" role="group" aria-label="Map view"><button type="button" data-v="2d" class="on" aria-pressed="true">2D</button><button type="button" data-v="3d" aria-pressed="false">3D</button></span></span></div>
     <div class="legend"><span><i style="background:var(--long)"></i>model: pushing up</span><span><i style="background:var(--short)"></i>model: pushing down</span><span><i style="background:var(--flat)"></i>neutral</span><span style="opacity:.6"><i style="background:var(--faint)"></i>faded = not in the model (rule reading)</span><span><i class="d" style="color:var(--faint)"></i>feeds another driver</span><span>bigger circle = bigger effect</span><span><i style="background:none;border:2px solid var(--long);height:10px;width:10px;border-radius:50%"></i>ring = moving FCPO today</span><span>flowing line = model input feeding FCPO · glow = model driver, faster = stronger push · faint glow = rule reading</span></div>
     <div class="chart" id="net"></div>
+    <div id="net3" style="display:none"></div>
     <div class="read" id="netInfo">Bigger circle = bigger effect on the palm price (its weight; the number inside). Line width shows the same; its colour shows where it points today. Dashed lines show one driver feeding another, for example El Niño → output → stocks → price.</div>
   </div>
 </section>
@@ -681,6 +687,37 @@ details.evl{margin-top:10px}details.evl summary{cursor:pointer;font:600 12.5px v
       setTimeout(function () { evMark([b.dataset.id], false); }, 2500); }); });
   });
 
+
+  // ---- 2D / 3D switch ----
+  var H3 = null;
+  function view(v) {
+    document.querySelectorAll('.vt button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); b.setAttribute('aria-pressed', b.dataset.v === v); });
+    var on3 = v === '3d';
+    $('net').style.display = on3 ? 'none' : ''; $('net3').style.display = on3 ? '' : 'none';
+    if (H3) { H3.destroy(); H3 = null; }
+    if (on3) { var cfg = holoCfg(); if (!cfg) return;
+      var go = function () { H3 = window.Holo3D.mount($('net3'), cfg); };
+      if (window.Holo3D) go(); else { var sc = document.createElement('script'); sc.src = '../assets/holo3d.js'; sc.onload = go; document.head.appendChild(sc); } }
+    try { localStorage.setItem('bw-net-view', v); } catch (e) {}
+  }
+  document.querySelectorAll('.vt button').forEach(function (b) { b.addEventListener('click', function () { view(b.dataset.v); }); });
+  function pickNode(sel) { var g = $('net').querySelector(sel); if (g) g.dispatchEvent(new Event('click')); }
+  function holoCfg() {
+    var cx = 500, cy = 360, clamp = function (v, a) { return Math.max(-a, Math.min(a, v)); }, nodes = [], links = [];
+    F.forEach(function (f) { if (f.x == null) return;
+      var push = f.inM ? (f.mc || 0) : 0, dir = f.inM ? f.md : f.d;
+      nodes.push({ id: f.id, x: f.x - cx, z: f.y - cy, h: f.inM ? clamp(push * 32, 24) : clamp((f.d || 0) * f.w * 1.1, 12), r: RAD(f.w),
+        color: dir > 0 ? 'up' : dir < 0 ? 'down' : 'flat', label: f.n, big: f.inM || f.w >= 3, pulse: f.inM ? Math.min(1, Math.abs(push) * 1.6 + 0.2) : 0,
+        note: 'weight ' + f.w + (f.inM ? ' · model push ' + (push >= 0 ? '+' : '−') + Math.abs(push).toFixed(2) : ' · rule: ' + (f.d > 0 ? 'bullish' : f.d < 0 ? 'bearish' : 'neutral')) });
+    });
+    F.forEach(function (f) { if (DIRECT.indexOf(f.id) < 0) return; var dir = f.inM ? f.md : f.d;
+      links.push({ a: f.id, b: 'center', color: dir > 0 ? 'up' : dir < 0 ? 'down' : 'flat', op: f.inM ? 0.55 : 0.18, flow: !!f.inM, speed: 0.25 + Math.min(0.9, Math.abs(f.mc || 0) * 1.5), count: 3, size: 1.6 }); });
+    CHAIN.forEach(function (c) { links.push({ a: c[0], b: c[1], color: 'cyan', op: 0.22, flow: true, speed: 0.18, count: 1, size: 1 }); });
+    var lv = LIVE && LIVE.items && LIVE.items.fcpo;
+    return { nodes: nodes, links: links, onPick: function (id) { pickNode('.nd[data-id="' + id + '"]'); },
+      center: { label: 'FCPO', sub: lv ? 'RM' + nf(lv.last) + ' ' + (lv.chg >= 0 ? '+' : '−') + nf(Math.abs(lv.chg)) : '', color: lv ? (lv.chg >= 0 ? 'up' : 'down') : 'cyan',
+        fast: lv ? (Date.now() - Date.parse(LIVE.myt.replace(' ', 'T') + ':00+08:00')) / 6e4 < 25 : false } };
+  }
   live(); setInterval(live, 120000);
 
   function barsChart(host, lags) {

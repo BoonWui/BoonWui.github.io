@@ -180,6 +180,11 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
 .ewd{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 70px;gap:8px;align-items:center;font:12.5px var(--mono);padding:4px 0;border-bottom:1px solid var(--line)}
 .ewd .bar{height:6px;border-radius:3px}
 .ewd em{font-style:normal;text-align:right}
+.vt{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;margin-left:10px;vertical-align:middle}
+.vt button{font:700 11px var(--mono);letter-spacing:.06em;padding:4px 10px;border:0;background:transparent;color:var(--muted);cursor:pointer}
+.vt button.on{background:var(--accent);color:#fff}
+.vt button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#net3{height:clamp(420px,72vh,700px);margin-top:6px}
 </style>
 <script src="../assets/site.js"></script>
 </head>
@@ -273,9 +278,10 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
     <p class="note" style="margin:10px 0 0">Bars: each sector’s share of the 100 stocks’ value, and its move today (blue up, red down).</p>
   </div>
   <div class="panel">
-    <div class="ph"><h2>How it connects</h2><span>hover or tap a circle</span></div>
+    <div class="ph"><h2>How it connects</h2><span>hover or tap a circle<span class="vt" role="group" aria-label="Map view"><button type="button" data-v="2d" class="on" aria-pressed="true">2D</button><button type="button" data-v="3d" aria-pressed="false">3D</button></span></span></div>
     <div class="legend"><span><i style="background:var(--long)"></i>up today</span><span><i style="background:var(--short)"></i>down today</span><span>bigger circle = bigger weight</span><span><i style="background:var(--long);height:2px"></i>/<i style="background:var(--short);height:2px"></i> factor moves with / against the sector</span></div>
     <div class="chart" id="net"></div>
+    <div id="net3" style="display:none"></div>
     <div class="read" id="netInfo">Stocks sit around their sector; sectors around the index. The outer ring holds the macro factors: a blue line means that sector tends to rise when the factor rises, red means it tends to fall; thicker = stronger (correlation of daily moves over the last year).</div>
   </div>
 </section>
@@ -329,7 +335,7 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
   var cm = function (v) { return v == null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2); };
   var SHORT = { 'Information Technology': 'Tech', 'Communication Services': 'Comm services', 'Consumer Discretionary': 'Consumer discr.', 'Consumer Staples': 'Staples', 'Health Care': 'Health care', 'Financials': 'Financials', 'Industrials': 'Industrials', 'Energy': 'Energy', 'Materials': 'Materials', 'Utilities': 'Utilities', 'Real Estate': 'Real estate', 'Other': 'Other' };
   var FN = { '^TNX': '10y yield', 'DX-Y.NYB': 'Dollar', 'CL=F': 'Oil', 'GC=F': 'Gold', '^VIX': 'VIX', 'HYG': 'Credit' };
-  var MODEL = null, D, L, MOVE = {}, LIVEON = false, FILTER = 'all';
+  var MODEL = null, D, L, MOVE = {}, LIVEON = false, FILTER = 'all', NETD = null;
 
   Promise.all([J('../data/us_connections.json'), J('../data/us_live.json?t=' + Date.now()), J('../data/us_model.json')]).then(function (A) {
     D = A[0]; L = A[1]; MODEL = A[2]; if (!D) { $('upd').textContent = 'DATA ERROR'; return; }
@@ -466,12 +472,48 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
     var spx = (L && L.idx && L.idx.spx) ? L.idx.spx.pct / 100 : D.index.spx.d1;
     var bc = spx >= 0 ? 'var(--long)' : 'var(--short)', bd = LIVEON ? '1.3s' : '2.6s';
     svg += '<circle class="beat" style="animation-duration:' + bd + '" cx="' + cx + '" cy="' + cy + '" r="52" fill="none" stroke="' + bc + '" stroke-width="3"/><circle class="beat b2" style="animation-duration:' + bd + '" cx="' + cx + '" cy="' + cy + '" r="52" fill="none" stroke="' + bc + '" stroke-width="2"/><circle cx="' + cx + '" cy="' + cy + '" r="52" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/><text x="' + cx + '" y="' + (cy - 6) + '" text-anchor="middle" style="font:700 15px var(--display);fill:var(--ink)">S&amp;P 500</text><text x="' + cx + '" y="' + (cy + 12) + '" text-anchor="middle" style="font:700 12px var(--mono);fill:' + (spx >= 0 ? 'var(--long)' : 'var(--short)') + '">' + pcs(spx, 2) + '</text><text x="' + cx + '" y="' + (cy + 27) + '" text-anchor="middle" style="font:500 9.5px var(--mono);fill:var(--muted)">and Nasdaq-100</text>';
+    NETD = { S: S, fpos: fpos, FK: FK, spx: spx };
     $('net').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Map of the 100 largest US stocks by sector, linked to the index and to macro factors">' + svg + '</svg>';
     var info = $('netInfo'), BYS = {}; D.stocks.forEach(function (x) { BYS[x.s] = x; });
     $('net').querySelectorAll('.nd').forEach(function (g) { var x = BYS[g.dataset.s]; var show = function () { var m = MOVE[x.s]; info.innerHTML = '<b>' + x.s + '</b> ' + x.n + ' · ' + x.sec + ' · ' + (x.sp && x.ndx ? 'S&amp;P 500 and Nasdaq-100' : x.sp ? 'S&amp;P 500' : 'Nasdaq-100') + '<br>Weight ' + nf(x.w, 2) + '% ($' + nf(x.cap) + 'B) · today <b class="' + (m >= 0 ? 'up' : 'dn') + '">' + pcs(m, 2) + '</b> = ' + sg((m || 0) * x.w * 100, 1) + ' bp of the 100 · 1 month ' + pcs(x.m1) + ' · this year ' + pcs(x.ytd) + '<br>Beta to the S&amp;P 500 ' + nf(x.betaSpx, 2) + ', correlation ' + cm(x.corrSpx) + '. With the factors: ' + Object.keys(x.fx).map(function (k) { return FN[k] + ' ' + cm(x.fx[k]); }).join(', ') + '.'; }; g.addEventListener('pointerenter', show); g.addEventListener('click', show); });
     $('net').querySelectorAll('.sc').forEach(function (g) { var s = D.sectors.filter(function (q) { return q.sec === g.dataset.sec; })[0]; var show = function () { var mem = D.stocks.filter(function (x) { return x.sec === s.sec; }); info.innerHTML = '<b>' + s.sec + '</b>: ' + s.n + ' of the 100, ' + nf(s.w, 1) + '% of their value, beta ' + nf(s.betaSpx, 2) + '.<br>Biggest: ' + mem.slice(0, 5).map(function (x) { return x.s + ' ' + pcs(MOVE[x.s], 1); }).join(', ') + '.<br>With the factors: ' + Object.keys(s.fx).map(function (k) { return FN[k] + ' ' + cm(s.fx[k]); }).join(', ') + '.'; }; g.addEventListener('pointerenter', show); g.addEventListener('click', show); });
     $('net').querySelectorAll('.fc').forEach(function (g) { var k = g.dataset.f, f = D.factors[k]; var show = function () { var S2 = D.sectors.slice().sort(function (a, b) { return (b.fx[k] || 0) - (a.fx[k] || 0); }); info.innerHTML = '<b>' + f.n + '</b>: ' + (f.pts ? nf(f.last, 2) + ', ' + sg(f.d1, 2) + ' points at the close' : nf(f.last, 2) + ', ' + pcs(f.d1, 2) + ' at the close') + '. Correlation with the S&amp;P 500 ' + cm(f.corrSpx) + ', Nasdaq-100 ' + cm(f.corrNdx) + '.<br>Moves most with: ' + S2.slice(0, 2).map(function (s) { return SHORT[s.sec] + ' ' + cm(s.fx[k]); }).join(', ') + ' · most against: ' + S2.slice(-2).reverse().map(function (s) { return SHORT[s.sec] + ' ' + cm(s.fx[k]); }).join(', ') + '.'; }; g.addEventListener('pointerenter', show); g.addEventListener('click', show); });
   }
+
+  // ---- 2D / 3D switch ----
+  var H3 = null;
+  function view(v) {
+    document.querySelectorAll('.vt button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); b.setAttribute('aria-pressed', b.dataset.v === v); });
+    var on3 = v === '3d';
+    $('net').style.display = on3 ? 'none' : ''; $('net3').style.display = on3 ? '' : 'none';
+    if (H3) { H3.destroy(); H3 = null; }
+    if (on3) { var cfg = holoCfg(); if (!cfg) return;
+      var go = function () { H3 = window.Holo3D.mount($('net3'), cfg); };
+      if (window.Holo3D) go(); else { var sc = document.createElement('script'); sc.src = '../assets/holo3d.js'; sc.onload = go; document.head.appendChild(sc); } }
+    try { localStorage.setItem('bw-net-view', v); } catch (e) {}
+  }
+  document.querySelectorAll('.vt button').forEach(function (b) { b.addEventListener('click', function () { view(b.dataset.v); }); });
+  function pickNode(sel) { var g = $('net').querySelector(sel); if (g) g.dispatchEvent(new Event('click')); }
+  function holoCfg() {
+    if (!NETD || !D) return null;
+    var cx = 500, cy = 380, clamp = function (v, a) { return Math.max(-a, Math.min(a, v)); }, nodes = [], links = [];
+    var dirc = function (m) { return m == null ? 'flat' : m > 0 ? 'up' : m < 0 ? 'down' : 'flat'; };
+    NETD.S.forEach(function (sx) { var mem = D.stocks.filter(function (x) { return x.sec === sx.sec; }), sm = mem.reduce(function (a, x) { return a + x.w * (MOVE[x.s] || 0); }, 0) / sx.w;
+      nodes.push({ id: 'sec:' + sx.sec, x: (sx.x - cx) * 0.8, z: (sx.y - cy) * 0.8, h: clamp(sm * 100 * 5, 18), r: 9 + Math.sqrt(sx.w) * 2.4, color: dirc(sm), label: SHORT[sx.sec], big: true, pulse: Math.min(1, Math.abs(sm) * 60), note: nf(sx.w, 1) + '% of the 100 · today ' + pcs(sm, 2) });
+      links.push({ a: 'sec:' + sx.sec, b: 'center', color: dirc(sm), op: 0.5, flow: true, speed: 0.25 + Math.min(1, Math.abs(sm) * 50), count: 3, size: 1.7 });
+      mem.forEach(function (x) { var m = MOVE[x.s];
+        nodes.push({ id: 's:' + x.s, x: (x.x - cx) * 0.8, z: (x.y - cy) * 0.8, h: clamp((m || 0) * 100 * 4, 22), r: 3 + Math.sqrt(x.w) * 5.2, color: dirc(m), label: x.s, big: x.w >= 1.5 || Math.abs(m || 0) >= 0.03,
+          pulse: Math.abs(m || 0) >= 0.01 ? Math.min(1, Math.abs(m) * 40) : 0, note: x.n + ' · today ' + pcs(m, 2) + ' · weight ' + nf(x.w, 2) + '%' });
+        links.push({ a: 's:' + x.s, b: 'sec:' + sx.sec, color: dirc(m), op: 0.16 }); });
+      NETD.FK.forEach(function (k) { var v = sx.fx[k]; if (v == null || Math.abs(v) < 0.3) return; links.push({ a: 'f:' + k, b: 'sec:' + sx.sec, color: v > 0 ? 'up' : 'down', op: 0.28, flow: true, speed: 0.15, count: 1, size: 1 }); });
+    });
+    NETD.FK.forEach(function (k) { var p = NETD.fpos[k], f = D.factors[k];
+      nodes.push({ id: 'f:' + k, x: (p[0] - cx) * 0.8, z: (p[1] - cy) * 0.8, h: 16, r: 7, color: 'cyan', label: FN[k], big: true, pulse: 0.15, note: f.n + ' · ' + (f.pts ? sg(f.d1, 2) + ' pt' : pcs(f.d1, 1)) + ' at the close' }); });
+    return { nodes: nodes, links: links,
+      onPick: function (id) { var t = id.split(':'), k = t.slice(1).join(':'); pickNode(t[0] === 's' ? '.nd[data-s="' + k + '"]' : t[0] === 'sec' ? '.sc[data-sec="' + k + '"]' : '.fc[data-f="' + k + '"]'); },
+      center: { label: 'S&P 500', sub: pcs(NETD.spx, 2) + (LIVEON ? ' · LIVE' : ''), color: NETD.spx >= 0 ? 'up' : 'down', fast: LIVEON } };
+  }
+
   // ---------- crisis check ----------
   J('../data/us_crisis.json').then(function (C) {
     if (!C) { $('crRead').textContent = 'Crisis data is not available yet.'; return; }
