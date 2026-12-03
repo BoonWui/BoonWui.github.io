@@ -356,7 +356,21 @@
    "slot": "2026-12-03 10:30 UTC",
    "cron": "30 10,13 * * 1-5",
    "ok": true
+  },
+  {
+   "at": "2026-12-03 12:52 UTC",
+   "workflow": "update-bmd-fcpo.yml",
+   "slot": "2026-12-03 10:50 UTC",
+   "cron": "50 10,14 * * 1-5",
+   "ok": true
+  },
+  {
+   "at": "2026-12-03 12:52 UTC",
+   "workflow": "update-palm-notes.yml",
+   "slot": "2026-12-03 11:30 UTC",
+   "cron": "30 11 * * 1-5",
+   "ok": true
   }
  ],
- "updated": "2026-12-03 11:52 UTC"
+ "updated": "2026-12-03 12:52 UTC"
 }
