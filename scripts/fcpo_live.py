@@ -114,8 +114,7 @@ def round_once():
         sys.path.insert(0, str(ROOT / "scripts"))
         import alerts
         mv = sorted((v for k, v in items.items() if k != "fcpo"), key=lambda v: -abs(v["pct"]))[:4]
-        alerts.fcpo_move(f, "Biggest moves alongside it: " + ", ".join(f"{v['name']} {v['pct']:+.1f}%" for v in mv) + ".
-")
+        alerts.fcpo_move(f, "Biggest moves alongside it: " + ", ".join(f"{v['name']} {v['pct']:+.1f}%" for v in mv) + ".")
     except Exception as e:
         print("alert failed:", e)
     save(f"FCPO live {now:%H:%M} MYT")
