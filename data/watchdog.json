@@ -279,7 +279,21 @@
    "slot": "2026-12-03 00:07 UTC",
    "cron": "7 */2 * * *",
    "ok": true
+  },
+  {
+   "at": "2026-12-03 02:52 UTC",
+   "workflow": "health-check.yml",
+   "slot": "2026-12-03 01:00 UTC",
+   "cron": "0 1 * * *",
+   "ok": true
+  },
+  {
+   "at": "2026-12-03 02:52 UTC",
+   "workflow": "update-market-signals.yml",
+   "slot": "2026-12-03 00:40 UTC",
+   "cron": "40 0 * * *",
+   "ok": true
   }
  ],
- "updated": "2026-12-03 01:52 UTC"
+ "updated": "2026-12-03 02:52 UTC"
 }
