@@ -462,6 +462,8 @@ def surveys():
             have[k] = r
         elif r.get("t") and not have[k].get("t"):   # a tonnage flash beats a percent-only mention
             have[k].update(r)
+    # a reading cannot be published before its period ends (catches a month misread from the article text)
+    have = {k: r for k, r in have.items() if f'{r["ym"]}-{r["d1"]:02d}' <= r["pub"]}
     log = sorted(have.values(), key=lambda r: (r["ym"], r["d1"], r["kind"], r["who"]))[-120:]
     SURVEY_LOG.write_text(json.dumps(log, indent=0, ensure_ascii=False), encoding="utf-8")
     return log[-24:]

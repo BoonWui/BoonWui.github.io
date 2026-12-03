@@ -131,6 +131,20 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
 @keyframes pulse{50%{opacity:.25}}
 .ring{fill:none;stroke-width:3;animation:pulse 1.4s infinite}
 @media (max-width:980px){.livebar{grid-template-columns:minmax(0,1fr)}.mv{grid-template-columns:minmax(0,1fr) 60px 80px}.mv .bar{display:none}}
+#events .evg{display:grid;gap:8px}
+.ev{display:grid;grid-template-columns:118px minmax(0,1fr) auto;gap:12px;align-items:start;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.ev.big{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 5%,var(--panel))}
+.ev .dt{font:700 13px var(--mono);line-height:1.35}.ev .dt small{display:block;font:600 11px var(--mono);color:var(--muted)}
+.ev .cd{display:inline-block;margin-top:4px;font:700 10.5px var(--mono);letter-spacing:.04em;text-transform:uppercase;padding:2px 6px;border-radius:4px;background:var(--chip);color:var(--ink)}
+.ev .cd.now{background:var(--accent);color:#fff}
+.ev .tt{font:600 14px var(--display)}.ev .tx{font-size:12.5px;color:var(--muted);margin-top:2px}.ev .tx a{color:var(--accent)}
+.ev .cf{font:600 10px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+.evd{font:600 11px var(--mono);padding:2px 7px;margin:5px 4px 0 0;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);cursor:pointer}
+.evd:hover,.evd:focus-visible{border-color:var(--accent);color:var(--accent)}
+#evLater .ev{padding:7px 10px}#evLater .ev .tx{display:none}
+details.evl{margin-top:10px}details.evl summary{cursor:pointer;font:600 12.5px var(--mono);color:var(--muted);padding:4px 0}
+#net .nd.evhl circle{stroke:var(--warn)!important;stroke-width:4!important}
+@media (max-width:640px){.ev{grid-template-columns:72px minmax(0,1fr)}.ev .cf{grid-column:2}}
 </style>
 <script src="../assets/site.js"></script>
 </head>
@@ -158,6 +172,14 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
     <p class="note" style="margin:4px 0 0">Highlighted rows are pushing FCPO the same way it is moving; the matching drivers get a pulsing ring on the map below. A weaker ringgit lifts FCPO (it is priced in ringgit); a weaker yuan or rupiah weighs on it. Live prices every 10 minutes during Bursa hours (Sina Finance).</p>
   </div>
 </section>
+
+<section class="panel" id="events">
+  <div class="ph"><h2>Coming up: events that move palm</h2><span id="evT">next 7 days · Malaysia time</span></div>
+  <div class="evg" id="evNext"><p class="note">Working out the dates…</p></div>
+  <details class="evl"><summary id="evLaterT">Later</summary><div class="evg" id="evLater"></div></details>
+  <p class="note" style="margin:10px 0 0">Hover over an event to light up the drivers it hits on the map below, or tap a driver's name to jump to it. <b>Fixed date</b> means the publisher has announced it. <b>Usual date</b> and <b>By rule</b> follow the publisher's regular pattern, moved for weekends and holidays. <b>Estimate</b> means there is no set date. Times are Malaysia time, and US reports arrive overnight.</p>
+</section>
+
 <section class="top">
   <div class="panel">
     <div class="ph"><h2>FCPO Model: next 4 weeks</h2><span id="asof">–</span></div>
@@ -564,6 +586,86 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
       if (push * dir > 0) nd.today = (it.pct >= 0 ? '+' : '−') + nf(Math.abs(it.pct), 2) + '% today, helping FCPO\u2019s move'; });
     var ft = sv.querySelector('.fcpoLive'); if (ft) ft.textContent = 'RM' + nf(f.last) + ' ' + (f.chg >= 0 ? '+' : '−') + nf(Math.abs(f.chg));
   }
+  // ---- coming up: scheduled events and the drivers they hit ----
+  var EV_HOL = { '2026-12-25': 'Christmas', '2027-01-01': 'New Year; Dalian also closed' };   // Bursa closed
+  var US_HOL = { '2026-12-25': 1, '2027-01-01': 1, '2027-01-18': 1, '2027-02-15': 1 };
+  var WASDE = { '2026-12-10': 1, '2027-01-12': 0 };   // 1 = date published by USDA, 0 = expected
+  var MN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  function evList(X) {
+    var MS = 864e5, n8 = new Date(Date.now() + 8 * 3600e3), t0 = Date.UTC(n8.getUTCFullYear(), n8.getUTCMonth(), n8.getUTCDate()), end = t0 + 35 * MS;
+    var iso = function (t) { return new Date(t).toISOString().slice(0, 10); }, wd = function (t) { return new Date(t).getUTCDay(); };
+    var wk = function (t) { return wd(t) % 6 !== 0; }, myW = function (t) { return wk(t) && !EV_HOL[iso(t)]; }, usW = function (t) { return wk(t) && !US_HOL[iso(t)]; };
+    var fwd = function (t, ok) { while (!ok(t)) t += MS; return t; }, back = function (t, ok) { while (!ok(t)) t -= MS; return t; };
+    var day = function (t) { return DOW[wd(t)] + ' ' + new Date(t).getUTCDate() + ' ' + MON[new Date(t).getUTCMonth()]; };
+    var out = [], add = function (t, o) { if (t >= t0 && t <= end) { o.t = t; out.push(o); } };
+    for (var k = -1; k <= 2; k++) {
+      var y = n8.getUTCFullYear(), m = n8.getUTCMonth() + k, D = (function (y, m) { return function (d) { return Date.UTC(y, m, d); }; })(y, m);
+      var mi = new Date(D(1)).getUTCMonth(), mn = MN[mi], pn = MN[(mi + 11) % 12], nx = MN[(mi + 1) % 12], last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+      var nym = new Date(Date.UTC(y, m + 1, 1)).toISOString().slice(0, 7);
+      add(fwd(D(10), myW), { big: 1, cf: 'Usual date', tm: 'around 12:30', ttl: 'MPOB ' + pn + ' supply & demand', ids: ['stk', 'stkz', 'prd', 'exp', 'now', 'val'],
+        tx: 'Malaysian stocks, output and exports for ' + pn + '. The biggest scheduled event for FCPO. <a href="../mpob-nowcast/">Our nowcast</a> · <a href="../mpob-event-study/">How FCPO moved on past MPOB days</a>' });
+      [10, 15, 20, 25, last].forEach(function (d) {
+        add(fwd(D(d), wk), { cf: 'Usual date', ttl: 'Cargo surveyors: ' + mn + ' 1–' + d + ' exports' + (d === last ? ' (full month)' : ''), ids: ['srv', 'exp', 'prd'],
+          tx: 'ITS and AmSpec export estimates; SPPOMA production estimates come out around the same days.' + (X.srvLast ? ' Last: ' + X.srvLast + '.' : '') });
+      });
+      add(back(D(15), myW), { cf: 'By rule', ttl: 'FCPO ' + mn.slice(0, 3) + ' contract expires', ids: ['crv', 'mom', 'tech'],
+        tx: 'Last trading day of the spot month. Positions roll into later months and the front of the forward curve can jump. <a href="../bmd-fcpo/">Bursa FCPO</a>' });
+      add(fwd(D(15), myW), { cf: 'Estimate', ttl: 'India ' + pn + ' veg oil imports (SEA)', ids: ['ind', 'trd', 'inds', 'incif'],
+        tx: 'The Solvent Extractors\u2019 Association usually publishes between the 13th and 16th. <a href="../india-imports/">India imports</a>' });
+      var nopa = fwd(D(15), usW);
+      add(nopa + MS, { cf: 'Usual date', tm: '01:00 (noon New York, ' + day(nopa) + ')', ttl: 'US soybean crush (NOPA), ' + pn, ids: ['crush', 'soy'],
+        tx: 'How many soybeans US crushers processed, and their soybean oil stocks.' });
+      add(fwd(D(16), myW), { cf: 'Estimate', ttl: 'Malaysia export duty for ' + nx, ids: ['myd', 'ref'],
+        tx: 'Malaysia sets next month\u2019s CPO reference price and export duty around the middle of the month. <a href="../refining-margins/">Refining margins</a>' });
+      var fc = (X.idf || []).filter(function (r) { return r.m === nym; })[0];
+      add(back(D(last), myW), { big: 1, cf: 'Estimate', ttl: 'Indonesia reference price & levy for ' + nx, ids: ['lev', 'idpx', 'idgap'],
+        tx: 'Indonesia\u2019s Trade Ministry sets next month\u2019s CPO reference price, export tax and levy near the end of the month.' + (fc ? ' Our forecast: <b>$' + nf(fc.est) + '/t</b> (likely $' + nf(fc.lo) + '–' + nf(fc.hi) + '), tax plus levy about $' + nf(fc.total) + '/t.' : '') + ' <a href="../indonesia-export-tax/">Indonesia export tax</a>' });
+      var thu = D(1 + (4 - wd(D(1)) + 7) % 7) + 7 * MS;
+      add(thu, { cf: 'By rule', tm: '22:00 (9 am New York)', ttl: 'NOAA El Niño update', ids: ['oni', 'rain', 'wxf'],
+        tx: 'The monthly ENSO outlook, published on the second Thursday. El Niño dries out Malaysia and Indonesia and cuts output 6 to 12 months later.' });
+    }
+    Object.keys(WASDE).forEach(function (d) { var t = Date.parse(d);
+      add(t + MS, { big: 1, cf: WASDE[d] ? 'Fixed date' : 'Expected', tm: '01:00 (noon New York, ' + day(t) + ')', ttl: 'USDA WASDE', ids: ['wstu', 'chimp', 'soy'],
+        tx: 'USDA\u2019s world supply and demand report, including palm oil, soybean oil and China\u2019s imports.' + (WASDE[d] ? '' : ' USDA has not published its ' + d.slice(0, 4) + ' dates yet.') }); });
+    for (var t = t0 - 3 * MS; t <= end; t += MS) if (wd(t) === 5) { var r = t; while (!usW(r)) r += MS;
+      add(r + MS, { cf: 'By rule', tm: '04:30 (3:30 pm New York, ' + day(r) + ')', ttl: 'CFTC positions report', ids: ['cft', 'soy'],
+        tx: 'What US funds hold in soybean oil, as of Tuesday. <a href="../cftc-positions/">CFTC positions</a>' }); }
+    Object.keys(EV_HOL).forEach(function (d) { add(Date.parse(d), { cf: 'Fixed date', ttl: 'Bursa closed (' + EV_HOL[d] + ')', ids: [], tx: 'No FCPO trading; prices catch up with Dalian and CBOT on the next day.' }); });
+    if (X.gapki) { var g = X.gapki.t + 35 * MS; if (g < t0) g = t0;
+      add(g, { cf: 'Estimate', ttl: 'GAPKI Indonesia ' + X.gapki.next + ' data', ids: ['idn', 'idp', 'idd'],
+        tx: 'No set date. The last one (' + X.gapki.prev + ' data) came out on ' + ds(X.gapki.d) + (g === t0 ? '; the next is due any day.' : '.') + ' <a href="../indonesia/">Indonesia</a>' }); }
+    out.sort(function (a, b) { return a.t - b.t || (b.big || 0) - (a.big || 0); });
+    return { t0: t0, list: out, day: day };
+  }
+  function evRow(e, E) {
+    var d = Math.round((e.t - E.t0) / 864e5), cd = d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : 'In ' + d + ' days';
+    var chips = e.ids.filter(function (i) { return BY[i]; }).map(function (i) { return '<button class="evd" type="button" data-id="' + i + '">' + BY[i].n + '</button>'; }).join('');
+    return '<div class="ev' + (e.big ? ' big' : '') + '" data-ids="' + e.ids.join(' ') + '"><div class="dt">' + E.day(e.t) + (e.tm ? '<small>' + e.tm + '</small>' : '') + '<span class="cd' + (d <= 1 ? ' now' : '') + '">' + cd + '</span></div>' +
+      '<div><div class="tt">' + e.ttl + '</div><div class="tx">' + e.tx + '</div>' + (chips ? '<div>' + chips + '</div>' : '') + '</div><div class="cf">' + e.cf + '</div></div>';
+  }
+  function evMark(ids, on) { ids.forEach(function (i) { var g = $('net').querySelector('.nd[data-id="' + i + '"]'); if (g) g.classList.toggle('evhl', on); }); }
+  Promise.all([J('../data/palm_surveys_log.json'), J('../data/indonesia_ref_forecast.json'),
+    fetch('../data/gapki_indonesia.csv', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; })]).then(function (a) {
+    var X = {};
+    if (a[0] && a[0].length) { var ex = a[0].filter(function (r) { return r.kind === 'exports' && r.chg != null; }), top = ex.reduce(function (b, r) { var k = r.ym + '-' + ('0' + r.d1).slice(-2); return k > b ? k : b; }, '');
+      var lastR = ex.filter(function (r) { return r.ym + '-' + ('0' + r.d1).slice(-2) === top; });
+      if (lastR.length) X.srvLast = lastR.map(function (r) { return r.who + ' ' + (r.chg >= 0 ? '+' : '−') + nf(Math.abs(r.chg * 100), 1) + '%'; }).join(', ') + ' for ' + MN[+top.slice(5, 7) - 1].slice(0, 3) + ' ' + lastR[0].d0 + '–' + lastR[0].d1 + ' vs the month before'; }
+    if (a[1] && a[1].forecast) X.idf = a[1].forecast;
+    var rows = (a[2] || '').trim().split('\n').filter(function (l) { return /^\d{4}-\d{2},/.test(l); }), lr = rows[rows.length - 1], mm = lr && lr.match(/\/news\/(\d{4})\/(\d{2})\/(\d{2})\//);
+    if (mm) { var ym = lr.slice(0, 7), nm = new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7), 1)); X.gapki = { d: mm[1] + '-' + mm[2] + '-' + mm[3], t: Date.UTC(+mm[1], +mm[2] - 1, +mm[3]), prev: MN[+ym.slice(5, 7) - 1], next: MN[nm.getUTCMonth()] }; }
+    var E = evList(X), wk = E.list.filter(function (e) { return e.t <= E.t0 + 7 * 864e5; }), later = E.list.filter(function (e) { return e.t > E.t0 + 7 * 864e5; });
+    $('evNext').innerHTML = wk.map(function (e) { return evRow(e, E); }).join('') || '<p class="note">Nothing scheduled in the next 7 days.</p>';
+    $('evLater').innerHTML = later.map(function (e) { return evRow(e, E); }).join('');
+    $('evLaterT').textContent = 'Later: ' + later.length + ' more in the next 5 weeks';
+    $('events').querySelectorAll('.ev').forEach(function (r) { var ids = r.dataset.ids ? r.dataset.ids.split(' ') : [];
+      r.addEventListener('pointerenter', function () { evMark(ids, true); }); r.addEventListener('pointerleave', function () { evMark(ids, false); }); });
+    $('events').querySelectorAll('.evd').forEach(function (b) { b.addEventListener('click', function () {
+      var g = $('net').querySelector('.nd[data-id="' + b.dataset.id + '"]'); if (!g) return;
+      $('net').scrollIntoView({ behavior: 'smooth', block: 'center' }); g.dispatchEvent(new Event('click')); evMark([b.dataset.id], true);
+      setTimeout(function () { evMark([b.dataset.id], false); }, 2500); }); });
+  });
+
   live(); setInterval(live, 120000);
 
   function barsChart(host, lags) {
