@@ -370,7 +370,35 @@
    "slot": "2026-12-03 11:30 UTC",
    "cron": "30 11 * * 1-5",
    "ok": true
+  },
+  {
+   "at": "2026-12-03 14:52 UTC",
+   "workflow": "update-dce-positions.yml",
+   "slot": "2026-12-03 13:30 UTC",
+   "cron": "30 10,13 * * 1-5",
+   "ok": true
+  },
+  {
+   "at": "2026-12-03 14:52 UTC",
+   "workflow": "update-sea-daily.yml",
+   "slot": "2026-12-03 13:30 UTC",
+   "cron": "30 7,13 * * 1-6",
+   "ok": true
+  },
+  {
+   "at": "2026-12-03 14:52 UTC",
+   "workflow": "update-stock-odds.yml",
+   "slot": "2026-12-03 12:50 UTC",
+   "cron": "50 12 * * 1-5",
+   "ok": true
+  },
+  {
+   "at": "2026-12-03 14:52 UTC",
+   "workflow": "update-us-live.yml",
+   "slot": "2026-12-03 13:25 UTC",
+   "cron": "25 13 * * 1-5",
+   "ok": true
   }
  ],
- "updated": "2026-12-03 12:52 UTC"
+ "updated": "2026-12-03 14:52 UTC"
 }
