@@ -282,7 +282,7 @@
   function add() {
     if (document.getElementById('bw-disclaimer')) return;
     var txt = (document.body.innerText || '').toLowerCase();
-    if (txt.indexOf('not financial advice') >= 0) return;
+    if (txt.indexOf('disclaimer') >= 0) return;   // the page has its own disclaimer section; a passing 'not financial advice' is not enough
     var f = document.createElement('footer');
     f.id = 'bw-disclaimer';
     f.setAttribute('role', 'contentinfo');
