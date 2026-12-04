@@ -1,0 +1,35 @@
+name: Update crypto connections
+
+# The 40 largest coins, their links to Bitcoin and the markets, Bitcoin's falls from its record (scripts/update_crypto_connections.py).
+on:
+  schedule:
+    - cron: "15 0 * * *"    # daily, 08:15 Malaysia time
+    - cron: "15 12 * * *"   # and 20:15 Malaysia time
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: crypto-connections
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install requests pandas numpy yfinance
+      - run: python scripts/update_crypto_connections.py
+      - name: Commit if anything changed
+        run: |
+          if [ -z "$(git status --porcelain data/crypto_connections.json)" ]; then echo "No change."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/crypto_connections.json
+          git commit -m "Update crypto connections"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; sleep 15; done

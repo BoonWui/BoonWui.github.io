@@ -175,6 +175,7 @@
     <div class="markets conn2">
       <a class="mk" href="palm-connections/"><span class="k">Palm oil · 52 drivers · live FCPO</span><span class="v" style="font-size:20px">Palm Oil Connections</span><span class="s" id="cnPalm">FCPO Model, driver map, why FCPO is moving today</span></a>
       <a class="mk" href="us-connections/"><span class="k">US stocks · top 100 · live indices</span><span class="v" style="font-size:20px">US Market Connections</span><span class="s" id="cnUs">S&amp;P 500 and Nasdaq-100: weights, who moves the market, sectors, earnings</span></a>
+      <a class="mk" href="crypto-connections/"><span class="k">Crypto · top 40 coins · live 24/7</span><span class="v" style="font-size:20px">Crypto Connections</span><span class="s" id="cnCr">Bitcoin and the top 40 coins: links, falls from the record, fear and greed</span></a>
     </div>
   </section>
 
@@ -387,6 +388,13 @@
           <p>The 100 largest stocks in the S&amp;P 500 and Nasdaq-100: how much each weighs, which ones are moving the market today, a map of stocks, sectors and macro factors (yields, dollar, oil, gold, VIX, credit), and how they move together.</p>
           <div class="tags"><span>Top 100</span><span>Live</span><span>Correlations</span></div>
           <div class="acts"><a class="go" href="us-connections/">Open</a></div></div>
+      </article>
+      <article class="card" data-cat="dashboards">
+        <a class="thumb" href="crypto-connections/" tabindex="-1" aria-hidden="true"><img src="assets/thumbs/crypto-connections.jpg" alt="" loading="lazy" width="800" height="500"><span class="badge live">Live 24/7</span></a>
+        <div class="body"><span class="cat">Live dashboard</span><h3><a href="crypto-connections/">Crypto Connections</a></h3>
+          <p>The 40 largest crypto coins: how closely each follows Bitcoin, whether Bitcoin trades like tech stocks or gold, how far each coin is from its record, Fear &amp; Greed, stablecoin flows, and today’s fall against every Bitcoin crash since 2014.</p>
+          <div class="tags"><span>Top 40</span><span>Live</span><span>Crash history</span></div>
+          <div class="acts"><a class="go" href="crypto-connections/">Open</a></div></div>
       </article>
       <article class="card" data-cat="dashboards">
         <a class="thumb" href="bursa-monitor/" tabindex="-1" aria-hidden="true"><img src="assets/thumbs/bursa-monitor.jpg" alt="" loading="lazy" width="800" height="500"><span class="badge live">Updates in Bursa hours</span></a>
@@ -840,6 +848,9 @@ vs <u>buy-and-hold</u></span><span class="badge">Python</span></a>
     set('cnPalm', 'FCPO RM' + Math.round(f.last).toLocaleString('en') + ' ' + (f.chg >= 0 ? '+' : '\u2212') + Math.abs(Math.round(f.chg)) + ' (' + sg(f.pct, 1) + '%) · ' + f.date, f.chg >= 0 ? 'up' : 'dn'); }).catch(function () {});
   fetch('data/us_live.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (L) { if (!L || !L.idx || !L.idx.spx) return; var x = L.idx.spx, n = L.idx.ndx;
     set('cnUs', 'S&P 500 ' + x.last.toLocaleString('en', { maximumFractionDigits: 0 }) + ' (' + sg(x.pct, 2) + '%)' + (n ? ' · Nasdaq-100 ' + sg(n.pct, 2) + '%' : ''), x.pct >= 0 ? 'up' : 'dn'); }).catch(function () {});
+
+  fetch('https://data-api.binance.vision/api/v3/ticker/24hr?symbol=BTCUSDT').then(function (r) { return r.ok ? r.json() : null; }).then(function (t) { if (!t) return; var p = +t.priceChangePercent;
+    set('cnCr', 'Bitcoin $' + Math.round(+t.lastPrice).toLocaleString('en') + ' (' + sg(p, 2) + '% in 24h)', p >= 0 ? 'up' : 'dn'); }).catch(function () {});
 
   // ---------- live market strip ----------
   function lastOf(arr) { for (var i = arr.length - 1; i >= 0; i--) if (arr[i] != null) return i; return -1; }
