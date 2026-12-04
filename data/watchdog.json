@@ -1,34 +1,6 @@
 {
  "restarts": [
   {
-   "at": "2026-12-02 17:52 UTC",
-   "workflow": "cloudflare-deploy.yml",
-   "slot": "2026-12-02 16:07 UTC",
-   "cron": "7 */2 * * *",
-   "ok": true
-  },
-  {
-   "at": "2026-12-02 19:52 UTC",
-   "workflow": "cloudflare-deploy.yml",
-   "slot": "2026-12-02 18:07 UTC",
-   "cron": "7 */2 * * *",
-   "ok": true
-  },
-  {
-   "at": "2026-12-02 21:52 UTC",
-   "workflow": "cloudflare-deploy.yml",
-   "slot": "2026-12-02 20:07 UTC",
-   "cron": "7 */2 * * *",
-   "ok": true
-  },
-  {
-   "at": "2026-12-02 22:52 UTC",
-   "workflow": "update-us-connections.yml",
-   "slot": "2026-12-02 21:30 UTC",
-   "cron": "30 21 * * 1-5",
-   "ok": true
-  },
-  {
    "at": "2026-12-02 23:52 UTC",
    "workflow": "cloudflare-deploy.yml",
    "slot": "2026-12-02 22:07 UTC",
@@ -419,7 +391,35 @@
    "slot": "2026-12-04 13:25 UTC",
    "cron": "25 13 * * 1-5",
    "ok": true
+  },
+  {
+   "at": "2026-12-04 17:52 UTC",
+   "workflow": "cloudflare-deploy.yml",
+   "slot": "2026-12-04 16:07 UTC",
+   "cron": "7 */2 * * *",
+   "ok": true
+  },
+  {
+   "at": "2026-12-04 17:52 UTC",
+   "workflow": "update-bmd-fcpo.yml",
+   "slot": "2026-12-04 14:50 UTC",
+   "cron": "50 10,14 * * 1-5",
+   "ok": true
+  },
+  {
+   "at": "2026-12-04 17:52 UTC",
+   "workflow": "update-palm-notes.yml",
+   "slot": "2026-12-04 15:10 UTC",
+   "cron": "10 15 * * 1-5",
+   "ok": true
+  },
+  {
+   "at": "2026-12-04 17:52 UTC",
+   "workflow": "update-putwrite.yml",
+   "slot": "2026-12-04 14:45 UTC",
+   "cron": "45 14 * * 1-5",
+   "ok": true
   }
  ],
- "updated": "2026-12-04 14:52 UTC"
+ "updated": "2026-12-04 17:52 UTC"
 }
