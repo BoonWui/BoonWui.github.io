@@ -113,7 +113,6 @@
       ['palm-oil-tools/', 'Palm Oil Price Tools', 'Convert RM, US$, units and terms'],
       ['monte-carlo/', 'Monte Carlo Simulator', 'Simulated price paths'],
       ['market-simulator/', 'Market Simulator', 'Practise trading in the browser'],
-      ['ta-chart/', 'Technical Analysis Chart', 'Top 100 S&P / Nasdaq stocks: RSI, MACD, stack any indicator on another'],
       ['backtester/', 'Strategy Backtester', 'Test a trading rule on history'],
       ['strategy-lab/', 'Strategy Test Lab', '38 methods, 60-method guide, overfitting tests'],
       ['crypto-vol-desk/', 'Crypto Vol Desk', '15-min crypto odds: HAR vol, Student-t, paper bot'],
