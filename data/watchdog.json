@@ -1,13 +1,6 @@
 {
  "restarts": [
   {
-   "at": "2026-12-02 08:55 UTC",
-   "workflow": "update-us-live.yml",
-   "slot": "2026-12-01 13:25 UTC",
-   "cron": "25 13 * * 1-5",
-   "ok": true
-  },
-  {
    "at": "2026-12-02 11:52 UTC",
    "workflow": "cloudflare-deploy.yml",
    "slot": "2026-12-02 10:07 UTC",
@@ -419,7 +412,14 @@
    "slot": "2026-12-03 23:30 UTC",
    "cron": "30 23 * * 1-5",
    "ok": true
+  },
+  {
+   "at": "2026-12-04 01:52 UTC",
+   "workflow": "cloudflare-deploy.yml",
+   "slot": "2026-12-04 00:07 UTC",
+   "cron": "7 */2 * * *",
+   "ok": true
   }
  ],
- "updated": "2026-12-04 00:52 UTC"
+ "updated": "2026-12-04 01:52 UTC"
 }
