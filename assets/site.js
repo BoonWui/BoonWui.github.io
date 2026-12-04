@@ -126,7 +126,6 @@
       ['bursa-monitor/', 'Bursa Malaysia Monitor', 'KLCI and about 50 large companies'],
       ['sp500-monitor/', 'S&P 500 Monitor', 'The index and its biggest companies'],
       ['us-connections/', 'US Market Connections', 'Top 100 S&P 500 / Nasdaq stocks: weights, links, who moves the market'],
-      ['crypto-connections/', 'Crypto Connections', 'Top 40 coins: links to Bitcoin and markets, falls from the record, live 24/7'],
       ['screener/', 'Stock Screener', 'Filter stocks by valuation and trend'],
       ['mpob-event-study/', 'MPOB Day Event Study', 'Plantation stocks around MPOB reports'],
       ['ai-brokerage/', 'Quorvia AI Brokerage', 'An AI brokerage desk on FCPO, simulated'],
