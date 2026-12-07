@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-04 22:29 UTC",
+ "updated": "2026-12-07 14:20 UTC",
  "month": "2026-11",
  "prevMonth": "2026-10",
  "fcpo": {
@@ -11,14 +11,6 @@
   "prevMyr": 4666,
   "prevUsd": 1143.3,
   "last": 4265
- },
- "wbPalm": {
-  "est": 1045,
-  "lo": 1014,
-  "hi": 1077,
-  "prev": 1120.0,
-  "checkedMonths": 36,
-  "errPct": 2.3
  },
  "exports": {
   "flashes": [
