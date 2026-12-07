@@ -2,13 +2,6 @@
  "restarts": [
   {
    "at": "2026-12-04 00:52 UTC",
-   "workflow": "update-stock-bot.yml",
-   "slot": "2026-12-03 23:30 UTC",
-   "cron": "30 23 * * 1-5",
-   "ok": true
-  },
-  {
-   "at": "2026-12-04 00:52 UTC",
    "workflow": "update-us-connections.yml",
    "slot": "2026-12-03 23:30 UTC",
    "cron": "30 23 * * 1-5",
@@ -419,7 +412,14 @@
    "slot": "2026-12-07 00:40 UTC",
    "cron": "40 0 * * *",
    "ok": true
+  },
+  {
+   "at": "2026-12-07 03:52 UTC",
+   "workflow": "update-fcpo-live.yml",
+   "slot": "2026-12-07 02:20 UTC",
+   "cron": "20 2 * * 1-5",
+   "ok": true
   }
  ],
- "updated": "2026-12-07 02:52 UTC"
+ "updated": "2026-12-07 03:52 UTC"
 }
