@@ -6,5 +6,8 @@
   "ITS:2026-12:31"
  ],
  "mpob": "2026-10",
- "model_zone": "neutral"
+ "model_zone": "neutral",
+ "fcpo_moves": [
+  "2026-12-07:down"
+ ]
 }
