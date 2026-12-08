@@ -2,13 +2,6 @@
  "restarts": [
   {
    "at": "2026-12-04 22:52 UTC",
-   "workflow": "update-cftc.yml",
-   "slot": "2026-12-04 21:15 UTC",
-   "cron": "15 21 * * 5",
-   "ok": true
-  },
-  {
-   "at": "2026-12-04 22:52 UTC",
    "workflow": "update-us-connections.yml",
    "slot": "2026-12-04 21:30 UTC",
    "cron": "30 21 * * 1-5",
@@ -419,7 +412,14 @@
    "slot": "2026-12-08 06:07 UTC",
    "cron": "7 */2 * * *",
    "ok": true
+  },
+  {
+   "at": "2026-12-08 08:52 UTC",
+   "workflow": "update-sea-daily.yml",
+   "slot": "2026-12-08 07:30 UTC",
+   "cron": "30 7,13 * * 1-6",
+   "ok": true
   }
  ],
- "updated": "2026-12-08 07:52 UTC"
+ "updated": "2026-12-08 08:52 UTC"
 }
