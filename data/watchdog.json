@@ -1,55 +1,6 @@
 {
  "restarts": [
   {
-   "at": "2026-12-04 12:52 UTC",
-   "workflow": "update-palm-notes.yml",
-   "slot": "2026-12-04 11:30 UTC",
-   "cron": "30 11 * * 1-5",
-   "ok": true
-  },
-  {
-   "at": "2026-12-04 14:06 UTC",
-   "workflow": "cloudflare-deploy.yml",
-   "slot": "2026-12-04 12:07 UTC",
-   "cron": "7 */2 * * *",
-   "ok": true
-  },
-  {
-   "at": "2026-12-04 14:06 UTC",
-   "workflow": "update-stock-odds.yml",
-   "slot": "2026-12-04 12:50 UTC",
-   "cron": "50 12 * * 1-5",
-   "ok": true
-  },
-  {
-   "at": "2026-12-04 14:52 UTC",
-   "workflow": "update-dce-positions.yml",
-   "slot": "2026-12-04 13:30 UTC",
-   "cron": "30 10,13 * * 1-5",
-   "ok": true
-  },
-  {
-   "at": "2026-12-04 14:52 UTC",
-   "workflow": "update-sea-daily.yml",
-   "slot": "2026-12-04 13:30 UTC",
-   "cron": "30 7,13 * * 1-6",
-   "ok": true
-  },
-  {
-   "at": "2026-12-04 14:52 UTC",
-   "workflow": "update-us-live.yml",
-   "slot": "2026-12-04 13:25 UTC",
-   "cron": "25 13 * * 1-5",
-   "ok": true
-  },
-  {
-   "at": "2026-12-04 17:52 UTC",
-   "workflow": "cloudflare-deploy.yml",
-   "slot": "2026-12-04 16:07 UTC",
-   "cron": "7 */2 * * *",
-   "ok": true
-  },
-  {
    "at": "2026-12-04 17:52 UTC",
    "workflow": "update-bmd-fcpo.yml",
    "slot": "2026-12-04 14:50 UTC",
@@ -419,7 +370,56 @@
    "slot": "2026-12-07 12:50 UTC",
    "cron": "50 12 * * 1-5",
    "ok": true
+  },
+  {
+   "at": "2026-12-08 01:52 UTC",
+   "workflow": "cloudflare-deploy.yml",
+   "slot": "2026-12-08 00:07 UTC",
+   "cron": "7 */2 * * *",
+   "ok": true
+  },
+  {
+   "at": "2026-12-08 01:52 UTC",
+   "workflow": "update-commodity-data.yml",
+   "slot": "2026-12-07 23:15 UTC",
+   "cron": "15 23 * * *",
+   "ok": true
+  },
+  {
+   "at": "2026-12-08 01:52 UTC",
+   "workflow": "update-etf-trend.yml",
+   "slot": "2026-12-07 22:40 UTC",
+   "cron": "40 22 * * 1-5",
+   "ok": true
+  },
+  {
+   "at": "2026-12-08 01:52 UTC",
+   "workflow": "update-putwrite.yml",
+   "slot": "2026-12-07 22:50 UTC",
+   "cron": "50 22 * * 1-5",
+   "ok": true
+  },
+  {
+   "at": "2026-12-08 01:52 UTC",
+   "workflow": "update-sp500.yml",
+   "slot": "2026-12-07 22:30 UTC",
+   "cron": "30 22 * * 1-5",
+   "ok": true
+  },
+  {
+   "at": "2026-12-08 01:52 UTC",
+   "workflow": "update-stock-bot.yml",
+   "slot": "2026-12-07 23:30 UTC",
+   "cron": "30 23 * * 1-5",
+   "ok": true
+  },
+  {
+   "at": "2026-12-08 01:52 UTC",
+   "workflow": "update-us-connections.yml",
+   "slot": "2026-12-07 23:30 UTC",
+   "cron": "30 23 * * 1-5",
+   "ok": true
   }
  ],
- "updated": "2026-12-07 14:18 UTC"
+ "updated": "2026-12-08 01:52 UTC"
 }
