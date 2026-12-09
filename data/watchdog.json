@@ -1,41 +1,6 @@
 {
  "restarts": [
   {
-   "at": "2026-12-05 08:52 UTC",
-   "workflow": "update-sea-daily.yml",
-   "slot": "2026-12-05 07:30 UTC",
-   "cron": "30 7,13 * * 1-6",
-   "ok": true
-  },
-  {
-   "at": "2026-12-05 09:52 UTC",
-   "workflow": "cloudflare-deploy.yml",
-   "slot": "2026-12-05 08:07 UTC",
-   "cron": "7 */2 * * *",
-   "ok": true
-  },
-  {
-   "at": "2026-12-05 11:52 UTC",
-   "workflow": "cloudflare-deploy.yml",
-   "slot": "2026-12-05 10:07 UTC",
-   "cron": "7 */2 * * *",
-   "ok": true
-  },
-  {
-   "at": "2026-12-05 14:52 UTC",
-   "workflow": "update-sea-daily.yml",
-   "slot": "2026-12-05 13:30 UTC",
-   "cron": "30 7,13 * * 1-6",
-   "ok": true
-  },
-  {
-   "at": "2026-12-05 15:52 UTC",
-   "workflow": "cloudflare-deploy.yml",
-   "slot": "2026-12-05 14:07 UTC",
-   "cron": "7 */2 * * *",
-   "ok": true
-  },
-  {
    "at": "2026-12-05 15:52 UTC",
    "workflow": "update-stock-odds-long.yml",
    "slot": "2026-12-05 14:00 UTC",
@@ -419,7 +384,42 @@
    "slot": "2026-12-08 14:45 UTC",
    "cron": "45 14 * * 1-5",
    "ok": true
+  },
+  {
+   "at": "2026-12-09 02:11 UTC",
+   "workflow": "update-commodity-data.yml",
+   "slot": "2026-12-08 23:15 UTC",
+   "cron": "15 23 * * *",
+   "ok": true
+  },
+  {
+   "at": "2026-12-09 02:11 UTC",
+   "workflow": "update-etf-trend.yml",
+   "slot": "2026-12-08 22:40 UTC",
+   "cron": "40 22 * * 1-5",
+   "ok": true
+  },
+  {
+   "at": "2026-12-09 02:11 UTC",
+   "workflow": "update-market-signals.yml",
+   "slot": "2026-12-09 00:40 UTC",
+   "cron": "40 0 * * *",
+   "ok": true
+  },
+  {
+   "at": "2026-12-09 02:11 UTC",
+   "workflow": "update-stock-bot.yml",
+   "slot": "2026-12-08 23:30 UTC",
+   "cron": "30 23 * * 1-5",
+   "ok": true
+  },
+  {
+   "at": "2026-12-09 02:11 UTC",
+   "workflow": "update-us-connections.yml",
+   "slot": "2026-12-08 23:30 UTC",
+   "cron": "30 23 * * 1-5",
+   "ok": true
   }
  ],
- "updated": "2026-12-08 16:00 UTC"
+ "updated": "2026-12-09 02:11 UTC"
 }
