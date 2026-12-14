@@ -131,6 +131,14 @@ section.note p{font-size:13px;color:var(--muted);margin:0 0 8px;max-width:130ch}
 @keyframes pulse{50%{opacity:.25}}
 .ring{fill:none;stroke-width:3;animation:pulse 1.4s infinite}
 @media (max-width:980px){.livebar{grid-template-columns:minmax(0,1fr)}.mv{grid-template-columns:minmax(0,1fr) 60px 80px}.mv .bar{display:none}}
+#sess .sl{display:grid;gap:0;max-height:360px;overflow:auto}
+#sess .si{display:grid;grid-template-columns:52px 118px minmax(0,1fr);gap:10px;align-items:baseline;padding:8px 2px;border-top:1px solid var(--line);font-size:13.5px}
+#sess .si:first-child{border-top:0}
+#sess .si b{font:700 13px var(--mono)}
+#sess .si .k{font:700 10.5px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+#sess .si.key .k{color:var(--accent)}
+#sess .si.new{background:color-mix(in srgb,var(--accent) 7%,transparent);border-radius:6px}
+@media (max-width:640px){#sess .si{grid-template-columns:48px minmax(0,1fr)}#sess .si .k{grid-column:2}#sess .si span:last-child{grid-column:1/-1}}
 #events .evg{display:grid;gap:8px}
 .ev{display:grid;grid-template-columns:118px minmax(0,1fr) auto;gap:12px;align-items:start;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
 .ev.big{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 5%,var(--panel))}
@@ -187,8 +195,14 @@ details.evl{margin-top:10px}details.evl summary{cursor:pointer;font:600 12.5px v
     <div class="ph"><h2>Why FCPO is moving today</h2><span id="lvWhyT">markets that move with palm every day</span></div>
     <div class="hd" id="lvHead">Loading live prices…</div>
     <div id="lvList"></div>
-    <p class="note" style="margin:4px 0 0">Highlighted rows are pushing FCPO the same way it is moving; the matching drivers get a pulsing ring on the map below. A weaker ringgit lifts FCPO (it is priced in ringgit); a weaker yuan or rupiah weighs on it. Live prices every 10 minutes during Bursa hours (Sina Finance).</p>
+    <p class="note" style="margin:4px 0 0">Highlighted rows are pushing FCPO the same way it is moving; the matching drivers get a pulsing ring on the map below. A weaker ringgit lifts FCPO (it is priced in ringgit); a weaker yuan or rupiah weighs on it. Live prices every 15 minutes during Bursa hours (Sina Finance).</p>
   </div>
+</section>
+
+<section class="panel" id="sess">
+  <div class="ph"><h2>Session updates</h2><span id="sessT">every 15 minutes while Bursa is open · Malaysia time</span></div>
+  <div class="sl" id="sessL"><p class="note">Loading…</p></div>
+  <p class="note" style="margin:8px 0 0">Written automatically from the live prices: a note at the morning open (10:30), every 15 minutes, at the midday break (12:30), the afternoon open (14:30) and the close (18:00). It says where FCPO is and which related markets are pushing it; it does not read the news, so check palm’s own news (exports, MPOB, Indonesia) when the related markets are quiet.</p>
 </section>
 
 <section class="panel" id="events">
@@ -270,7 +284,7 @@ details.evl{margin-top:10px}details.evl summary{cursor:pointer;font:600 12.5px v
   <h2>How this page works</h2>
   <p><b>Drivers and data.</b> Soybean oil, Brent crude and the ringgit (Yahoo Finance daily); the yuan and FCPO (Sina Finance); the rupiah, US soybean crush and BOHO spread, fire hotspots, soil moisture, Malaysian and Indonesian exports to China and India, the FCPO forward curve (the <a href="../palm-signals/">Palm Market Signals</a> page); MPOB supply, exports and stocks; GAPKI Indonesian stocks; NOAA's El Niño index; cargo surveyor exports; India and China import margins; Indonesia's export levy; US fund positions (CFTC); Dalian top-20 broker positions. Each comes from the page that collects it, so this page always shows the same figures as the rest of the site.</p>
   <p><b>Direction rules.</b> Each driver gets +1 (bullish for palm), −1 (bearish) or 0 by a fixed published rule shown in the table, for example soybean oil up more than 3% in four weeks = bullish. <b>Weights</b> add up to 100 and follow the FCPO Driver Tree: rival oils and energy 30, supply 30, demand 22, positioning and trend 18.</p>
-  <p><b>What updates and what is fixed.</b> The live panel refreshes every 10 minutes during Bursa hours. Every driver’s reading and direction recalculates whenever its data file updates (most daily, MPOB, GAPKI, USDA and the World Bank monthly), and the measured links are recalculated from the data each time the page opens. The <b>weights are fixed</b>: judgement estimates kept in line with the FCPO Driver Tree, which re-tests the main links against prices on the 1st of every month.</p>
+  <p><b>What updates and what is fixed.</b> The live panel and the session updates refresh every 15 minutes during Bursa hours. Every driver’s reading and direction recalculates whenever its data file updates (most daily, MPOB, GAPKI, USDA and the World Bank monthly), and the measured links are recalculated from the data each time the page opens. The <b>weights are fixed</b>: judgement estimates kept in line with the FCPO Driver Tree, which re-tests the main links against prices on the 1st of every month.</p>
   <p><b>Limits.</b> Correlation is not cause: a driver that moved with FCPO in the past may not next time, and the strongest same-week links (soybean oil, crude) rarely predict next week's move. The score is a summary of today's readings, not a forecast. Not financial advice.</p>
 </section>
 </div>
@@ -592,8 +606,14 @@ details.evl{margin-top:10px}details.evl summary{cursor:pointer;font:600 12.5px v
       var mx = Math.max.apply(null, rows.map(function (r) { return Math.abs(r.push); }).concat([1]));
       $('lvList').innerHTML = rows.map(function (r) { var it = r.it, w = Math.abs(r.push) / mx * 46, c = r.push > 0 ? 'var(--long)' : 'var(--short)';
         return '<div class="mv' + (r.sup ? ' sup' : '') + '"><span>' + r.m[2] + '</span><span class="' + (it.pct >= 0 ? 'up' : 'dn') + '">' + (it.pct >= 0 ? '+' : '−') + nf(Math.abs(it.pct), 2) + '%</span><span class="bar"><i style="' + (r.push >= 0 ? 'left:50%' : 'left:' + (50 - w) + '%') + ';width:' + w + '%;background:' + c + '"></i></span><em>' + (r.sup ? 'helping the move' : r.opp ? 'against it' : 'small') + '</em></div>'; }).join('');
-      rings();
+      rings(); sess(L, open);
     });
+  }
+  function sess(L, open) {
+    var N = (L.notes || []).slice().reverse(), KEY = { 'Morning open': 1, 'Midday break': 1, 'Afternoon open': 1, 'Close': 1 };
+    $('sessT').textContent = (open ? 'today, ' : 'last session, ' + ds(L.day) + ', ') + 'every 15 minutes while Bursa is open · Malaysia time';
+    $('sessL').innerHTML = N.length ? N.map(function (n, i) { return '<div class="si' + (KEY[n.kind] ? ' key' : '') + (i === 0 && open ? ' new' : '') + '"><b>' + n.t + '</b><span class="k">' + n.kind + '</span><span>' + n.text + '</span></div>'; }).join('')
+      : '<p class="note">No updates yet for this session. The first one comes at the morning open, 10:30 Malaysia time.</p>';
   }
   function rings() {
     var sv = $('net').querySelector('svg'); if (!sv || !LIVE) return;
