@@ -9,5 +9,10 @@
   {"date": "2026-11-30", "close": 4264, "contract": "Feb 2027", "source": "https://www.bernama.com/en/market/news.php?id=2641781", "found": "At the close ... the February 2027 contract slid RM44 to RM4,264 per tonne."},
   {"date": "2026-12-01", "close": 4241, "contract": "Feb 2027", "source": "https://www.bernama.com/en/market/news.php?id=2642328", "found": "At the close ... the February 2027 contract slid RM23 to RM4,241 per tonne."},
   {"date": "2026-12-02", "close": 4373, "contract": "Feb 2027", "source": "https://www.bernama.com/en/market/news.php?id=2642834", "found": "At the close ... the February 2027 contract increased RM132 to RM4,373 per tonne."},
-  {"date": "2026-12-03", "close": 4300, "contract": "Feb 2027", "source": "https://www.bernama.com/en/market/news.php?id=2643441", "found": "The February 2027 contract decreased RM73 to RM4,300 per tonne."}
+  {"date": "2026-12-03", "close": 4300, "contract": "Feb 2027", "source": "https://www.bernama.com/en/market/news.php?id=2643441", "found": "The February 2027 contract decreased RM73 to RM4,300 per tonne."},
+  {"date": "2026-12-07", "close": 4211, "contract": "Feb 2027", "source": "https://www.bernama.com/en/market/news.php?id=2645171", "found": "At the close ... the February 2027 and March 2027 contracts slipped RM75 each to RM4,211 and RM4,324, respectively."},
+  {"date": "2026-12-08", "close": 4138, "contract": "Feb 2027", "source": "https://www.bernama.com/en/market/news.php?id=2645641", "found": "At the close ... the February 2027 contract was down RM73 to RM4,138 per tonne"},
+  {"date": "2026-12-09", "close": 4148, "contract": "Feb 2027", "source": "https://www.bernama.com/en/market/news.php?id=2646075", "found": "At the close ... the February 2027 contract was up RM10 to RM4,148."},
+  {"date": "2026-12-10", "close": 4262, "contract": "Feb 2027", "source": "https://www.bernama.com/en/market/news.php?id=2646566", "found": "At the close ... the February 2027 and March 2027 contracts were up RM114 each to RM4,262 and RM4,352, respectively."},
+  {"date": "2026-12-11", "close": 4263, "contract": "Feb 2027", "source": "https://www.bernama.com/en/market/news.php?id=2647001", "found": "At the close, December 2026 and February 2027 contracts inched up RM1 each to RM3,990 and RM4,263 per tonne, respectively."}
 ]
