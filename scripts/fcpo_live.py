@@ -1,11 +1,9 @@
 """Live FCPO and its daily movers for the Palm Oil Connections page: data/fcpo_live.json.
 
-During Bursa Malaysia's session (10:30 to 12:30 and 14:30 to 18:00 Malaysia time, weekdays) this saves, every 15 minutes:
+During Bursa Malaysia's session (about 10:30 to 18:00 Malaysia time, weekdays) this saves, every 10 minutes:
 FCPO third month, Dalian palm olein and soybean oil, Zhengzhou rapeseed oil, CBOT soybean oil, Brent, and the
 ringgit, yuan and rupiah, each with its last price, the previous close or settlement and the change. Prices come
 from Sina Finance's public quote feed (the browser cannot read it directly, so this job copies it to the site).
-Each snapshot also adds a short written session update (morning open, every 15 minutes, midday break, afternoon
-open, close) saying where FCPO is and which markets are pushing it, shown on the page under "Session updates".
 One GitHub job runs the whole session and starts its own successor near the 6-hour limit.
 Run: python scripts/fcpo_live.py   (ONCE=1 for a single snapshot)
 """
@@ -22,13 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "fcpo_live.json"
 MYT = dt.timezone(dt.timedelta(hours=8))
 LIMIT = dt.timedelta(hours=5, minutes=40)
-EVERY = 15       # minutes between snapshots, on the quarter hour (plus LAG seconds for the quote to arrive)
-LAG = 60
-SESSIONS = [(10 * 60 + 30, 12 * 60 + 30), (14 * 60 + 30, 18 * 60)]   # Bursa FCPO trading hours, Malaysia time
-# live key, label, usual effect on FCPO (+1 moves with it, -1 against), threshold % - same as the page's MOVERS
-MOVERS = [("p", "Dalian palm olein", 1, 0.3), ("y", "Dalian soybean oil", 1, 0.3), ("oi", "Zhengzhou rapeseed oil", 1, 0.3),
-          ("bo", "CBOT soybean oil", 1, 0.3), ("brent", "Brent crude", 1, 0.5), ("myr", "Ringgit", 1, 0.15),
-          ("cny", "Yuan", -1, 0.15), ("idr", "Rupiah", -1, 0.2)]
+EVERY = 600      # seconds between snapshots
 H = {"Referer": "https://finance.sina.com.cn/", "User-Agent": "Mozilla/5.0 (compatible; boonwui-research/1.0)"}
 # key: (sina code, name, unit, kind) - kind decides which fields hold last and previous close
 ITEMS = {
@@ -96,60 +88,6 @@ def chain():
     print("started the next job" if r.status_code == 204 else f"chain failed: HTTP {r.status_code}")
 
 
-def fmt(x, d=0):
-    return f"{x:,.{d}f}"
-
-
-def kind_of(m):
-    """Which session update a snapshot at minute-of-day m is."""
-    if m >= 18 * 60:
-        return "Close"
-    if 12 * 60 + 30 <= m < 14 * 60 + 30:
-        return "Midday break"
-    if m < 10 * 60 + 45:
-        return "Morning open"
-    if 14 * 60 + 30 <= m < 14 * 60 + 45:
-        return "Afternoon open"
-    return "Update"
-
-
-def write_note(items, kind, last_note):
-    """Plain-language update: where FCPO is, the change since the last update, and the markets pushing it."""
-    f = items["fcpo"]
-    up = f["chg"] >= 0
-    sign = "+" if up else "\u2212"
-    # the update's kind (Morning open, Close...) is shown as its tag on the page, so the text starts with the price
-    out = [f"FCPO RM{fmt(f['last'])}, {sign}{fmt(abs(f['chg']))} ({sign}{abs(f['pct']):.2f}%) on the day."]
-    if last_note and last_note.get("px") is not None:
-        d = f["last"] - last_note["px"]
-        out.append("Little changed since " + last_note["t"] + "." if abs(d) < 5 else
-                   f"{'Up' if d > 0 else 'Down'} RM{fmt(abs(d))} since {last_note['t']}.")
-    dirn = 1 if up else -1
-    rows = []
-    for k, name, eff, thr in MOVERS:
-        it = items.get(k)
-        if not it:
-            continue
-        push = it["pct"] * eff
-        fx = k in ("myr", "cny", "idr")
-        txt = (f"{name} {'weaker' if it['pct'] > 0 else 'stronger'} {abs(it['pct']):.2f}%" if fx else
-               f"{name} {'+' if it['pct'] >= 0 else chr(0x2212)}{abs(it['pct']):.1f}%")
-        rows.append((abs(push), push, abs(it["pct"]) >= thr, txt))
-    rows.sort(key=lambda r: -r[0])
-    sup = [r[3] for r in rows if r[2] and r[1] * dirn > 0]
-    opp = [r[3] for r in rows if r[2] and r[1] * dirn < 0]
-    if abs(f["pct"]) < 0.3:
-        moving = [r[3] for r in rows if r[2]]
-        out.append("Little net move so far" + ("; the biggest moves alongside it: " + ", ".join(moving[:3]) + "." if moving else
-                                                ", and the related markets are quiet too."))
-    else:
-        out.append(("Helping the move: " + ", ".join(sup[:3]) + "." if sup else
-                    "None of the related markets moved the same way much, so palm\u2019s own news (exports, MPOB, Indonesia) is the more likely cause."))
-        if opp:
-            out.append("Pulling the other way: " + ", ".join(opp[:2]) + ".")
-    return " ".join(out)
-
-
 def round_once():
     now = dt.datetime.now(MYT)
     old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
@@ -166,17 +104,8 @@ def round_once():
     t = items["fcpo"]["time"][:5]
     if not ticks or ticks[-1][0] != t:
         ticks.append([t, items["fcpo"]["last"]])
-    notes = old.get("notes", []) if old.get("day") == day else []
-    m = now.hour * 60 + now.minute
-    q = (m // EVERY) * EVERY if m < 18 * 60 else 18 * 60           # the quarter hour this update belongs to
-    label = f"{q // 60:02d}:{q % 60:02d}"
-    if day == now.strftime("%Y-%m-%d") and m >= SESSIONS[0][0] and not any(n["t"] == label for n in notes):
-        kind = kind_of(q)
-        if not (kind == "Close" and any(n["kind"] == "Close" for n in notes)):
-            notes.append({"t": label, "kind": kind, "px": items["fcpo"]["last"],
-                          "text": write_note(items, kind, notes[-1] if notes else None)})
     res = {"updated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "myt": now.strftime("%Y-%m-%d %H:%M"),
-           "day": day, "items": items, "ticks": ticks[-80:], "notes": notes[-40:]}
+           "day": day, "items": items, "ticks": ticks[-80:]}
     OUT.write_text(json.dumps(res, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     f = items["fcpo"]
     print(f"{now:%H:%M} FCPO {f['last']:.0f} ({f['chg']:+.0f})")
@@ -191,22 +120,6 @@ def round_once():
     save(f"FCPO live {now:%H:%M} MYT")
 
 
-def wait_next():
-    """Sleep until the next quarter hour inside a trading session (skips the lunch break)."""
-    now = dt.datetime.now(MYT)
-    m = now.hour * 60 + now.minute
-    nxt = (m // EVERY + 1) * EVERY
-    for a, b in SESSIONS:
-        if nxt < a:
-            nxt = a
-        if a <= nxt <= b:
-            break
-    else:
-        nxt = 18 * 60
-    target = now.replace(hour=nxt // 60, minute=nxt % 60, second=0, microsecond=0) + dt.timedelta(seconds=LAG)
-    time.sleep(max(5, (target - now).total_seconds()))
-
-
 def main():
     t0 = dt.datetime.now(dt.timezone.utc)
     if os.environ.get("ONCE"):
@@ -214,18 +127,15 @@ def main():
         return
     while True:
         now = dt.datetime.now(MYT)
-        m = now.hour * 60 + now.minute
-        if now.weekday() >= 5 or m > 18 * 60 + 5:
+        if now.weekday() >= 5 or now.hour * 60 + now.minute > 18 * 60 + 5:
             round_once()          # one last snapshot at the close, then stop
             return
-        if m >= SESSIONS[0][0] and not (12 * 60 + 35 <= m < 14 * 60 + 30):
+        if now.hour * 60 + now.minute >= 10 * 60 + 25:
             round_once()
-        if m >= 18 * 60:
-            return
         if dt.datetime.now(dt.timezone.utc) - t0 > LIMIT:
             chain()
             return
-        wait_next()
+        time.sleep(EVERY)
 
 
 if __name__ == "__main__":
