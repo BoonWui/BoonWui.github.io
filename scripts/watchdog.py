@@ -21,6 +21,7 @@ from croniter import croniter
 ROOT = Path(__file__).resolve().parents[1]
 LOG = ROOT / "data" / "watchdog.json"
 GRACE = timedelta(minutes=75)      # GitHub often starts scheduled runs 10-40 minutes late
+GRACE_FOR = {"update-fcpo-live.yml": timedelta(minutes=25)}   # live prices: restart the morning start quickly
 WINDOW = timedelta(hours=int(os.environ.get("WINDOW_H", 4)))        # older misses are left alone; the next slot or the health check covers them
 SKIP = {"update-bursa-live.yml"}   # intraday snapshots: a late run adds nothing
 DISPATCH_INPUTS = {                # workflows whose inputs depend on which slot was missed
@@ -61,7 +62,7 @@ def main():
             if "*" in c.split()[0] or "/" in c.split()[0] or (wf.name, c) in SKIP_SLOTS:
                 continue   # every-few-minutes lines: the next one comes soon anyway
             slot = croniter(c, now).get_prev(datetime)
-            if GRACE <= now - slot <= WINDOW:
+            if GRACE_FOR.get(wf.name, GRACE) <= now - slot <= WINDOW:
                 due.append((slot, c))
         if not due:
             continue
