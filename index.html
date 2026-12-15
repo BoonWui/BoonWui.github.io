@@ -14,7 +14,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#2563c9">
+<meta name="theme-color" content="#5b6b82">
 <meta name="description" content="Live market dashboards, trading tools and Python data pipelines for palm oil, Bursa Malaysia and the S&amp;P 500.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,16 +23,16 @@
   /* Layout: ticker, hero with live stats, flagship card, then a filterable gallery of every project as thumbnail cards, toolkit, footer. */
   :root {
     --bg: #f2f4f7; --surface: #ffffff; --ink: #17202c; --ink-2: #4a5566; --muted: #7d8796; --line: #dce2ea;
-    --accent: #2563c9; --accent-ink: #ffffff; --accent-soft: #e3ebf7; --gold: #b0791a; --code-bg: #121a27; --code-fg: #d3deee;
+    --accent: #5b6b82; --accent-ink: #ffffff; --accent-soft: #e9edf2; --gold: #b0791a; --code-bg: #121a27; --code-fg: #d3deee;
     --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
     --body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
     --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0e131b; --surface: #151c27; --ink: #e6ebf2; --ink-2: #b4bfcd; --muted: #8a96a8; --line: #253043;
-      --accent: #5b9bff; --accent-ink: #0b1220; --accent-soft: #172a46; --gold: #e0ac4f; --code-bg: #0b1019; color-scheme: dark; } }
+      --accent: #c5cedb; --accent-ink: #0e131b; --accent-soft: #1f2836; --gold: #e0ac4f; --code-bg: #0b1019; color-scheme: dark; } }
 :root[data-theme="dark"] { --bg: #0e131b; --surface: #151c27; --ink: #e6ebf2; --ink-2: #b4bfcd; --muted: #8a96a8; --line: #253043;
-      --accent: #5b9bff; --accent-ink: #0b1220; --accent-soft: #172a46; --gold: #e0ac4f; --code-bg: #0b1019; color-scheme: dark; }
+      --accent: #c5cedb; --accent-ink: #0e131b; --accent-soft: #1f2836; --gold: #e0ac4f; --code-bg: #0b1019; color-scheme: dark; }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 var(--body);
@@ -80,10 +80,10 @@
   .flagship h3 { font: 800 clamp(28px, 4vw, 38px)/1.05 var(--display); letter-spacing: -0.02em; margin: 0; }
   .flagship p, .flagship li { color: rgba(236,240,246,.78); margin: 0; }
   .flagship ul { margin: 0; padding-left: 18px; font-size: 15.5px; display: grid; gap: 3px; }
-  .live { display: inline-flex; align-items: center; gap: 7px; font: 500 12px var(--mono); color: #a9c8f5; }
+  .live { display: inline-flex; align-items: center; gap: 7px; font: 500 12px var(--mono); color: #c5cedb; }
   .live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #5b9bff; box-shadow: 0 0 0 4px rgba(91,155,255,.25); }
   .flagship .btn { background: transparent; color: var(--fs-fg); border-color: rgba(236,240,246,.3); }
-  .flagship .btn.primary { background: #5b9bff; border-color: #5b9bff; color: #0b1220; }
+  .flagship .btn.primary { background: #c5cedb; border-color: #c5cedb; color: #0e131b; }
   .fs-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; border-top: 1px solid rgba(236,240,246,.18); border-bottom: 1px solid rgba(236,240,246,.18); padding: 14px 0; }
   .fs-stats b { display: block; font: 700 24px/1.1 var(--display); color: var(--fs-fg); }
   .fs-stats span { font-size: 12.5px; color: rgba(236,240,246,.62); }

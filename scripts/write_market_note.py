@@ -179,7 +179,7 @@ def page(title, desc, path, issued, body):
 <meta property="og:description" content="{dsc}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="https://boonwui.github.io/assets/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#1f6f4a">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#3c4552">
 <meta name="description" content="{dsc}">
 <meta property="article:published_time" content="{issued:%Y-%m-%d}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
