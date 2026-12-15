@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FCPO Ridge &amp; Boosting Models</title>
+<meta name="description" content="Two machine-learning models, ridge regression and gradient-boosted trees, forecast FCPO palm oil futures from price, soybean oil, Brent, the ringgit and the season. Walk-forward tested with costs against a trend rule and buy-and-hold.">
+<link rel="canonical" href="https://boonwui.github.io/fcpo-ml/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="BoonWui">
+<meta property="og:title" content="FCPO Ridge &amp; Boosting Models">
+<meta property="og:description" content="Ridge regression and gradient boosting on FCPO, walk-forward tested with costs against a trend rule and buy-and-hold.">
+<meta property="og:url" content="https://boonwui.github.io/fcpo-ml/">
+<meta property="og:image" content="https://boonwui.github.io/assets/thumbs/fcpo-ml.jpg">
+<meta name="theme-color" content="#334155">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/site.js"></script>
+<style>
+  :root { --up: #2d64a8; --dn: #c0392b; }
+  .app { max-width: 1240px; }
+  .wrap { display: grid; gap: 20px; }
+  .card { padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  .card h2 { margin: 0 0 4px; font: 800 19px var(--display); }
+  .card .sub { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); }
+  .ctl { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: end; }
+  .ctl label { display: grid; gap: 4px; font: 600 12px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .ctl select { font: 500 14px var(--body); padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
+  .btn { font: 700 14px var(--body); padding: 10px 18px; border-radius: 999px; border: 0; background: var(--accent); color: var(--accent-ink, #fff); cursor: pointer; }
+  .btn:disabled { opacity: .5; cursor: wait; }
+  .prog { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin-top: 12px; }
+  .prog i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .15s; }
+  #progTxt { font: 500 12.5px var(--mono); color: var(--muted); margin-top: 6px; min-height: 1.2em; }
+  .now { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px; }
+  .tile { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 4px; }
+  .tile .k { font: 600 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .tile .v { font: 800 26px var(--display); }
+  .tile p { margin: 0; font-size: 13px; color: var(--ink-2); line-height: 1.45; }
+  .up { color: var(--up); } .dn { color: var(--dn); } .flat { color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font: 600 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; vertical-align: bottom; }
+  td.n { font-family: var(--mono); }
+  tr.best td { font-weight: 700; }
+  .scroll { overflow-x: auto; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 16px; }
+  .ch svg { width: 100%; height: auto; display: block; }
+  .ch .ax { font: 500 10.5px var(--mono); fill: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font: 500 12.5px var(--mono); color: var(--ink-2); margin-bottom: 6px; }
+  .legend i { display: inline-block; width: 18px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 6px; }
+  .note { font-size: 14px; color: var(--ink-2); line-height: 1.6; }
+  .note li { margin: 4px 0; }
+  .verdict { padding: 14px 16px; border-radius: 12px; font-size: 15px; border: 1px solid var(--line); background: var(--surface); line-height: 1.55; }
+  .verdict b { font: 800 18px var(--display); }
+  .chip { display: inline-block; font: 700 11px var(--mono); padding: 2px 8px; border-radius: 999px; color: #fff; background: #64748b; }
+  .chip.up { background: var(--up); color: #fff; } .chip.dn { background: var(--dn); color: #fff; }
+</style>
+<link rel="stylesheet" href="../assets/palm-neutral.css">
+</head>
+<body>
+<div class="app"><div class="wrap">
+  <div class="top"><a href="../">← BoonWui portfolio</a><span><a href="../strategy-lab/">Strategy Test Lab</a></span></div>
+  <header style="display:grid;gap:8px">
+    <h1>FCPO Ridge &amp; Boosting Models</h1>
+    <p class="lede">Two of the most practical machine-learning models for trading, built on FCPO (Bursa palm oil futures): <b>ridge regression</b>, a straight-line model that is hard to overfit, and <b>gradient-boosted trees</b>, which can learn if-then patterns. Both forecast the FCPO move over the next few days from 12 inputs: FCPO’s own trend, soybean oil, Brent, the ringgit, the palm–soy price gap and the season. Every forecast below was made only with data available at the time, retrained every month, with trading costs, and is compared against a simple trend rule and buy-and-hold.</p>
+    <p class="muted" id="asof" style="margin:0;font:500 12.5px var(--mono)">Loading prices…</p>
+  </header>
+
+  <div class="card">
+    <h2>Today’s forecast</h2>
+    <p class="sub" id="nowSub">Both models trained on all history up to today.</p>
+    <div class="now" id="now"></div>
+  </div>
+
+  <div class="card">
+    <div class="ctl">
+      <label>Forecast horizon<select id="hz"><option value="1">1 day</option><option value="5" selected>5 days</option><option value="10">10 days</option><option value="20">20 days</option></select></label>
+      <label>Ridge penalty<select id="lam"><option value="10">Light (10)</option><option value="100" selected>Medium (100)</option><option value="1000">Strong (1,000)</option></select></label>
+      <label>Boosting trees<select id="ntree"><option value="50">50</option><option value="100" selected>100</option><option value="200">200</option></select></label>
+      <label>Tree depth<select id="depth"><option value="1">1 (stumps)</option><option value="2" selected>2</option><option value="3">3</option></select></label>
+      <label>Cost per side<select id="cost"><option value="0">None</option><option value="1">RM1/t</option><option value="2" selected>RM2/t</option><option value="4">RM4/t</option></select></label>
+      <button class="btn" id="run" disabled>Run again</button>
+    </div>
+    <div class="prog"><i id="progBar"></i></div>
+    <div id="progTxt"></div>
+  </div>
+
+  <div class="verdict" id="verdict">Running the walk-forward test…</div>
+
+  <div class="card">
+    <h2>Walk-forward results</h2>
+    <p class="sub" id="resSub">Out-of-sample only: each day is traded with a model that had never seen it.</p>
+    <div class="scroll"><table id="res"></table></div>
+  </div>
+
+  <div class="card ch">
+    <h2>Growth of RM100</h2>
+    <p class="sub">After costs, out-of-sample period only. Long when the forecast is up, short when it is down.</p>
+    <div class="legend" id="leg"></div>
+    <div id="eq"></div>
+  </div>
+
+  <div class="two">
+    <div class="card ch">
+      <h2>What ridge leans on</h2>
+      <p class="sub">Effect on the forecast of a one-standard-deviation move in each input, in % of FCPO. <span class="up">Blue</span> pushes the forecast up, <span class="dn">red</span> pushes it down.</p>
+      <div id="coef"></div>
+    </div>
+    <div class="card ch">
+      <h2>What boosting leans on</h2>
+      <p class="sub">Share of the trees’ total improvement that came from each input. Shows importance, not direction.</p>
+      <div id="imp"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Recent forecasts</h2>
+    <p class="sub">The last 15 trading days: what each model said at the close, and what FCPO actually did over the horizon.</p>
+    <div class="scroll"><table id="recent"></table></div>
+  </div>
+
+  <div class="card note">
+    <h2>How it works</h2>
+    <ul>
+      <li><b>Prices.</b> FCPO third-month benchmark daily bars from Bursa Malaysia Derivatives (via Sina Finance), with CBOT soybean oil, Brent and USD/MYR from this site’s data files. US and FX prices are taken from the <i>previous</i> day, so no input comes from after the FCPO close.</li>
+      <li><b>Inputs (12).</b> FCPO change over 5, 20 and 60 days; FCPO against its 50-day average; 20-day volatility; where FCPO sits in its 20-day high–low range; soybean oil, Brent and USD/MYR over 20 days; the palm–soy price gap against its 6-month normal; and the time of year (two numbers, sine and cosine of the month).</li>
+      <li><b>Ridge regression.</b> A straight-line model on standardised inputs. The penalty shrinks the weights towards zero so that no single input can dominate by chance. The larger the penalty, the more cautious the model.</li>
+      <li><b>Gradient boosting.</b> Many small decision trees, each one fixing part of the error the earlier trees left. Every tree’s vote is scaled down (learning rate 0.05) and every leaf needs at least 40 days, which limits overfitting.</li>
+      <li><b>Walk-forward.</b> The first 500 usable days are for training only. After that the models are retrained every 20 trading days on all data up to that point. Training rows whose outcome was not yet known are left out, so there is no look-ahead.</li>
+      <li><b>Trading.</b> Long one unit when the forecast is up, short when it is down, rebalanced daily at the close. A switch from long to short pays the cost twice. <b>Both agree</b> trades only when ridge and boosting point the same way, and stays out otherwise.</li>
+      <li><b>Benchmarks.</b> Buy-and-hold (always long), and a trend rule: long above the 50-day average, short below.</li>
+      <li><b>Scores.</b> Hit rate is how often the forecast got the direction of the next move right. Out-of-sample R² compares the forecast error with simply guessing the past average: above 0 means the model added something. The luck check asks how likely the hit rate would be from coin-flips, counting overlapping forecasts only once.</li>
+    </ul>
+    <h2 style="margin-top:14px">Read this before using it</h2>
+    <ul>
+      <li>Daily FCPO moves are mostly noise. A hit rate of 52–55% is normal for a useful model; above 60% usually means a bug or luck.</li>
+      <li>The FCPO series rolls from one contract to the next. Daily jumps beyond Bursa’s 10% limit are contract switches or data gaps, so they are set to zero; smaller roll gaps remain and add some noise.</li>
+      <li>Change the settings and the results move. If one setting wins by a lot and its neighbours do not, that is luck, not skill.</li>
+      <li>The models know nothing about MPOB reports, export data, weather or policy. The <a href="../fcpo-model/">FCPO Model</a> and <a href="../palm-overview/">Palm Oil at a Glance</a> pages cover those.</li>
+      <li>The <a href="../strategy-lab/">Strategy Test Lab</a> runs these two models alongside 16 other methods with stricter overfitting tests.</li>
+    </ul>
+  </div>
+</div></div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var FEATS = [
+    ['r5', 'FCPO, last 5 days'], ['r20', 'FCPO, last 20 days'], ['r60', 'FCPO, last 60 days'],
+    ['ma50', 'FCPO vs 50-day average'], ['vol20', 'FCPO volatility, 20 days'], ['rng20', 'Place in 20-day range'],
+    ['soy20', 'Soybean oil, 20 days'], ['brent20', 'Brent crude, 20 days'], ['myr20', 'USD/MYR, 20 days'],
+    ['gap', 'Palm–soy gap vs normal'], ['msin', 'Season (sine)'], ['mcos', 'Season (cosine)']
+  ];
+  var P = FEATS.length, MINTRAIN = 500, STEP = 20;
+  var D = null, RUNNING = false;
+
+  function J(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); }); }
+  function pct(x, d) { return (x >= 0 ? '+' : '') + (x * 100).toFixed(d == null ? 1 : d) + '%'; }
+  function cls(x) { return x > 0 ? 'up' : x < 0 ? 'dn' : 'flat'; }
+  function ds(s) { var m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; return (+s.slice(8)) + ' ' + m[+s.slice(5, 7) - 1] + ' ' + s.slice(0, 4); }
+  function setProg(f, t) { $('progBar').style.width = Math.round(f * 100) + '%'; if (t != null) $('progTxt').textContent = t; }
+  function tick() { return new Promise(function (r) { setTimeout(r, 0); }); }
+
+  // ---------- data ----------
+  function prior(dates, ser) {          // last value strictly before each date
+    var j = -1, out = new Array(dates.length);
+    for (var i = 0; i < dates.length; i++) {
+      while (j + 1 < ser.length && ser[j + 1][0] < dates[i]) j++;
+      out[i] = j >= 0 ? ser[j][1] : NaN;
+    }
+    return out;
+  }
+  function build(bmd, inp) {
+    var bars = bmd.bars.filter(function (b) { return b[4] > 0 && b[2] > 0 && b[3] > 0; });
+    var n = bars.length, dt = [], c = [], hi = [], lo = [];
+    var raw = [], jumps = 0;
+    bars.forEach(function (b) { dt.push(b[0]); raw.push(b[4]); });
+    // back-to-front adjusted series: a daily move beyond Bursa's 10% limit is a contract switch or data gap, not a price move
+    for (var i0 = 0; i0 < n; i0++) {
+      if (i0 === 0) { c.push(raw[0]); continue; }
+      var rr = raw[i0] / raw[i0 - 1];
+      if (Math.abs(rr - 1) > 0.10) { rr = 1; jumps++; }
+      c.push(c[i0 - 1] * rr);
+    }
+    bars.forEach(function (b, i1) { var sc = c[i1] / raw[i1]; hi.push(b[2] * sc); lo.push(b[3] * sc); });
+    var clean = function (a) { return (a || []).filter(function (x) { return x[1] > 0; }); };
+    var soy = prior(dt, clean(inp.soy)), brent = prior(dt, clean(inp.brent)), myr = prior(dt, clean(inp.myr));
+    var lr = function (a, t, k) { return t - k >= 0 && a[t] > 0 && a[t - k] > 0 ? Math.log(a[t] / a[t - k]) : NaN; };
+    var X = new Array(n), gapRaw = new Array(n);
+    for (var t = 0; t < n; t++) gapRaw[t] = Math.log((c[t] / myr[t]) / (soy[t] * 22.0462));
+    for (t = 0; t < n; t++) {
+      var f = new Array(P).fill(NaN);
+      f[0] = lr(c, t, 5); f[1] = lr(c, t, 20); f[2] = lr(c, t, 60);
+      if (t >= 49) { var s = 0; for (var k = t - 49; k <= t; k++) s += c[k]; f[3] = Math.log(c[t] / (s / 50)); }
+      if (t >= 20) { var m = 0, q = 0; for (k = t - 19; k <= t; k++) { var r = Math.log(c[k] / c[k - 1]); m += r; q += r * r; } m /= 20; f[4] = Math.sqrt(Math.max(q / 20 - m * m, 0)) * Math.sqrt(252); }
+      if (t >= 19) { var H = -1e18, L = 1e18; for (k = t - 19; k <= t; k++) { if (hi[k] > H) H = hi[k]; if (lo[k] < L) L = lo[k]; } f[5] = H > L ? (c[t] - L) / (H - L) - 0.5 : 0; }
+      f[6] = lr(soy, t, 20); f[7] = lr(brent, t, 20); f[8] = lr(myr, t, 20);
+      if (t >= 119) { var g = 0, ok = true; for (k = t - 119; k <= t; k++) { if (!isFinite(gapRaw[k])) { ok = false; break; } g += gapRaw[k]; } if (ok) f[9] = gapRaw[t] - g / 120; }
+      var mo = (+dt[t].slice(5, 7) - 1 + (+dt[t].slice(8) - 1) / 31) / 12 * 2 * Math.PI;
+      f[10] = Math.sin(mo); f[11] = Math.cos(mo);
+      X[t] = f.every(isFinite) ? f : null;
+    }
+    return { n: n, dt: dt, c: c, raw: raw, X: X, jumps: jumps };
+  }
+
+  // ---------- ridge ----------
+  function solve(A, b) {
+    var p = b.length, M = A.map(function (r, i) { return r.concat([b[i]]); });
+    for (var i = 0; i < p; i++) {
+      var piv = i; for (var r = i + 1; r < p; r++) if (Math.abs(M[r][i]) > Math.abs(M[piv][i])) piv = r;
+      var tmp = M[i]; M[i] = M[piv]; M[piv] = tmp;
+      for (r = 0; r < p; r++) if (r !== i) { var f = M[r][i] / M[i][i]; for (var k = i; k <= p; k++) M[r][k] -= f * M[i][k]; }
+    }
+    return M.map(function (r, i) { return r[p] / r[i]; });
+  }
+  function ridgeFit(Xs, y, lam) {
+    var n = Xs.length, mu = new Array(P).fill(0), sd = new Array(P).fill(0), ym = 0, i, j, k;
+    for (i = 0; i < n; i++) { ym += y[i]; for (j = 0; j < P; j++) mu[j] += Xs[i][j]; }
+    ym /= n; for (j = 0; j < P; j++) mu[j] /= n;
+    for (i = 0; i < n; i++) for (j = 0; j < P; j++) sd[j] += Math.pow(Xs[i][j] - mu[j], 2);
+    for (j = 0; j < P; j++) sd[j] = Math.sqrt(sd[j] / n) || 1;
+    var A = []; for (j = 0; j < P; j++) A.push(new Array(P).fill(0));
+    var b = new Array(P).fill(0), z = new Array(P);
+    for (i = 0; i < n; i++) {
+      for (j = 0; j < P; j++) z[j] = (Xs[i][j] - mu[j]) / sd[j];
+      for (j = 0; j < P; j++) { b[j] += z[j] * (y[i] - ym); for (k = j; k < P; k++) A[j][k] += z[j] * z[k]; }
+    }
+    for (j = 0; j < P; j++) { for (k = 0; k < j; k++) A[j][k] = A[k][j]; A[j][j] += lam; }
+    return { mu: mu, sd: sd, ym: ym, beta: solve(A, b) };
+  }
+  function ridgePred(M, x) { var s = M.ym; for (var j = 0; j < P; j++) s += M.beta[j] * (x[j] - M.mu[j]) / M.sd[j]; return s; }
+
+  // ---------- gradient boosting (histogram trees) ----------
+  var NB = 16, MINLEAF = 40, LR = 0.05;
+  function gbFit(Xs, y, nTree, depth) {
+    var n = Xs.length, j, i, edges = [];
+    for (j = 0; j < P; j++) {
+      var col = Xs.map(function (x) { return x[j]; }).sort(function (a, b) { return a - b; }), e = [];
+      for (var q = 1; q < NB; q++) e.push(col[Math.floor(q * n / NB)]);
+      edges.push(e);
+    }
+    var B = new Uint8Array(n * P);
+    for (i = 0; i < n; i++) for (j = 0; j < P; j++) { var v = Xs[i][j], e2 = edges[j], bb = 0; while (bb < NB - 1 && v > e2[bb]) bb++; B[i * P + j] = bb; }
+    var base = 0; for (i = 0; i < n; i++) base += y[i]; base /= n;
+    var F = new Float64Array(n).fill(base), R = new Float64Array(n), imp = new Float64Array(P), trees = [];
+    var sum = new Float64Array(NB), cnt = new Float64Array(NB);
+    function grow(idx, d) {
+      var S = 0, N = idx.length, a; for (a = 0; a < N; a++) S += R[idx[a]];
+      if (d === 0 || N < 2 * MINLEAF) return { v: LR * S / N, idx: idx };
+      var best = 0, bj = -1, bb2 = -1;
+      for (var jj = 0; jj < P; jj++) {
+        sum.fill(0); cnt.fill(0);
+        for (a = 0; a < N; a++) { var r = idx[a], bin = B[r * P + jj]; sum[bin] += R[r]; cnt[bin]++; }
+        var sl = 0, nl = 0;
+        for (var b3 = 0; b3 < NB - 1; b3++) {
+          sl += sum[b3]; nl += cnt[b3]; var nr = N - nl;
+          if (nl < MINLEAF || nr < MINLEAF) continue;
+          var gain = sl * sl / nl + (S - sl) * (S - sl) / nr - S * S / N;
+          if (gain > best) { best = gain; bj = jj; bb2 = b3; }
+        }
+      }
+      if (bj < 0) return { v: LR * S / N, idx: idx };
+      imp[bj] += best;
+      var L = [], Rt = [];
+      for (a = 0; a < N; a++) (B[idx[a] * P + bj] <= bb2 ? L : Rt).push(idx[a]);
+      return { j: bj, t: edges[bj][bb2], l: grow(L, d - 1), r: grow(Rt, d - 1) };
+    }
+    function settle(node) {      // add leaf values to F, drop row lists
+      if (node.idx) { for (var a = 0; a < node.idx.length; a++) F[node.idx[a]] += node.v; delete node.idx; return; }
+      settle(node.l); settle(node.r);
+    }
+    var all = []; for (i = 0; i < n; i++) all.push(i);
+    for (var m = 0; m < nTree; m++) {
+      for (i = 0; i < n; i++) R[i] = y[i] - F[i];
+      var tr = grow(all, depth); settle(tr); trees.push(tr);
+    }
+    return { base: base, trees: trees, imp: Array.from(imp) };
+  }
+  function gbPred(M, x) {
+    var s = M.base;
+    for (var m = 0; m < M.trees.length; m++) { var nd = M.trees[m]; while (nd.j != null) nd = x[nd.j] <= nd.t ? nd.l : nd.r; s += nd.v; }
+    return s;
+  }
+
+  // ---------- walk-forward ----------
+  async function run() {
+    if (RUNNING || !D) return; RUNNING = true; $('run').disabled = true;
+    var h = +$('hz').value, lam = +$('lam').value, nTree = +$('ntree').value, depth = +$('depth').value, costRM = +$('cost').value;
+    var n = D.n, c = D.c, X = D.X, t;
+    var y = new Array(n).fill(NaN);
+    for (t = 0; t + h < n; t++) y[t] = Math.log(c[t + h] / c[t]);
+    var valid = []; for (t = 0; t < n; t++) if (X[t]) valid.push(t);
+    if (valid.length < MINTRAIN + 60) { $('verdict').textContent = 'Not enough history to test.'; RUNNING = false; return; }
+    var first = valid[MINTRAIN];
+    var pr = new Array(n).fill(NaN), pg = new Array(n).fill(NaN), ymTrain = new Array(n).fill(NaN);
+    var blocks = Math.ceil((n - first) / STEP), done = 0;
+    for (var s0 = first; s0 < n; s0 += STEP) {
+      var Xs = [], ys = [];
+      for (var a = 0; a < valid.length; a++) { t = valid[a]; if (t + h <= s0 && isFinite(y[t])) { Xs.push(X[t]); ys.push(y[t]); } }
+      var R = ridgeFit(Xs, ys, lam), G = gbFit(Xs, ys, nTree, depth);
+      for (t = s0; t < Math.min(n, s0 + STEP); t++) if (X[t]) { pr[t] = ridgePred(R, X[t]); pg[t] = gbPred(G, X[t]); ymTrain[t] = R.ym; }
+      done++; setProg(done / (blocks + 1), 'Walk-forward: model ' + done + ' of ' + blocks + ' (trained up to ' + ds(D.dt[s0]) + ')');
+      await tick();
+    }
+    // final models on all known data, for today and the input charts
+    var Xa = [], ya = [];
+    valid.forEach(function (t2) { if (isFinite(y[t2])) { Xa.push(X[t2]); ya.push(y[t2]); } });
+    var RF = ridgeFit(Xa, ya, lam), GF = gbFit(Xa, ya, nTree, depth);
+    var last = valid[valid.length - 1];
+    setProg(1, 'Done. Tested ' + ds(D.dt[first]) + ' to ' + ds(D.dt[n - 1]) + ': ' + (n - first) + ' trading days, ' + blocks + ' retrains, ' + Xa.length + ' training rows in the final model.');
+
+    // strategies
+    var ma = new Array(n).fill(NaN);
+    for (t = 49; t < n; t++) { var sm = 0; for (var k = t - 49; k <= t; k++) sm += c[k]; ma[t] = sm / 50; }
+    var sgn = function (v) { return v > 0 ? 1 : v < 0 ? -1 : 0; };
+    var STRATS = [
+      { id: 'ridge', name: 'Ridge regression', col: 'var(--up)', dash: '', pos: function (t) { return sgn(pr[t]); }, f: pr },
+      { id: 'gb', name: 'Gradient boosting', col: 'var(--ink)', dash: '', pos: function (t) { return sgn(pg[t]); }, f: pg },
+      { id: 'both', name: 'Both agree', col: '#7fa6d9', dash: '6 3', pos: function (t) { var a = sgn(pr[t]), b = sgn(pg[t]); return a === b ? a : 0; } },
+      { id: 'trend', name: 'Trend rule (50-day)', col: '#94a3b8', dash: '2 3', pos: function (t) { return sgn(c[t] - ma[t]); } },
+      { id: 'bh', name: 'Buy and hold', col: '#c0392b', dash: '1 4', pos: function () { return 1; } }
+    ];
+    STRATS.forEach(function (S) {
+      var eq = 100, peak = 100, mdd = 0, prev = 0, rets = [], curve = [[first, 100]], trades = 0, cost = 0;
+      for (t = first; t < n - 1; t++) {
+        var p = isFinite(pr[t]) || S.id === 'trend' || S.id === 'bh' ? S.pos(t) : prev;
+        var tc = Math.abs(p - prev) * costRM / D.raw[t]; if (p !== prev) trades++;
+        var r = p * (c[t + 1] / c[t] - 1) - tc; cost += tc;
+        eq *= 1 + r; rets.push(r); prev = p;
+        if (eq > peak) peak = eq; mdd = Math.min(mdd, eq / peak - 1);
+        curve.push([t + 1, eq]);
+      }
+      var mu = rets.reduce(function (x, z) { return x + z; }, 0) / rets.length;
+      var sd = Math.sqrt(rets.reduce(function (x, z) { return x + (z - mu) * (z - mu); }, 0) / rets.length);
+      S.total = eq / 100 - 1; S.ann = Math.pow(eq / 100, 252 / rets.length) - 1; S.sharpe = sd > 0 ? mu / sd * Math.sqrt(252) : 0;
+      S.mdd = mdd; S.trades = trades; S.cost = cost; S.curve = curve;
+      if (S.f) {    // forecast scores
+        var hit = 0, cntH = 0, sse = 0, sst = 0;
+        for (t = first; t < n; t++) if (isFinite(S.f[t]) && isFinite(y[t])) {
+          cntH++; if (sgn(S.f[t]) === sgn(y[t])) hit++;
+          sse += Math.pow(y[t] - S.f[t], 2); sst += Math.pow(y[t] - ymTrain[t], 2);
+        }
+        S.hit = hit / cntH; S.r2 = 1 - sse / sst;
+        var neff = cntH / h, zz = (S.hit - 0.5) / Math.sqrt(0.25 / neff);
+        S.z = zz; S.pval = 1 - normCdf(zz);
+      }
+    });
+    render(STRATS, { h: h, first: first, last: last, RF: RF, GF: GF, pr: pr, pg: pg, y: y });
+    RUNNING = false; $('run').disabled = false;
+  }
+  function normCdf(z) { var t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.3989423 * Math.exp(-z * z / 2); var p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; }
+
+  // ---------- render ----------
+  function render(S, o) {
+    var h = o.h, hz = h + (h === 1 ? ' day' : ' days'), last = o.last;
+    var fr = ridgePred(o.RF, D.X[last]), fg = gbPred(o.GF, D.X[last]);
+    var agree = Math.sign(fr) === Math.sign(fg);
+    var R = S[0], G = S[1], B = S[2], T = S[3], BH = S[4];
+    var hitTxt = function (s) { return (s.hit * 100).toFixed(1) + '% right on direction in the test'; };
+    $('nowSub').textContent = 'Forecast made at the close of ' + ds(D.dt[last]) + ' (FCPO RM' + D.raw[last].toLocaleString() + ') for the next ' + hz + '. Both models trained on all history up to that day.';
+    $('now').innerHTML =
+      tile('Ridge says', fr, rm(fr) + ' · ' + hitTxt(R)) +
+      tile('Boosting says', fg, rm(fg) + ' · ' + hitTxt(G)) +
+      '<div class="tile"><span class="k">Together</span><span class="v ' + (agree ? cls(fr) : 'flat') + '">' + (agree ? (fr > 0 ? 'Both up' : 'Both down') : 'Split') + '</span><p>' +
+      (agree ? 'Both models point the same way, so “Both agree” takes this trade. In the test that method made ' + pct(B.total, 0) + ' in total.' : 'The models disagree, so “Both agree” stays out. Disagreement usually means there is no clear signal.') + '</p></div>' +
+      '<div class="tile"><span class="k">Trend rule</span><span class="v ' + cls(D.c[last] - avg50(last)) + '">' + (D.c[last] > avg50(last) ? 'Above 50-day' : 'Below 50-day') + '</span><p>50-day average about RM' + Math.round(avg50(last) * D.raw[last] / D.c[last]).toLocaleString() + '. A simple benchmark that needs no model.</p></div>';
+
+    // verdict
+    var best = S.slice().sort(function (a, b) { return b.sharpe - a.sharpe; })[0];
+    var ml = [R, G, B].sort(function (a, b) { return b.sharpe - a.sharpe; })[0];
+    var beatsSimple = ml.sharpe > Math.max(T.sharpe, BH.sharpe);
+    var lucky = Math.min(R.pval, G.pval);
+    $('verdict').innerHTML = '<b>' + (beatsSimple ? ml.name + ' beat the simple benchmarks in this test.' : 'The simple benchmarks did as well or better than the models.') + '</b><br>' +
+      'Best risk-adjusted result: <b style="font-size:inherit">' + best.name + '</b> (Sharpe ' + best.sharpe.toFixed(2) + ', ' + pct(best.total, 0) + ' in total). ' +
+      'Ridge got the ' + hz + ' direction right ' + (R.hit * 100).toFixed(1) + '% of the time and boosting ' + (G.hit * 100).toFixed(1) + '%. ' +
+      (lucky < 0.05 ? 'The better of the two is unlikely to be pure luck (p = ' + lucky.toFixed(3) + '), but one test is not proof.' : 'Neither hit rate is clearly better than a coin-flip once overlapping forecasts are counted fairly (best p = ' + lucky.toFixed(2) + '), so treat the edge as unproven.');
+
+    // table
+    var bestId = best.id;
+    $('resSub').textContent = 'Out-of-sample only, ' + ds(D.dt[o.first]) + ' to ' + ds(D.dt[D.n - 1]) + '. Each day is traded with a model that had never seen it. Costs included.';
+    var hd = '<thead><tr><th>Method</th><th>Total</th><th>Per year</th><th>Sharpe</th><th>Worst drop</th><th>Trades</th><th>Costs paid</th><th>Hit rate (' + hz + ')</th><th>Out-of-sample R²</th><th>Luck check</th></tr></thead><tbody>';
+    $('res').innerHTML = hd + S.map(function (s) {
+      return '<tr' + (s.id === bestId ? ' class="best"' : '') + '><td>' + s.name + '</td>' +
+        '<td class="n ' + cls(s.total) + '">' + pct(s.total, 1) + '</td><td class="n ' + cls(s.ann) + '">' + pct(s.ann, 1) + '</td>' +
+        '<td class="n">' + s.sharpe.toFixed(2) + '</td><td class="n dn">' + pct(s.mdd, 1) + '</td><td class="n">' + s.trades + '</td>' +
+        '<td class="n">' + (s.cost * 100).toFixed(1) + ' pts</td>' +
+        '<td class="n">' + (s.hit != null ? (s.hit * 100).toFixed(1) + '%' : '–') + '</td>' +
+        '<td class="n ' + (s.r2 != null ? cls(s.r2) : '') + '">' + (s.r2 != null ? (s.r2 * 100).toFixed(2) + '%' : '–') + '</td>' +
+        '<td>' + (s.pval != null ? (s.pval < 0.05 ? '<span class="chip up">Unlikely luck</span>' : '<span class="chip">Could be luck</span>') : '–') + '</td></tr>';
+    }).join('') + '</tbody>';
+
+    drawEq(S);
+    drawBars('coef', FEATS.map(function (f, j) { return [f[1], o.RF.beta[j] * 100]; }), true);
+    var tot = o.GF.imp.reduce(function (a, b) { return a + b; }, 0) || 1;
+    drawBars('imp', FEATS.map(function (f, j) { return [f[1], o.GF.imp[j] / tot * 100]; }), false);
+
+    // recent
+    var rows = [];
+    for (var t = D.n - 1; t >= 0 && rows.length < 15; t--) if (isFinite(o.pr[t]) && isFinite(o.pg[t])) rows.push(t);
+    $('recent').innerHTML = '<thead><tr><th>Close of</th><th>FCPO</th><th>Ridge</th><th>Boosting</th><th>Actual next ' + hz + '</th><th>Ridge right?</th><th>Boosting right?</th></tr></thead><tbody>' +
+      rows.map(function (t) {
+        var a = o.y[t], k = isFinite(a);
+        var rt = function (f) { return k ? (Math.sign(f) === Math.sign(a) ? 'Yes' : 'No') : '<span class="muted">pending</span>'; };
+        return '<tr><td>' + ds(D.dt[t]) + '</td><td class="n">' + D.raw[t].toLocaleString() + '</td>' +
+          '<td class="n ' + cls(o.pr[t]) + '">' + pct(o.pr[t], 2) + '</td><td class="n ' + cls(o.pg[t]) + '">' + pct(o.pg[t], 2) + '</td>' +
+          '<td class="n ' + (k ? cls(a) : '') + '">' + (k ? pct(Math.exp(a) - 1, 2) : '<span class="muted">pending</span>') + '</td><td>' + rt(o.pr[t]) + '</td><td>' + rt(o.pg[t]) + '</td></tr>';
+      }).join('') + '</tbody>';
+  }
+  function rm(f) { var v = Math.round(D.raw[D.n - 1] * (Math.exp(f) - 1)); return 'about ' + (v < 0 ? '−' : '+') + 'RM' + Math.abs(v) + '/t'; }
+  function avg50(t) { var s = 0; for (var k = t - 49; k <= t; k++) s += D.c[k]; return s / 50; }
+  function tile(k, f, p) {
+    return '<div class="tile"><span class="k">' + k + '</span><span class="v ' + cls(f) + '">' + (f > 0 ? 'Up ' : 'Down ') + pct(Math.exp(f) - 1, 2) + '</span><p>' + p + '</p></div>';
+  }
+  function drawEq(S) {
+    var W = 1000, H = 360, l = 52, r = 14, tp = 12, bt = 28;
+    var x0 = S[0].curve[0][0], x1 = S[0].curve[S[0].curve.length - 1][0], lo = 1e9, hi = -1e9;
+    S.forEach(function (s) { s.curve.forEach(function (p) { if (p[1] < lo) lo = p[1]; if (p[1] > hi) hi = p[1]; }); });
+    lo = Math.min(lo, 100) * 0.97; hi = Math.max(hi, 100) * 1.03;
+    var X = function (i) { return l + (i - x0) / (x1 - x0) * (W - l - r); }, Y = function (v) { return tp + (1 - (Math.log(v) - Math.log(lo)) / (Math.log(hi) - Math.log(lo))) * (H - tp - bt); };
+    var svg = '', step = niceStep(lo, hi);
+    for (var v = Math.ceil(lo / step) * step; v <= hi; v += step) svg += '<line x1="' + l + '" x2="' + (W - r) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="var(--line)"/><text class="ax" x="' + (l - 6) + '" y="' + (Y(v) + 3.5) + '" text-anchor="end">' + Math.round(v) + '</text>';
+    svg += '<line x1="' + l + '" x2="' + (W - r) + '" y1="' + Y(100) + '" y2="' + Y(100) + '" stroke="var(--muted)" stroke-dasharray="3 3"/>';
+    var lastY = '';
+    for (var i = x0; i <= x1; i++) { var yy = D.dt[i].slice(0, 4); if (yy !== lastY && i > x0) svg += '<text class="ax" x="' + X(i) + '" y="' + (H - 8) + '" text-anchor="middle">' + yy + '</text><line x1="' + X(i) + '" x2="' + X(i) + '" y1="' + tp + '" y2="' + (H - bt) + '" stroke="var(--line)" stroke-dasharray="2 4"/>'; lastY = yy; }
+    S.slice().reverse().forEach(function (s) {
+      var d = s.curve.map(function (p, k) { return (k ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1); }).join('');
+      svg += '<path d="' + d + '" fill="none" stroke="' + s.col + '" stroke-width="' + (s.id === 'ridge' || s.id === 'gb' ? 2.2 : 1.8) + '"' + (s.dash ? ' stroke-dasharray="' + s.dash + '"' : '') + '/>';
+    });
+    $('eq').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Growth of RM100 for each method">' + svg + '</svg>';
+    $('leg').innerHTML = S.map(function (s) { return '<span><i style="border-top-color:' + s.col + ';' + (s.dash ? 'border-top-style:dashed' : '') + '"></i>' + s.name + ' RM' + Math.round(100 * (1 + s.total)) + '</span>'; }).join('');
+  }
+  function niceStep(lo, hi) { var raw = (hi - lo) / 5, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
+  function drawBars(id, rows, signed) {
+    rows.sort(function (a, b) { return Math.abs(b[1]) - Math.abs(a[1]); });
+    var W = 560, rh = 24, l = 190, r = 60, H = rows.length * rh + 8, mx = Math.max.apply(null, rows.map(function (x) { return Math.abs(x[1]); })) || 1;
+    var pad = signed ? 44 : 0, zero = signed ? l + pad + (W - l - r - pad) / 2 : l, span = signed ? (W - l - r - pad) / 2 : (W - l - r), svg = '';
+    if (signed) svg += '<line x1="' + zero + '" x2="' + zero + '" y1="0" y2="' + H + '" stroke="var(--muted)"/>';
+    rows.forEach(function (x, i) {
+      var y = 4 + i * rh, w = Math.abs(x[1]) / mx * span, x0 = signed && x[1] < 0 ? zero - w : zero;
+      var col = signed ? (x[1] >= 0 ? 'var(--up)' : 'var(--dn)') : '#7c8aa0';
+      svg += '<text class="ax" style="font-size:12px;fill:var(--ink-2)" x="' + (l - 8) + '" y="' + (y + 15) + '" text-anchor="end">' + x[0] + '</text>' +
+        '<rect x="' + x0 + '" y="' + (y + 4) + '" width="' + Math.max(w, 1) + '" height="' + (rh - 9) + '" rx="2" fill="' + col + '"/>' +
+        '<text class="ax" x="' + (signed && x[1] < 0 ? x0 - 4 : x0 + w + 4) + '" y="' + (y + 15) + '" text-anchor="' + (signed && x[1] < 0 ? 'end' : 'start') + '">' + (signed ? (x[1] >= 0 ? '+' : '') + x[1].toFixed(2) : x[1].toFixed(0) + '%') + '</text>';
+    });
+    $(id).innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img">' + svg + '</svg>';
+  }
+
+  // ---------- start ----------
+  Promise.all([J('../data/bmd_fcpo.json'), J('../data/model_inputs.json')]).then(function (a) {
+    D = build(a[0], a[1]);
+    $('asof').textContent = 'FCPO ' + D.n + ' trading days, ' + ds(D.dt[0]) + ' to ' + ds(D.dt[D.n - 1]) + ' (' + D.jumps + ' contract-switch gaps over 10% removed) · prices updated ' + (a[0].updated || '').replace('T', ' ').replace('Z', ' UTC');
+    $('run').onclick = run;
+    ['hz', 'lam', 'ntree', 'depth', 'cost'].forEach(function (k) { $(k).onchange = run; });
+    run();
+  }).catch(function (e) { $('verdict').textContent = 'Could not load prices: ' + e.message + '. Refresh to try again.'; });
+})();
+</script>
+</body>
+</html>
