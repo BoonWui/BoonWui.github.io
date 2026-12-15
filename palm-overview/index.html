@@ -10,7 +10,7 @@
 <meta property="og:title" content="Palm Oil at a Glance">
 <meta property="og:description" content="Supply, demand, prices and outlook for palm oil on one page, with what they add up to.">
 <meta property="og:url" content="https://boonwui.github.io/palm-overview/">
-<meta property="og:image" content="https://boonwui.github.io/assets/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#3c4552">
+<meta property="og:image" content="https://boonwui.github.io/assets/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#1f6f4a">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="../assets/app.css">
@@ -18,18 +18,18 @@
 <style>
   .wrap { max-width: 1160px; margin: 0 auto; display: grid; gap: 30px; }
   .asof { font: 500 13px var(--mono); color: var(--accent); }
-  .big { background: #16191d; color: #edeef0; border-radius: 18px; padding: 24px 26px; display: grid; gap: 16px; }
-  .big .lbl { font: 600 12.5px var(--mono); color: #b3bcc8; letter-spacing: .06em; text-transform: uppercase; }
+  .big { background: #13201a; color: #eef1ec; border-radius: 18px; padding: 24px 26px; display: grid; gap: 16px; }
+  .big .lbl { font: 600 12.5px var(--mono); color: #9fdcbc; letter-spacing: .06em; text-transform: uppercase; }
   .big h2 { font: 800 clamp(22px, 3.4vw, 30px)/1.2 var(--display); margin: 0; }
-  .big p { margin: 0; color: rgba(237,238,240,.85); font-size: 16px; line-height: 1.6; max-width: 90ch; }
+  .big p { margin: 0; color: rgba(238,241,236,.85); font-size: 16px; line-height: 1.6; max-width: 90ch; }
   .horizons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px; }
   .hz { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 12px 14px; display: grid; gap: 4px; }
-  .hz b { font: 600 12px var(--mono); color: rgba(237,238,240,.7); text-transform: uppercase; letter-spacing: .05em; }
+  .hz b { font: 600 12px var(--mono); color: rgba(238,241,236,.7); text-transform: uppercase; letter-spacing: .05em; }
   .hz span { font: 700 17px var(--display); }
-  .hz.up span { color: #7fa9e0; } .hz.down span { color: #f5a091; } .hz.flat span { color: #e8d79a; }
+  .hz.up span { color: #7fe0a8; } .hz.down span { color: #f5a091; } .hz.flat span { color: #e8d79a; }
   .tally { display: flex; height: 12px; border-radius: 99px; overflow: hidden; background: rgba(255,255,255,.1); }
   .tally i { display: block; height: 100%; }
-  .tkey { display: flex; flex-wrap: wrap; gap: 14px; font: 500 13px var(--mono); color: rgba(237,238,240,.8); }
+  .tkey { display: flex; flex-wrap: wrap; gap: 14px; font: 500 13px var(--mono); color: rgba(238,241,236,.8); }
   .tkey i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
   section.block { display: grid; gap: 14px; }
   .sh { display: grid; gap: 4px; max-width: 80ch; } .sh h2 { font: 800 25px/1.15 var(--display); margin: 0; } .sh p { margin: 0; color: var(--ink-2); }
@@ -368,8 +368,8 @@
     txt.push('Overall ' + up.length + ' of ' + all.length + ' scored signals support prices and ' + dn.length + ' weigh on them. This describes the data with fixed rules; it is not a forecast.');
     $('bigText').textContent = txt.join(' ');
     var n = all.length;
-    $('tally').innerHTML = '<i style="width:' + up.length / n * 100 + '%;background:#5488cd"></i><i style="width:' + fl.length / n * 100 + '%;background:#8b958f"></i><i style="width:' + dn.length / n * 100 + '%;background:#f07a6c"></i>';
-    $('tkey').innerHTML = '<span><i style="background:#7f8ea2"></i>' + up.length + ' support prices</span><span><i style="background:#8b958f"></i>' + fl.length + ' neutral</span><span><i style="background:#f07a6c"></i>' + dn.length + ' weigh on prices</span>';
+    $('tally').innerHTML = '<i style="width:' + up.length / n * 100 + '%;background:#5cc591"></i><i style="width:' + fl.length / n * 100 + '%;background:#8b958f"></i><i style="width:' + dn.length / n * 100 + '%;background:#f07a6c"></i>';
+    $('tkey').innerHTML = '<span><i style="background:#5cc591"></i>' + up.length + ' support prices</span><span><i style="background:#8b958f"></i>' + fl.length + ' neutral</span><span><i style="background:#f07a6c"></i>' + dn.length + ' weigh on prices</span>';
     drawDial(tot(all), all.length);
     drawMargin();
     if (US && US.importers) drawFlows();
@@ -402,7 +402,7 @@
       var L = US.years.length - 1, ses = US.years[L] + '/' + String(+US.years[L] + 1).slice(2), mt = function (v) { return (v / 1000).toFixed(1); };
       var imp = US.importers, wI = imp.reduce(function (a, x) { return a + x[1]; }, 0), wE = US.exporters.reduce(function (a, x) { return a + x[1]; }, 0);
       var top = imp.slice(0, 5), restV = wI - top.reduce(function (a, x) { return a + x[1]; }, 0);
-      var COL = ['#3c4552', '#b0791a', '#2d64a8', '#c0392b', '#6b4fa0'];
+      var COL = ['#1f6f4a', '#b0791a', '#2d64a8', '#c0392b', '#6b4fa0'];
       $('impBar').innerHTML = top.map(function (x, i) { return '<span title="' + x[0] + ': ' + mt(x[1]) + ' million t" style="width:' + (x[1] / wI * 100) + '%;background:' + COL[i] + '"></span>'; }).join('') + '<span title="Other ' + (imp.length - 5) + ' countries: ' + mt(restV) + ' million t" style="width:' + (restV / wI * 100) + '%;background:var(--muted);opacity:.55"></span>';
       $('impKey').innerHTML = top.map(function (x, i) { return '<span><i style="background:' + COL[i] + ';border-radius:2px"></i>' + x[0] + ' ' + mt(x[1]) + '</span>'; }).join('') + '<span><i style="background:var(--muted);opacity:.55;border-radius:2px"></i>' + (imp.length - 5) + ' other countries ' + mt(restV) + '</span>';
       var idm = US.exporters.filter(function (x) { return x[0] === 'Indonesia' || x[0] === 'Malaysia'; }).reduce(function (a, x) { return a + x[1]; }, 0);
@@ -417,10 +417,10 @@
       var cx = 110, cy = 100, r = 84, ang = function (v) { return Math.PI * (1 - (v + n) / (2 * n)); };
       var arc = function (a0, a1, col) { var x0 = cx + r * Math.cos(a0), y0 = cy - r * Math.sin(a0), x1 = cx + r * Math.cos(a1), y1 = cy - r * Math.sin(a1); return '<path d="M' + x0.toFixed(1) + ',' + y0.toFixed(1) + ' A' + r + ',' + r + ' 0 0 1 ' + x1.toFixed(1) + ',' + y1.toFixed(1) + '" stroke="' + col + '" stroke-width="16" fill="none"/>'; };
       var a = ang(Math.max(-n, Math.min(n, score)));
-      $('dial').innerHTML = arc(Math.PI, Math.PI * 0.66, '#f07a6c') + arc(Math.PI * 0.66, Math.PI * 0.34, '#8b958f') + arc(Math.PI * 0.34, 0, '#7f8ea2') +
-        '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + (r - 14) * Math.cos(a)).toFixed(1) + '" y2="' + (cy - (r - 14) * Math.sin(a)).toFixed(1) + '" stroke="#edeef0" stroke-width="4" stroke-linecap="round"/><circle cx="' + cx + '" cy="' + cy + '" r="7" fill="#edeef0"/>' +
-        '<text x="' + cx + '" y="' + (cy + 34) + '" text-anchor="middle" fill="#edeef0" font-size="22" font-weight="700">' + (score > 0 ? '+' : score < 0 ? '−' : '') + Math.abs(score) + '<tspan fill="rgba(237,238,240,.7)" font-size="11" font-weight="500"> net of ' + n + '</tspan></text>' +
-        '<text x="' + (cx - r) + '" y="' + (cy + 18) + '" text-anchor="middle" fill="#f5a091" font-size="11">weighs</text><text x="' + (cx + r) + '" y="' + (cy + 18) + '" text-anchor="middle" fill="#a3aebc" font-size="11">supports</text>';
+      $('dial').innerHTML = arc(Math.PI, Math.PI * 0.66, '#f07a6c') + arc(Math.PI * 0.66, Math.PI * 0.34, '#8b958f') + arc(Math.PI * 0.34, 0, '#5cc591') +
+        '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + (r - 14) * Math.cos(a)).toFixed(1) + '" y2="' + (cy - (r - 14) * Math.sin(a)).toFixed(1) + '" stroke="#eef1ec" stroke-width="4" stroke-linecap="round"/><circle cx="' + cx + '" cy="' + cy + '" r="7" fill="#eef1ec"/>' +
+        '<text x="' + cx + '" y="' + (cy + 34) + '" text-anchor="middle" fill="#eef1ec" font-size="22" font-weight="700">' + (score > 0 ? '+' : score < 0 ? '−' : '') + Math.abs(score) + '<tspan fill="rgba(238,241,236,.7)" font-size="11" font-weight="500"> net of ' + n + '</tspan></text>' +
+        '<text x="' + (cx - r) + '" y="' + (cy + 18) + '" text-anchor="middle" fill="#f5a091" font-size="11">weighs</text><text x="' + (cx + r) + '" y="' + (cy + 18) + '" text-anchor="middle" fill="#7fe0a8" font-size="11">supports</text>';
       $('dial').setAttribute('aria-label', 'Net balance of signals: ' + score + ' out of a possible ' + n);
     }
 
