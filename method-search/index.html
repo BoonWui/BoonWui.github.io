@@ -3,14 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Method Search: Which Trading Method Works?</title>
-<meta name="description" content="70 trading-method settings, from trend rules and mean reversion to seasonality and eight machine-learning models, tested on 18 markets. Winners are picked on data up to 2023 and checked on 2024–2026 data the search never saw.">
+<title>Private</title>
+<meta name="description" content="Private page.">
 <link rel="canonical" href="https://boonwui.github.io/method-search/">
-<meta property="og:type" content="website"><meta property="og:site_name" content="BoonWui">
-<meta property="og:title" content="Method Search: Which Trading Method Works?">
-<meta property="og:description" content="Trend, mean reversion, seasonality and eight ML models on 18 markets, picked on data to 2023 and checked on 2024–2026.">
-<meta property="og:url" content="https://boonwui.github.io/method-search/">
-<meta property="og:image" content="https://boonwui.github.io/assets/thumbs/method-search.jpg">
+<meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#334155">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
@@ -51,55 +47,21 @@
   .bar { display: inline-block; height: 8px; border-radius: 2px; vertical-align: middle; }
   .chip { display: inline-block; font: 700 11px var(--mono); padding: 2px 8px; border-radius: 999px; color: #fff; background: #64748b; }
   .chip.up { background: var(--up); } .chip.dn { background: var(--dn); }
+  .pwf { display: grid; gap: 10px; max-width: 420px; } .pwf h2 { margin: 0; } .pwf p { margin: 0; }
+  .pwf input[type=password] { font: 15px var(--mono); padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
+  .pwf button { justify-self: start; font: 600 14px var(--mono); padding: 8px 16px; border-radius: 8px; border: 1px solid var(--accent, #334155); background: var(--accent, #334155); color: #fff; cursor: pointer; }
+  .pwf label { font-size: 13px; color: var(--muted); } .pwf .pwerr { color: var(--dn); font-weight: 600; }
+  .lockbtn { justify-self: start; font: 600 12.5px var(--mono); padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); cursor: pointer; }
+  body.locked .disclaimer, body.locked #bw-disclaimer { display: none !important; }
 </style>
 <link rel="stylesheet" href="../assets/palm-neutral.css">
 </head>
 <body>
 <div class="app"><div class="wrap">
   <div class="top"><a href="../">← BoonWui portfolio</a><span><a href="../strategy-lab/">Strategy Test Lab</a></span></div>
-  <header style="display:grid;gap:8px">
-    <h1>Method Search: Which Trading Method Works?</h1>
-    <p class="lede">I tried every common trading method on 18 markets to find the best one. That included trend rules, breakouts, mean reversion, seasonality, volatility targeting and eight machine-learning models, 70 settings per market. Searching that many makes some look brilliant by luck, so the search follows one strict rule: <b>everything is chosen on data up to the end of 2023</b>, then checked on <b>2024 to today, which the search never saw</b>.</p>
-    <p class="muted" id="asof" style="margin:0;font:500 12.5px var(--mono)">Loading results…</p>
-  </header>
-
-  <div class="verdict" id="verdict">Loading…</div>
-  <div class="kpis" id="kpis"></div>
-
-  <div class="card">
-    <h2>Every method across all 18 markets</h2>
-    <p class="sub">Each method’s setting was picked on 2023-and-earlier data for each market, then scored on the unseen 2024–2026 data. Sorted by the average rank on unseen data (1st = best). Sharpe is return per unit of risk. “vs buy-and-hold” is the method’s Sharpe minus the Sharpe of simply holding that market.</p>
-    <div class="scroll"><table id="summ"></table></div>
-  </div>
-
-  <div class="card ch">
-    <h2>Market by market</h2>
-    <p class="sub">Pick a market. The <b>search winner</b> is the method with the best Sharpe up to 2023. The chart shows what happened when it kept running into the unseen period (shaded).</p>
-    <div class="ctl"><label>Market<select id="mk"></select></label></div>
-    <div class="kpis" id="mkpis"></div>
-    <div class="legend" id="leg"></div>
-    <div id="eq"></div>
-    <div class="scroll" style="margin-top:12px"><table id="mtab"></table></div>
-  </div>
-
-  <div class="card note">
-    <h2>How the search works</h2>
-    <ul>
-      <li><b>Markets (18).</b> S&amp;P 500, Nasdaq-100, US small caps, developed ex-US and emerging-market stocks, two US Treasury funds, gold, WTI crude, CBOT soybean oil and soybeans, copper, EUR/USD, USD/JPY, the Nikkei 225, the Hang Seng, Bitcoin and FCPO. Daily closes from Yahoo Finance (adjusted for dividends) and, for FCPO, Bursa Malaysia Derivatives via Sina Finance, with contract-switch jumps beyond the 10% daily limit removed.</li>
-      <li><b>Methods.</b> Price against a 20/50/100/200-day average; moving-average crossovers; time-series momentum over 1, 3, 6 and 12 months, also volatility-targeted; Donchian breakouts; MACD; RSI and Bollinger reversals; 1- and 5-day reversal; month-of-year and day-of-week seasonality (learned only from earlier years); buy-and-hold with volatility targeting; and eight machine-learning models: ridge, lasso, logistic regression, random forest, gradient boosting, k-nearest neighbours, naive Bayes and a small neural network, plus a majority vote of the eight. Most come in long-and-short and long-or-flat versions.</li>
-      <li><b>Machine learning</b> uses 15 inputs from each market’s own prices (returns over 1 day to 1 year, distance from moving averages, volatility, RSI, breakout position, season) to forecast the next 5 days. It is walk-forward: trained on the past, retrained every 126 trading days, with the 5 days before each retrain left out so no outcome leaks in. The first 500 usable days are training only.</li>
-      <li><b>Fair comparison.</b> Every method is scored over the same days in each market, starting once the machine-learning models have finished their training-only period. Signals are taken at the close and traded at the next day’s return. Trading costs are charged on every change in position: 1–2 basis points for currencies and large funds, 4–6 for futures, 10 for Bitcoin.</li>
-      <li><b>Two periods.</b> Development: from the start of each market’s scoring to 31 Dec 2023. Each method’s best setting, and each market’s winner, are chosen here only. Holdout: 1 Jan 2024 to the latest close. Nothing was changed after looking at it.</li>
-      <li><b>Luck check.</b> The deflated Sharpe ratio asks how likely the winner’s development Sharpe is to be real, given how many settings were tried in that market. Below 95% means the win could easily be luck from trying so many.</li>
-    </ul>
-    <h2 style="margin-top:14px">Limits</h2>
-    <ul>
-      <li>Three years of holdout is short. One strong or weak year moves the results a lot.</li>
-      <li>Only single-market timing methods are tested. Diversified portfolios, carry, value and fundamentals (like MPOB data for palm oil) are not, and those are where most professional returns come from.</li>
-      <li>Futures prices are continuous front-month series, which contain small roll gaps.</li>
-      <li>This is a one-off research run, not a live signal, and it is not financial advice.</li>
-    </ul>
-  </div>
+  <header style="display:grid;gap:8px"><h1 id="pgTitle">Private</h1></header>
+  <div class="card" id="lock"></div>
+  <div class="wrap" id="content"></div>
 </div></div>
 
 <script>
@@ -189,15 +151,60 @@
     $('leg').innerHTML = '<span><i style="border-top-color:var(--up)"></i>Search winner: ' + a.winner + ' (' + a.winner_params + ')</span><span><i style="border-top-color:#94a3b8;border-top-style:dashed"></i>Buy and hold</span><span class="muted">Growth of 100, log scale, after costs, from ' + ds(a.start) + '</span>';
   }
 
-  fetch('../data/method_search.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
-    R = d;
+  function go(d) {
+    document.title = d.title; $('pgTitle').textContent = d.title;
+    $('lock').remove(); $('content').innerHTML = d.html; R = d.res;
     renderTop();
     $('mk').innerHTML = R.assets.map(function (a, i) { return '<option value="' + i + '">' + a.name + '</option>'; }).join('');
     var fi = R.assets.map(function (a) { return a.id; }).indexOf('fcpo');
     $('mk').value = fi >= 0 ? fi : 0;
     $('mk').onchange = function () { renderMarket(+$('mk').value); };
     renderMarket(+$('mk').value);
-  }).catch(function (e) { $('verdict').textContent = 'Could not load results: ' + e.message + '. Refresh to try again.'; });
+  }
+  // Private: the data file is AES-256-GCM encrypted; the key comes from the password (PBKDF2-SHA256), decrypted here in the browser.
+  var KEY = 'methodSearchPw', LIST = 'bwPrivatePages', HERE = location.pathname.replace(/^\//, '');
+  function listMe(d, on) {   // add or remove this page in the site menu, on this device only
+    try {
+      var L = JSON.parse(localStorage.getItem(LIST) || '[]').filter(function (p) { return p[0] !== HERE; });
+      if (on) L.push([HERE, d.title, 'Private research (only on this device)']);
+      if (L.length) localStorage.setItem(LIST, JSON.stringify(L)); else localStorage.removeItem(LIST);
+    } catch (x) {}
+  }
+  function lockBtn() {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'lockbtn'; b.textContent = 'Lock and forget on this device';
+    b.addEventListener('click', function () { try { localStorage.removeItem(KEY); } catch (x) {} listMe(null, false); location.reload(); });
+    document.querySelector('header').appendChild(b);
+  }
+  function b64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function unlock(enc, pw) {
+    var te = new TextEncoder();
+    return crypto.subtle.importKey('raw', te.encode(pw), 'PBKDF2', false, ['deriveKey'])
+      .then(function (k) { return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(enc.salt), iterations: enc.iter, hash: 'SHA-256' }, k, { name: 'AES-GCM', length: 256 }, false, ['decrypt']); })
+      .then(function (key) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(enc.iv) }, key, b64(enc.ct)); })
+      .then(function (buf) { return JSON.parse(new TextDecoder().decode(buf)); });
+  }
+  function lockForm(enc, msg) {
+    document.body.classList.add('locked');
+    $('lock').innerHTML = '<form id="pwForm" class="pwf"><h2>Private page</h2><p>Enter the password to open this page.</p>' +
+      '<input id="pw" type="password" autocomplete="current-password" aria-label="Password" placeholder="Password" required> <button type="submit">Open</button>' +
+      '<label><input id="pwKeep" type="checkbox"> Remember on this device</label>' + (msg ? '<p class="pwerr">' + msg + '</p>' : '') + '</form>';
+    $('pw').focus();
+    $('pwForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var pw = $('pw').value, keep = $('pwKeep').checked;
+      $('lock').querySelector('button').disabled = true;
+      unlock(enc, pw).then(function (d) { try { if (keep) localStorage.setItem(KEY, pw); } catch (x) {} if (keep) { listMe(d, true); lockBtn(); } document.body.classList.remove('locked'); go(d); })
+        .catch(function () { lockForm(enc, 'Wrong password.'); });
+    });
+  }
+  fetch('../data/method_search.enc.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (enc) {
+      var saved = null; try { saved = localStorage.getItem(KEY); } catch (x) {}
+      if (!saved) return lockForm(enc);
+      unlock(enc, saved).then(function (d) { listMe(d, true); lockBtn(); document.body.classList.remove('locked'); go(d); })
+        .catch(function () { try { localStorage.removeItem(KEY); } catch (x) {} listMe(null, false); lockForm(enc, 'The saved password no longer works.'); });
+    })
+    .catch(function (e) { document.body.classList.add('locked'); $('lock').textContent = 'This page is not available right now (' + e.message + ').'; });
 })();
 </script>
 </body>

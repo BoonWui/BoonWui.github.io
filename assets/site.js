@@ -115,7 +115,7 @@
       ['market-simulator/', 'Market Simulator', 'Practise trading in the browser'],
       ['backtester/', 'Strategy Backtester', 'Test a trading rule on history'],
       ['strategy-lab/', 'Strategy Test Lab', '38 methods, 60-method guide, overfitting tests'],
-      ['method-search/', 'Method Search', '22 methods, 18 markets, checked on unseen data'],
+      ['method-search/', 'Method Search (locked)', 'Private research, password needed'],
       ['crypto-vol-desk/', 'Crypto Vol Desk', '15-min crypto odds: HAR vol, Student-t, paper bot'],
       ['etf-trend/', 'ETF Trend Allocator', 'Monthly ETF plan: hold the strongest trends, share orders'],
       ['funding-carry/', 'Funding Carry Desk', 'Crypto cash-and-carry: live funding, entry/exit, sizing'],
