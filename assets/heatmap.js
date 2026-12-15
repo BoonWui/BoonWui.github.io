@@ -47,7 +47,7 @@ window.Heatmap = (function () {
   function color(v, cap) {
     if (!isFinite(v)) return 'var(--muted)';
     var t = Math.max(-1, Math.min(1, v / cap)), a = Math.round(25 + Math.abs(t) * 75);
-    return 'color-mix(in srgb, ' + (t >= 0 ? '#12804a' : '#c0392b') + ' ' + a + '%, #3b4440)';
+    return 'color-mix(in srgb, ' + (t >= 0 ? '#3d4755' : '#c0392b') + ' ' + a + '%, #3b4440)';
   }
 
   function mount(el, key, root) {

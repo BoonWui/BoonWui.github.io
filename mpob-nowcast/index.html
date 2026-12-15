@@ -10,7 +10,7 @@
 <meta property="og:title" content="MPOB Countdown &amp; Nowcast">
 <meta property="og:description" content="Countdown to the next MPOB report and a back-tested estimate of Malaysian palm oil production, exports and stocks.">
 <meta property="og:url" content="https://boonwui.github.io/mpob-nowcast/">
-<meta property="og:image" content="https://boonwui.github.io/assets/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#1f6f4a">
+<meta property="og:image" content="https://boonwui.github.io/assets/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#3c4552">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="../assets/app.css">
@@ -18,16 +18,16 @@
 <style>
   .wrap { max-width: 1060px; margin: 0 auto; display: grid; gap: 30px; }
   .asof { font: 500 13px var(--mono); color: var(--accent); }
-  .count { background: #13201a; color: #eef1ec; border-radius: 18px; padding: 24px 26px; display: grid; gap: 14px; }
-  .count .lbl { font: 600 12.5px var(--mono); color: #9fdcbc; letter-spacing: .06em; text-transform: uppercase; display: inline-flex; gap: 8px; align-items: center; }
-  .count .lbl::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #5cc591; animation: ping 1.8s ease-out infinite; }
-  @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(92,197,145,.6); } 100% { box-shadow: 0 0 0 10px rgba(92,197,145,0); } }
+  .count { background: #16191d; color: #edeef0; border-radius: 18px; padding: 24px 26px; display: grid; gap: 14px; }
+  .count .lbl { font: 600 12.5px var(--mono); color: #b3bcc8; letter-spacing: .06em; text-transform: uppercase; display: inline-flex; gap: 8px; align-items: center; }
+  .count .lbl::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #7f8ea2; animation: ping 1.8s ease-out infinite; }
+  @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(127,142,162,.6); } 100% { box-shadow: 0 0 0 10px rgba(127,142,162,0); } }
   .count h2 { font: 800 clamp(22px, 3.6vw, 30px)/1.15 var(--display); margin: 0; }
   .clock { display: flex; flex-wrap: wrap; gap: 10px; }
   .clock div { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 10px 14px; min-width: 86px; text-align: center; }
   .clock b { display: block; font: 700 clamp(30px, 6vw, 44px)/1 var(--mono); font-variant-numeric: tabular-nums; }
-  .clock span { font-size: 12px; color: rgba(238,241,236,.65); }
-  .count p { margin: 0; color: rgba(238,241,236,.78); font-size: 14.5px; }
+  .clock span { font-size: 12px; color: rgba(237,238,240,.65); }
+  .count p { margin: 0; color: rgba(237,238,240,.78); font-size: 14.5px; }
   @media (prefers-reduced-motion: reduce) { .count .lbl::before { animation: none; } }
   .readout { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 22px; display: grid; gap: 10px; }
   .readout[hidden] { display: none; }
