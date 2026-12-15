@@ -96,9 +96,11 @@
     var robust = S.filter(function (s) { return s.method !== 'Buy and hold' && s.both >= Math.ceil(nA / 2); });
     $('asof').textContent = 'Research run ' + R.built + ' · development to ' + ds(R.dev_end) + ' · holdout to ' + ds(A[0].end) + ' · ' + A.reduce(function (s, a) { return s + a.n_trials; }, 0).toLocaleString() + ' method settings tested';
     var close = top.rank <= bhRow.rank + 0.02;
-    $('verdict').innerHTML = '<b class="h">' + (top.rank < bhRow.rank - 0.02 ? 'Best method overall: ' + top.method + '.' : 'No method reliably beat simply buying and holding.') + '</b>' +
-      'On the unseen 2024–2026 data, buy-and-hold ranked ' + ordinal(bhRank) + ' of ' + S.length + ' methods across the 18 markets (median Sharpe ' + f2(bhRow.hold_sr) + '). ' +
-      'The closest challenger was <b>' + top.method + '</b>' + (close ? ', level with it' : '') + ': it beat buy-and-hold in ' + top.beats_hold + ' of ' + top.n + ' markets on unseen data but in only ' + top.both + ' of ' + top.n + ' in both periods. ' +
+    var ahead = top.rank < bhRow.rank - 0.02;
+    $('verdict').innerHTML = '<b class="h">' + (R.portfolio ? 'Holding many markets at once did better than any single-market method. No timing method reliably beat buy-and-hold.' : 'No method reliably beat simply buying and holding.') + '</b>' +
+      'On the unseen 2024–2026 data, buy-and-hold ranked ' + ordinal(bhRank) + ' of ' + S.length + ' single-market methods (median Sharpe ' + f2(bhRow.hold_sr) + '). ' +
+      (ahead ? 'Only <b>' + top.method + '</b> ranked higher (median Sharpe ' + f2(top.hold_sr) + ', beat buy-and-hold in ' + top.beats_hold + ' of ' + top.n + ' markets), but before 2024 it beat buy-and-hold in just ' + top.beats_dev + ' of ' + top.n + ', so nobody would have picked it in advance: with ' + S.length + ' methods tried, one coming out on top afterwards is expected. '
+             : 'The closest challenger was <b>' + top.method + '</b>' + (close ? ', level with it' : '') + ': it beat buy-and-hold in ' + top.beats_hold + ' of ' + top.n + ' markets on unseen data but in only ' + top.both + ' of ' + top.n + ' in both periods. ') +
       'Picking each market’s best method on data up to 2023 worked poorly: only <b>' + wb + ' of ' + nA + '</b> of those winners still beat buy-and-hold afterwards, and in <b>' + lucky + ' of ' + nA + '</b> markets the win does not pass the luck check once the ' + A[0].n_trials + ' settings tried are counted. ' +
       'Trend rules looked best before 2024 (the moving-average crossover beat buy-and-hold in ' + rowOf('Moving-average crossover').beats_dev + ' of 18 markets) and then fell to ' + rowOf('Moving-average crossover').beats_hold + ' of 18. ' +
       featLine() + portLine() +
@@ -176,7 +178,8 @@
   function portLine() {
     var p = R.portfolio; if (!p) return '';
     var w = p.methods.filter(function (m) { return m.method === p.winner; })[0], ew = p.methods.filter(function (m) { return m.method === 'Equal weight, all markets'; })[0];
-    return 'Across all 18 markets together, the portfolio winner picked on data to 2023 was <b>' + p.winner + '</b> (' + p.winner_params + '): Sharpe ' + f2(w.dev.sharpe) + ' before 2024 and <b>' + f2(w.hold.sharpe) + '</b> on unseen data, against ' + f2(ew.hold.sharpe) + ' for simply holding all 18 equally and ' + f2(p.spx.hold.sharpe) + ' for the S&amp;P 500. ';
+    var lo = Math.min.apply(null, p.methods.filter(function (m) { return m.family !== 'Benchmark' && m.method.indexOf('long-short') < 0; }).map(function (m) { return m.hold.sharpe; }));
+    return 'Holding several markets at once was the real improvement: simply holding all 18 equally scored a Sharpe of <b>' + f2(ew.hold.sharpe) + '</b> on unseen data, about double the typical single-market result. The portfolio method picked on data to 2023, <b>' + p.winner + '</b> (' + p.winner_params + '), held up (Sharpe ' + f2(w.dev.sharpe) + ' before 2024, ' + f2(w.hold.sharpe) + ' after, ' + pc(w.hold.cagr) + ' a year' + (p.dsr >= 0.95 ? ', and it passes the luck check' : '') + ') but still did not beat plain equal weighting or risk parity on Sharpe. The S&amp;P 500 alone scored ' + f2(p.spx.hold.sharpe) + '. ';
   }
   function renderFeat() {
     var P = pairs();
