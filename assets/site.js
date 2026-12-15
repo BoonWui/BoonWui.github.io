@@ -44,7 +44,7 @@
     var st = document.createElement('style');
     st.textContent = '.bw-fab{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:50;display:flex;gap:8px;align-items:center}' +
       '.bw-fab button{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;min-width:40px;padding:0 11px;border-radius:99px;border:1px solid var(--line,#ccc);background:var(--surface,#fff);color:var(--ink,#222);font:600 13px system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.12)}' +
-      '.bw-fab button:hover{color:var(--accent,#2563c9)}.bw-fab button:focus-visible{outline:2px solid var(--accent,#3c4552);outline-offset:2px}.bw-fab [hidden]{display:none}' +
+      '.bw-fab button:hover{color:var(--accent,#2563c9)}.bw-fab button:focus-visible{outline:2px solid var(--accent,#1f6f4a);outline-offset:2px}.bw-fab [hidden]{display:none}' +
       '@media print{.bw-fab{display:none}}';
     document.head.appendChild(st);
     var box = document.createElement('div'); box.className = 'bw-fab';
