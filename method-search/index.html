@@ -52,6 +52,16 @@
   .pwf button { justify-self: start; font: 600 14px var(--mono); padding: 8px 16px; border-radius: 8px; border: 1px solid var(--accent, #334155); background: var(--accent, #334155); color: #fff; cursor: pointer; }
   .pwf label { font-size: 13px; color: var(--muted); } .pwf .pwerr { color: var(--dn); font-weight: 600; }
   .lockbtn { justify-self: start; font: 600 12.5px var(--mono); padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); cursor: pointer; }
+  .news { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; }
+  .news h3 { margin: 0 0 2px; font: 800 16px var(--display); } .news .sub { margin: 0 0 8px; }
+  .news ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+  .news li { border: 1px solid var(--line); border-left: 4px solid var(--up); border-radius: 8px; padding: 8px 10px; }
+  .news .bad li { border-left-color: var(--dn); }
+  .news a { color: var(--ink); text-decoration: none; font-weight: 600; font-size: 14px; line-height: 1.35; } .news a:hover { text-decoration: underline; }
+  .news .meta { font: 500 11.5px var(--mono); color: var(--muted); margin-top: 3px; }
+  .news .why { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .news .why span { font: 600 10.5px var(--mono); padding: 1px 6px; border-radius: 99px; background: var(--accent-soft, #e6e9ee); color: var(--ink-2); }
+  .news .tag { font: 700 10.5px var(--mono); padding: 1px 6px; border-radius: 99px; color: #fff; background: var(--dn); margin-right: 6px; }
   body.locked .disclaimer, body.locked #bw-disclaimer { display: none !important; }
 </style>
 <link rel="stylesheet" href="../assets/palm-neutral.css">
@@ -191,7 +201,7 @@
       }).join('') + '</tbody>';
   }
 
-  function go(d) {
+  function go(d, pw) {
     document.title = d.title; $('pgTitle').textContent = d.title;
     $('lock').remove(); $('content').innerHTML = d.html; R = d.res;
     var dup = $('content').querySelector('header h1'); if (dup) dup.remove();   // title is already shown above
@@ -203,6 +213,26 @@
     renderMarket(+$('mk').value);
     if ($('ftab')) renderFeat();
     if ($('ptab')) renderPort();
+    loadNews(pw);
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
+  function ago(iso) { var h = (Date.now() - Date.parse(iso)) / 36e5; return h < 1 ? Math.max(1, Math.round(h * 60)) + ' min ago' : h < 48 ? Math.round(h) + ' h ago' : Math.round(h / 24) + ' days ago'; }
+  function loadNews(pw) {
+    var card = document.createElement('div'); card.className = 'card'; card.id = 'newsCard';
+    card.innerHTML = '<h2>Today’s market news</h2><p class="sub" id="newsSub">Loading the latest headlines…</p><div class="news" id="news"></div>';
+    var after = $('kpis'); after.parentNode.insertBefore(card, after.nextSibling);
+    fetch('../data/method_news.enc.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('not published yet'); return r.json(); })
+      .then(function (enc) { return unlock(enc, pw); })
+      .then(function (n) {
+        var li = function (x, bad) {
+          return '<li>' + (bad ? '<span class="tag">' + esc(x.k) + '</span>' : '') + '<a href="' + esc(x.u) + '" target="_blank" rel="noopener noreferrer">' + esc(x.t) + '</a>' +
+            '<div class="meta">' + esc(x.s) + ' · ' + ago(x.d) + '</div><div class="why">' + x.why.map(function (w) { return '<span>' + esc(w) + '</span>'; }).join('') + '</div></li>';
+        };
+        $('newsSub').textContent = 'Global markets, last ' + n.hours + ' hours. ' + n.n_read + ' headlines read, sorted by fixed rules: the source’s track record, and words that mark facts (data, central banks, earnings, measured moves) or fear, hype and sales pitches. Updated ' + n.updated + ', three times a day. A rule-based sort, not a judgement on any article.';
+        $('news').innerHTML = '<div><h3>Worth a look</h3><p class="sub">Careful sources reporting facts.</p><ol>' + (n.worth.length ? n.worth.map(function (x) { return li(x, false); }).join('') : '<li>Nothing passed today.</li>') + '</ol></div>' +
+          '<div class="bad"><h3>FUD and junk</h3><p class="sub">Fear without facts, clickbait, listicles and sales pitches. Skip these.</p><ol>' + (n.junk.length ? n.junk.map(function (x) { return li(x, true); }).join('') : '<li>None today.</li>') + '</ol></div>';
+      })
+      .catch(function (e) { $('newsSub').textContent = 'News not available right now (' + e.message + ').'; });
   }
   // Private: the data file is AES-256-GCM encrypted; the key comes from the password (PBKDF2-SHA256), decrypted here in the browser.
   var KEY = 'methodSearchPw', LIST = 'bwPrivatePages', HERE = location.pathname.replace(/^\//, '');
@@ -236,7 +266,7 @@
       e.preventDefault();
       var pw = $('pw').value, keep = $('pwKeep').checked;
       $('lock').querySelector('button').disabled = true;
-      unlock(enc, pw).then(function (d) { try { if (keep) localStorage.setItem(KEY, pw); } catch (x) {} if (keep) { listMe(d, true); lockBtn(); } document.body.classList.remove('locked'); go(d); })
+      unlock(enc, pw).then(function (d) { try { if (keep) localStorage.setItem(KEY, pw); } catch (x) {} if (keep) { listMe(d, true); lockBtn(); } document.body.classList.remove('locked'); go(d, pw); })
         .catch(function () { lockForm(enc, 'Wrong password.'); });
     });
   }
@@ -244,7 +274,7 @@
     .then(function (enc) {
       var saved = null; try { saved = localStorage.getItem(KEY); } catch (x) {}
       if (!saved) return lockForm(enc);
-      unlock(enc, saved).then(function (d) { listMe(d, true); lockBtn(); document.body.classList.remove('locked'); go(d); })
+      unlock(enc, saved).then(function (d) { listMe(d, true); lockBtn(); document.body.classList.remove('locked'); go(d, saved); })
         .catch(function () { try { localStorage.removeItem(KEY); } catch (x) {} listMe(null, false); lockForm(enc, 'The saved password no longer works.'); });
     })
     .catch(function (e) { document.body.classList.add('locked'); $('lock').textContent = 'This page is not available right now (' + e.message + ').'; });
