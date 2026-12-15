@@ -91,12 +91,13 @@
       'The closest challenger was <b>' + top.method + '</b>' + (close ? ', level with it' : '') + ': it beat buy-and-hold in ' + top.beats_hold + ' of ' + top.n + ' markets on unseen data but in only ' + top.both + ' of ' + top.n + ' in both periods. ' +
       'Picking each market’s best method on data up to 2023 worked poorly: only <b>' + wb + ' of ' + nA + '</b> of those winners still beat buy-and-hold afterwards, and in <b>' + lucky + ' of ' + nA + '</b> markets the win does not pass the luck check once the ' + A[0].n_trials + ' settings tried are counted. ' +
       'Trend rules looked best before 2024 (the moving-average crossover beat buy-and-hold in ' + rowOf('Moving-average crossover').beats_dev + ' of 18 markets) and then fell to ' + rowOf('Moving-average crossover').beats_hold + ' of 18. ' +
+      featLine() + portLine() +
       'The lesson: a method that tops a search on past data is usually the luckiest, not the best.';
     $('kpis').innerHTML =
       kpi('Settings tested', A.reduce(function (s, a) { return s + a.n_trials; }, 0).toLocaleString(), 'About ' + Math.round(A[0].n_trials) + ' per market, ' + S.length + ' distinct methods.') +
       kpi('Winners that held up', wb + ' of ' + nA, 'Market winners picked on data to 2023 that still beat buy-and-hold on 2024–2026.') +
       kpi('Wins that may be luck', lucky + ' of ' + nA, 'Deflated Sharpe below 95%: the winning setting is not convincing given how many were tried.') +
-      kpi('Best machine-learning model', bestOf('Machine learning'), 'By average rank on unseen data.') +
+      kpi('Best machine-learning model', bestOf('Machine learning'), 'By average rank on unseen data, either input set.') +
       kpi('Best trend method', bestOf('Trend'), 'By average rank on unseen data.');
 
     var rows = S.map(function (s, i) {
@@ -108,7 +109,7 @@
     $('summ').innerHTML = '<thead><tr><th>#</th><th class="l">Method</th><th class="l">Type</th><th>Median Sharpe, unseen</th><th>vs buy-and-hold, to 2023</th><th>vs buy-and-hold, unseen</th><th>Beat B&amp;H to 2023</th><th>Beat B&amp;H unseen</th><th>Beat in both</th></tr></thead><tbody>' + rows + '</tbody>';
   }
   function rowOf(n) { return R.summary.filter(function (x) { return x.method === n; })[0]; }
-  function bestOf(fam) { var s = R.summary.filter(function (x) { return x.family === fam; })[0]; return s ? s.method : '–'; }
+  function bestOf(fam) { var s = R.summary.filter(function (x) { return x.family.indexOf(fam) === 0; })[0]; return s ? s.method : '–'; }
   function ordinal(n) { var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
   function kpi(k, v, p) { return '<div class="kpi"><span class="k">' + k + '</span><span class="v">' + v + '</span><p>' + p + '</p></div>'; }
 
@@ -120,7 +121,7 @@
       kpi('On unseen 2024–2026', '<span class="' + (held ? 'up' : 'dn') + '">' + (held ? 'Held up' : 'Fell behind') + '</span>', 'Sharpe ' + f2(w.hold.sharpe) + ' vs buy-and-hold ' + f2(b.hold.sharpe) + ' · ' + pc(w.hold.cagr) + ' a year vs ' + pc(b.hold.cagr)) +
       kpi('Luck check', (a.dsr * 100).toFixed(0) + '%', a.dsr >= 0.95 ? 'Deflated Sharpe above 95%: unlikely to be luck alone.' : 'Below 95%: with ' + a.n_trials + ' settings tried, a win this size could be luck.') +
       kpi('Best on unseen data', a.methods.filter(function (m) { return m.hold_rank === 1; })[0].method, 'Known only after the fact, so it could not have been picked in advance.');
-    drawEq(a);
+    drawEq([{ s: a.curve.winner, col: 'var(--up)', w: 2.2, label: 'Search winner: ' + a.winner + ' (' + a.winner_params + ')' }, { s: a.curve.bh, col: '#94a3b8', dash: '4 3', w: 1.8, label: 'Buy and hold' }], a.start, 'eq', 'leg');
     var rows = a.methods.map(function (m) {
       return '<tr' + (m.method === a.winner ? ' class="win"' : '') + '><td class="l">' + m.method + '</td><td class="l muted">' + m.params + '</td>' +
         '<td class="n ' + c(m.dev.sharpe) + '">' + f2(m.dev.sharpe) + '</td><td class="n ' + c(m.dev.cagr) + '">' + pc(m.dev.cagr) + '</td>' +
@@ -130,36 +131,78 @@
     $('mtab').innerHTML = '<thead><tr><th class="l">Method (best setting to 2023)</th><th class="l">Setting</th><th>Sharpe to 2023</th><th>Per year to 2023</th><th>Sharpe unseen</th><th>Per year unseen</th><th>Worst drop unseen</th><th>Rank unseen</th></tr></thead><tbody>' + rows + '</tbody>';
   }
 
-  function drawEq(a) {
+  function drawEq(lines, start, eqId, legId) {   // lines: [{s: [[date, v]], col, dash, w, label}]
     var W = 1000, H = 340, l = 54, r = 14, tp = 12, bt = 28;
-    var cw = a.curve.winner, cb = a.curve.bh, n = cw.length, lo = 1e9, hi = -1e9;
-    [cw, cb].forEach(function (s) { s.forEach(function (p) { lo = Math.min(lo, p[1]); hi = Math.max(hi, p[1]); }); });
+    var cw = lines[0].s, n = cw.length, lo = 1e9, hi = -1e9;
+    lines.forEach(function (L) { L.s.forEach(function (p) { lo = Math.min(lo, p[1]); hi = Math.max(hi, p[1]); }); });
     lo *= 0.95; hi *= 1.05;
     var X = function (k) { return l + k / (n - 1) * (W - l - r); }, Y = function (v) { return tp + (1 - (Math.log(v) - Math.log(lo)) / (Math.log(hi) - Math.log(lo))) * (H - tp - bt); };
     var svg = '', hk = -1;
     for (var k = 0; k < n; k++) if (cw[k][0] > R.dev_end) { hk = k; break; }
     if (hk >= 0) svg += '<rect x="' + X(hk) + '" y="' + tp + '" width="' + (W - r - X(hk)) + '" height="' + (H - tp - bt) + '" fill="var(--accent-soft, #e6e9ee)" opacity=".7"/><text class="ax" x="' + (X(hk) + 6) + '" y="' + (tp + 12) + '">Unseen</text>';
-    var ticks = [], m = Math.pow(10, Math.floor(Math.log10(hi))) ;
-    [0.25, 0.5, 1, 2, 4, 8, 16, 32, 64, 128].forEach(function (v) { if (v >= lo && v <= hi) ticks.push(v); });
-    ticks.forEach(function (v) { svg += '<line x1="' + l + '" x2="' + (W - r) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="var(--line)"/><text class="ax" x="' + (l - 6) + '" y="' + (Y(v) + 3.5) + '" text-anchor="end">' + (v * 100).toFixed(0) + '</text>'; });
-    var ly = '', step = Math.max(1, Math.round(n / 520));
+    [0.25, 0.5, 1, 2, 4, 8, 16, 32, 64, 128].forEach(function (v) { if (v >= lo && v <= hi) svg += '<line x1="' + l + '" x2="' + (W - r) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="var(--line)"/><text class="ax" x="' + (l - 6) + '" y="' + (Y(v) + 3.5) + '" text-anchor="end">' + (v * 100).toFixed(0) + '</text>'; });
+    var ly = '';
     for (k = 0; k < n; k++) { var y = cw[k][0].slice(0, 4); if (y !== ly && k > 0 && (+y % (n > 600 ? 4 : n > 300 ? 2 : 1) === 0)) svg += '<text class="ax" x="' + X(k) + '" y="' + (H - 8) + '" text-anchor="middle">' + y + '</text>'; ly = y; }
     function path(s) { return s.map(function (p, k) { return (k ? 'L' : 'M') + X(k).toFixed(1) + ' ' + Y(p[1]).toFixed(1); }).join(''); }
-    svg += '<path d="' + path(cb) + '" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 3"/>';
-    svg += '<path d="' + path(cw) + '" fill="none" stroke="var(--up)" stroke-width="2.2"/>';
-    $('eq').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Growth of 100: search winner vs buy-and-hold">' + svg + '</svg>';
-    $('leg').innerHTML = '<span><i style="border-top-color:var(--up)"></i>Search winner: ' + a.winner + ' (' + a.winner_params + ')</span><span><i style="border-top-color:#94a3b8;border-top-style:dashed"></i>Buy and hold</span><span class="muted">Growth of 100, log scale, after costs, from ' + ds(a.start) + '</span>';
+    lines.slice().reverse().forEach(function (L) { svg += '<path d="' + path(L.s) + '" fill="none" stroke="' + L.col + '" stroke-width="' + L.w + '"' + (L.dash ? ' stroke-dasharray="' + L.dash + '"' : '') + '/>'; });
+    $(eqId).innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Growth of 100">' + svg + '</svg>';
+    $(legId).innerHTML = lines.map(function (L) { return '<span><i style="border-top-color:' + L.col + (L.dash ? ';border-top-style:dashed' : '') + '"></i>' + L.label + '</span>'; }).join('') + '<span class="muted">Growth of 100, log scale, after costs, from ' + ds(start) + '</span>';
+  }
+
+  function pairs() {    // basic vs rich version of each ML model
+    var out = [];
+    R.summary.forEach(function (s) {
+      if (!/ · 15 inputs$/.test(s.method)) return;
+      var base = s.method.replace(' · 15 inputs', ''), r = rowOf(base + ' · rich inputs');
+      if (r) out.push({ name: base, b: s, r: r });
+    });
+    return out;
+  }
+  function featLine() {
+    var P = pairs(); if (!P.length) return '';
+    var better = P.filter(function (x) { return x.r.hold_sr > x.b.hold_sr; }).length;
+    return 'Giving machine learning about 40 rich inputs instead of 15 basic ones improved the unseen-data Sharpe for <b>' + better + ' of ' + P.length + '</b> models. ';
+  }
+  function portLine() {
+    var p = R.portfolio; if (!p) return '';
+    var w = p.methods.filter(function (m) { return m.method === p.winner; })[0], ew = p.methods.filter(function (m) { return m.method === 'Equal weight, all markets'; })[0];
+    return 'Across all 18 markets together, the portfolio winner picked on data to 2023 was <b>' + p.winner + '</b> (' + p.winner_params + '): Sharpe ' + f2(w.dev.sharpe) + ' before 2024 and <b>' + f2(w.hold.sharpe) + '</b> on unseen data, against ' + f2(ew.hold.sharpe) + ' for simply holding all 18 equally and ' + f2(p.spx.hold.sharpe) + ' for the S&amp;P 500. ';
+  }
+  function renderFeat() {
+    var P = pairs();
+    $('ftab').innerHTML = '<thead><tr><th class="l">Model</th><th>Sharpe unseen, 15 inputs</th><th>Sharpe unseen, rich inputs</th><th>Change</th><th>Beat B&amp;H unseen, 15</th><th>Beat B&amp;H unseen, rich</th></tr></thead><tbody>' +
+      P.map(function (x) { var d = x.r.hold_sr - x.b.hold_sr; return '<tr><td class="l">' + x.name + '</td><td class="n ' + c(x.b.hold_sr) + '">' + f2(x.b.hold_sr) + '</td><td class="n ' + c(x.r.hold_sr) + '">' + f2(x.r.hold_sr) + '</td><td class="n ' + c(d) + '">' + f2(d) + '</td><td class="n">' + x.b.beats_hold + '/' + x.b.n + '</td><td class="n">' + x.r.beats_hold + '/' + x.r.n + '</td></tr>'; }).join('') + '</tbody>';
+  }
+  function renderPort() {
+    var p = R.portfolio; if (!p) return;
+    var w = p.methods.filter(function (m) { return m.method === p.winner; })[0], ew = p.methods.filter(function (m) { return m.method === 'Equal weight, all markets'; })[0];
+    var held = w.hold.sharpe > ew.hold.sharpe;
+    $('pkpis').innerHTML =
+      kpi('Search winner (to 2023)', p.winner, p.winner_params + ' · Sharpe ' + f2(w.dev.sharpe) + ' vs equal weight ' + f2(ew.dev.sharpe)) +
+      kpi('On unseen 2024–2026', '<span class="' + (held ? 'up' : 'dn') + '">' + (held ? 'Held up' : 'Fell behind') + '</span>', 'Sharpe ' + f2(w.hold.sharpe) + ' vs equal weight ' + f2(ew.hold.sharpe) + ' and S&amp;P 500 ' + f2(p.spx.hold.sharpe) + ' · ' + pc(w.hold.cagr) + ' a year') +
+      kpi('Luck check', (p.dsr * 100).toFixed(0) + '%', p.dsr >= 0.95 ? 'Deflated Sharpe above 95%: unlikely to be luck alone.' : 'Below 95%: with ' + p.n_trials + ' settings tried, a win this size could be luck.') +
+      kpi('Best on unseen data', p.methods.filter(function (m) { return m.hold_rank === 1; })[0].method, 'Known only after the fact.');
+    drawEq([{ s: p.curve.winner, col: 'var(--up)', w: 2.2, label: 'Search winner: ' + p.winner }, { s: p.curve.bh, col: '#94a3b8', dash: '4 3', w: 1.8, label: 'Equal weight, all markets' }, { s: p.curve.spx, col: 'var(--dn)', dash: '1 4', w: 1.6, label: 'S&amp;P 500' }], p.start, 'peq', 'pleg');
+    $('ptab').innerHTML = '<thead><tr><th class="l">Method (best setting to 2023)</th><th class="l">Setting</th><th>Sharpe to 2023</th><th>Per year to 2023</th><th>Sharpe unseen</th><th>Per year unseen</th><th>Worst drop unseen</th><th>Rank unseen</th></tr></thead><tbody>' +
+      p.methods.map(function (m) {
+        return '<tr' + (m.method === p.winner ? ' class="win"' : '') + '><td class="l">' + m.method + '</td><td class="l muted">' + m.params + '</td>' +
+          '<td class="n ' + c(m.dev.sharpe) + '">' + f2(m.dev.sharpe) + '</td><td class="n ' + c(m.dev.cagr) + '">' + pc(m.dev.cagr) + '</td>' +
+          '<td class="n ' + c(m.hold.sharpe) + '">' + f2(m.hold.sharpe) + '</td><td class="n ' + c(m.hold.cagr) + '">' + pc(m.hold.cagr) + '</td><td class="n dn">' + pc(m.hold.mdd, 0) + '</td><td class="n">' + m.hold_rank + '</td></tr>';
+      }).join('') + '</tbody>';
   }
 
   function go(d) {
     document.title = d.title; $('pgTitle').textContent = d.title;
     $('lock').remove(); $('content').innerHTML = d.html; R = d.res;
+    var dup = $('content').querySelector('header h1'); if (dup) dup.remove();   // title is already shown above
     renderTop();
     $('mk').innerHTML = R.assets.map(function (a, i) { return '<option value="' + i + '">' + a.name + '</option>'; }).join('');
     var fi = R.assets.map(function (a) { return a.id; }).indexOf('fcpo');
     $('mk').value = fi >= 0 ? fi : 0;
     $('mk').onchange = function () { renderMarket(+$('mk').value); };
     renderMarket(+$('mk').value);
+    if ($('ftab')) renderFeat();
+    if ($('ptab')) renderPort();
   }
   // Private: the data file is AES-256-GCM encrypted; the key comes from the password (PBKDF2-SHA256), decrypted here in the browser.
   var KEY = 'methodSearchPw', LIST = 'bwPrivatePages', HERE = location.pathname.replace(/^\//, '');
