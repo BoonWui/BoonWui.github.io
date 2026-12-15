@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Method Search: Which Trading Method Works?</title>
+<meta name="description" content="70 trading-method settings, from trend rules and mean reversion to seasonality and eight machine-learning models, tested on 18 markets. Winners are picked on data up to 2023 and checked on 2024–2026 data the search never saw.">
+<link rel="canonical" href="https://boonwui.github.io/method-search/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="BoonWui">
+<meta property="og:title" content="Method Search: Which Trading Method Works?">
+<meta property="og:description" content="Trend, mean reversion, seasonality and eight ML models on 18 markets, picked on data to 2023 and checked on 2024–2026.">
+<meta property="og:url" content="https://boonwui.github.io/method-search/">
+<meta property="og:image" content="https://boonwui.github.io/assets/thumbs/method-search.jpg">
+<meta name="theme-color" content="#334155">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/site.js"></script>
+<style>
+  :root { --up: #2d64a8; --dn: #c0392b; }
+  .app { max-width: 1240px; }
+  .wrap { display: grid; gap: 20px; }
+  .card { padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  .card h2 { margin: 0 0 4px; font: 800 19px var(--display); }
+  .card .sub { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+  .verdict { padding: 16px 18px; border-radius: 12px; font-size: 15.5px; border: 1px solid var(--line); background: var(--surface); line-height: 1.6; }
+  .verdict b.h { display: block; font: 800 21px var(--display); margin-bottom: 4px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; }
+  .kpi { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 3px; background: var(--surface); }
+  .kpi .k { font: 600 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .kpi .v { font: 800 24px var(--display); }
+  .kpi p { margin: 0; font-size: 12.5px; color: var(--ink-2); line-height: 1.45; }
+  .up { color: var(--up); } .dn { color: var(--dn); } .muted { color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child, th.l, td.l { text-align: left; }
+  th { font: 600 11px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; vertical-align: bottom; }
+  td.n { font-family: var(--mono); }
+  tr.win td { font-weight: 700; background: var(--accent-soft, #e6e9ee); }
+  .scroll { overflow-x: auto; }
+  .fam { display: inline-block; font: 600 11px var(--mono); padding: 1px 7px; border-radius: 99px; background: var(--accent-soft, #e6e9ee); color: var(--ink-2); }
+  .ctl { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 12px; }
+  .ctl label { display: grid; gap: 4px; font: 600 12px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .ctl select { font: 500 14px var(--body); padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); min-width: 260px; }
+  .ch svg { width: 100%; height: auto; display: block; }
+  .ch .ax { font: 500 10.5px var(--mono); fill: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font: 500 12.5px var(--mono); color: var(--ink-2); margin: 6px 0; }
+  .legend i { display: inline-block; width: 18px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 6px; }
+  .note { font-size: 14px; color: var(--ink-2); line-height: 1.6; }
+  .note li { margin: 4px 0; }
+  .bar { display: inline-block; height: 8px; border-radius: 2px; vertical-align: middle; }
+  .chip { display: inline-block; font: 700 11px var(--mono); padding: 2px 8px; border-radius: 999px; color: #fff; background: #64748b; }
+  .chip.up { background: var(--up); } .chip.dn { background: var(--dn); }
+</style>
+<link rel="stylesheet" href="../assets/palm-neutral.css">
+</head>
+<body>
+<div class="app"><div class="wrap">
+  <div class="top"><a href="../">← BoonWui portfolio</a><span><a href="../strategy-lab/">Strategy Test Lab</a></span></div>
+  <header style="display:grid;gap:8px">
+    <h1>Method Search: Which Trading Method Works?</h1>
+    <p class="lede">I tried every common trading method on 18 markets to find the best one. That included trend rules, breakouts, mean reversion, seasonality, volatility targeting and eight machine-learning models, 70 settings per market. Searching that many makes some look brilliant by luck, so the search follows one strict rule: <b>everything is chosen on data up to the end of 2023</b>, then checked on <b>2024 to today, which the search never saw</b>.</p>
+    <p class="muted" id="asof" style="margin:0;font:500 12.5px var(--mono)">Loading results…</p>
+  </header>
+
+  <div class="verdict" id="verdict">Loading…</div>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="card">
+    <h2>Every method across all 18 markets</h2>
+    <p class="sub">Each method’s setting was picked on 2023-and-earlier data for each market, then scored on the unseen 2024–2026 data. Sorted by the average rank on unseen data (1st = best). Sharpe is return per unit of risk. “vs buy-and-hold” is the method’s Sharpe minus the Sharpe of simply holding that market.</p>
+    <div class="scroll"><table id="summ"></table></div>
+  </div>
+
+  <div class="card ch">
+    <h2>Market by market</h2>
+    <p class="sub">Pick a market. The <b>search winner</b> is the method with the best Sharpe up to 2023. The chart shows what happened when it kept running into the unseen period (shaded).</p>
+    <div class="ctl"><label>Market<select id="mk"></select></label></div>
+    <div class="kpis" id="mkpis"></div>
+    <div class="legend" id="leg"></div>
+    <div id="eq"></div>
+    <div class="scroll" style="margin-top:12px"><table id="mtab"></table></div>
+  </div>
+
+  <div class="card note">
+    <h2>How the search works</h2>
+    <ul>
+      <li><b>Markets (18).</b> S&amp;P 500, Nasdaq-100, US small caps, developed ex-US and emerging-market stocks, two US Treasury funds, gold, WTI crude, CBOT soybean oil and soybeans, copper, EUR/USD, USD/JPY, the Nikkei 225, the Hang Seng, Bitcoin and FCPO. Daily closes from Yahoo Finance (adjusted for dividends) and, for FCPO, Bursa Malaysia Derivatives via Sina Finance, with contract-switch jumps beyond the 10% daily limit removed.</li>
+      <li><b>Methods.</b> Price against a 20/50/100/200-day average; moving-average crossovers; time-series momentum over 1, 3, 6 and 12 months, also volatility-targeted; Donchian breakouts; MACD; RSI and Bollinger reversals; 1- and 5-day reversal; month-of-year and day-of-week seasonality (learned only from earlier years); buy-and-hold with volatility targeting; and eight machine-learning models: ridge, lasso, logistic regression, random forest, gradient boosting, k-nearest neighbours, naive Bayes and a small neural network, plus a majority vote of the eight. Most come in long-and-short and long-or-flat versions.</li>
+      <li><b>Machine learning</b> uses 15 inputs from each market’s own prices (returns over 1 day to 1 year, distance from moving averages, volatility, RSI, breakout position, season) to forecast the next 5 days. It is walk-forward: trained on the past, retrained every 126 trading days, with the 5 days before each retrain left out so no outcome leaks in. The first 500 usable days are training only.</li>
+      <li><b>Fair comparison.</b> Every method is scored over the same days in each market, starting once the machine-learning models have finished their training-only period. Signals are taken at the close and traded at the next day’s return. Trading costs are charged on every change in position: 1–2 basis points for currencies and large funds, 4–6 for futures, 10 for Bitcoin.</li>
+      <li><b>Two periods.</b> Development: from the start of each market’s scoring to 31 Dec 2023. Each method’s best setting, and each market’s winner, are chosen here only. Holdout: 1 Jan 2024 to the latest close. Nothing was changed after looking at it.</li>
+      <li><b>Luck check.</b> The deflated Sharpe ratio asks how likely the winner’s development Sharpe is to be real, given how many settings were tried in that market. Below 95% means the win could easily be luck from trying so many.</li>
+    </ul>
+    <h2 style="margin-top:14px">Limits</h2>
+    <ul>
+      <li>Three years of holdout is short. One strong or weak year moves the results a lot.</li>
+      <li>Only single-market timing methods are tested. Diversified portfolios, carry, value and fundamentals (like MPOB data for palm oil) are not, and those are where most professional returns come from.</li>
+      <li>Futures prices are continuous front-month series, which contain small roll gaps.</li>
+      <li>This is a one-off research run, not a live signal, and it is not financial advice.</li>
+    </ul>
+  </div>
+</div></div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var R = null;
+  function f2(x) { return (x >= 0 ? '+' : '') + x.toFixed(2); }
+  function pc(x, d) { return (x >= 0 ? '+' : '') + (x * 100).toFixed(d == null ? 1 : d) + '%'; }
+  function c(x) { return x > 0 ? 'up' : x < 0 ? 'dn' : ''; }
+  function ds(s) { var m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; return (+s.slice(8)) + ' ' + m[+s.slice(5, 7) - 1] + ' ' + s.slice(0, 4); }
+  function bh(a) { return a.methods.filter(function (m) { return m.method === 'Buy and hold'; })[0]; }
+  function win(a) { return a.methods.filter(function (m) { return m.method === a.winner; })[0]; }
+
+  function renderTop() {
+    var S = R.summary, A = R.assets, nA = A.length;
+    var top = S.filter(function (s) { return s.method !== 'Buy and hold'; })[0];
+    var bhRow = S.filter(function (s) { return s.method === 'Buy and hold'; })[0];
+    var bhRank = S.indexOf(bhRow) + 1;
+    var wb = R.winners_beat_bh_hold;
+    var lucky = A.filter(function (a) { return a.dsr < 0.95; }).length;
+    var robust = S.filter(function (s) { return s.method !== 'Buy and hold' && s.both >= Math.ceil(nA / 2); });
+    $('asof').textContent = 'Research run ' + R.built + ' · development to ' + ds(R.dev_end) + ' · holdout to ' + ds(A[0].end) + ' · ' + A.reduce(function (s, a) { return s + a.n_trials; }, 0).toLocaleString() + ' method settings tested';
+    var close = top.rank <= bhRow.rank + 0.02;
+    $('verdict').innerHTML = '<b class="h">' + (top.rank < bhRow.rank - 0.02 ? 'Best method overall: ' + top.method + '.' : 'No method reliably beat simply buying and holding.') + '</b>' +
+      'On the unseen 2024–2026 data, buy-and-hold ranked ' + ordinal(bhRank) + ' of ' + S.length + ' methods across the 18 markets (median Sharpe ' + f2(bhRow.hold_sr) + '). ' +
+      'The closest challenger was <b>' + top.method + '</b>' + (close ? ', level with it' : '') + ': it beat buy-and-hold in ' + top.beats_hold + ' of ' + top.n + ' markets on unseen data but in only ' + top.both + ' of ' + top.n + ' in both periods. ' +
+      'Picking each market’s best method on data up to 2023 worked poorly: only <b>' + wb + ' of ' + nA + '</b> of those winners still beat buy-and-hold afterwards, and in <b>' + lucky + ' of ' + nA + '</b> markets the win does not pass the luck check once the ' + A[0].n_trials + ' settings tried are counted. ' +
+      'Trend rules looked best before 2024 (the moving-average crossover beat buy-and-hold in ' + rowOf('Moving-average crossover').beats_dev + ' of 18 markets) and then fell to ' + rowOf('Moving-average crossover').beats_hold + ' of 18. ' +
+      'The lesson: a method that tops a search on past data is usually the luckiest, not the best.';
+    $('kpis').innerHTML =
+      kpi('Settings tested', A.reduce(function (s, a) { return s + a.n_trials; }, 0).toLocaleString(), 'About ' + Math.round(A[0].n_trials) + ' per market, ' + S.length + ' distinct methods.') +
+      kpi('Winners that held up', wb + ' of ' + nA, 'Market winners picked on data to 2023 that still beat buy-and-hold on 2024–2026.') +
+      kpi('Wins that may be luck', lucky + ' of ' + nA, 'Deflated Sharpe below 95%: the winning setting is not convincing given how many were tried.') +
+      kpi('Best machine-learning model', bestOf('Machine learning'), 'By average rank on unseen data.') +
+      kpi('Best trend method', bestOf('Trend'), 'By average rank on unseen data.');
+
+    var rows = S.map(function (s, i) {
+      return '<tr><td class="n">' + (i + 1) + '</td><td class="l">' + s.method + '</td><td class="l"><span class="fam">' + s.family + '</span></td>' +
+        '<td class="n ' + c(s.hold_sr) + '">' + f2(s.hold_sr) + '</td>' +
+        '<td class="n ' + c(s.dev_ex) + '">' + f2(s.dev_ex) + '</td><td class="n ' + c(s.hold_ex) + '">' + f2(s.hold_ex) + '</td>' +
+        '<td class="n">' + s.beats_dev + '/' + s.n + '</td><td class="n">' + s.beats_hold + '/' + s.n + '</td><td class="n">' + s.both + '/' + s.n + '</td></tr>';
+    }).join('');
+    $('summ').innerHTML = '<thead><tr><th>#</th><th class="l">Method</th><th class="l">Type</th><th>Median Sharpe, unseen</th><th>vs buy-and-hold, to 2023</th><th>vs buy-and-hold, unseen</th><th>Beat B&amp;H to 2023</th><th>Beat B&amp;H unseen</th><th>Beat in both</th></tr></thead><tbody>' + rows + '</tbody>';
+  }
+  function rowOf(n) { return R.summary.filter(function (x) { return x.method === n; })[0]; }
+  function bestOf(fam) { var s = R.summary.filter(function (x) { return x.family === fam; })[0]; return s ? s.method : '–'; }
+  function ordinal(n) { var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+  function kpi(k, v, p) { return '<div class="kpi"><span class="k">' + k + '</span><span class="v">' + v + '</span><p>' + p + '</p></div>'; }
+
+  function renderMarket(i) {
+    var a = R.assets[i], w = win(a), b = bh(a);
+    var held = w.hold.sharpe > b.hold.sharpe;
+    $('mkpis').innerHTML =
+      kpi('Search winner (to 2023)', a.winner, a.winner_params + ' · Sharpe ' + f2(w.dev.sharpe) + ' vs buy-and-hold ' + f2(b.dev.sharpe)) +
+      kpi('On unseen 2024–2026', '<span class="' + (held ? 'up' : 'dn') + '">' + (held ? 'Held up' : 'Fell behind') + '</span>', 'Sharpe ' + f2(w.hold.sharpe) + ' vs buy-and-hold ' + f2(b.hold.sharpe) + ' · ' + pc(w.hold.cagr) + ' a year vs ' + pc(b.hold.cagr)) +
+      kpi('Luck check', (a.dsr * 100).toFixed(0) + '%', a.dsr >= 0.95 ? 'Deflated Sharpe above 95%: unlikely to be luck alone.' : 'Below 95%: with ' + a.n_trials + ' settings tried, a win this size could be luck.') +
+      kpi('Best on unseen data', a.methods.filter(function (m) { return m.hold_rank === 1; })[0].method, 'Known only after the fact, so it could not have been picked in advance.');
+    drawEq(a);
+    var rows = a.methods.map(function (m) {
+      return '<tr' + (m.method === a.winner ? ' class="win"' : '') + '><td class="l">' + m.method + '</td><td class="l muted">' + m.params + '</td>' +
+        '<td class="n ' + c(m.dev.sharpe) + '">' + f2(m.dev.sharpe) + '</td><td class="n ' + c(m.dev.cagr) + '">' + pc(m.dev.cagr) + '</td>' +
+        '<td class="n ' + c(m.hold.sharpe) + '">' + f2(m.hold.sharpe) + '</td><td class="n ' + c(m.hold.cagr) + '">' + pc(m.hold.cagr) + '</td><td class="n dn">' + pc(m.hold.mdd, 0) + '</td>' +
+        '<td class="n">' + m.hold_rank + '</td></tr>';
+    }).join('');
+    $('mtab').innerHTML = '<thead><tr><th class="l">Method (best setting to 2023)</th><th class="l">Setting</th><th>Sharpe to 2023</th><th>Per year to 2023</th><th>Sharpe unseen</th><th>Per year unseen</th><th>Worst drop unseen</th><th>Rank unseen</th></tr></thead><tbody>' + rows + '</tbody>';
+  }
+
+  function drawEq(a) {
+    var W = 1000, H = 340, l = 54, r = 14, tp = 12, bt = 28;
+    var cw = a.curve.winner, cb = a.curve.bh, n = cw.length, lo = 1e9, hi = -1e9;
+    [cw, cb].forEach(function (s) { s.forEach(function (p) { lo = Math.min(lo, p[1]); hi = Math.max(hi, p[1]); }); });
+    lo *= 0.95; hi *= 1.05;
+    var X = function (k) { return l + k / (n - 1) * (W - l - r); }, Y = function (v) { return tp + (1 - (Math.log(v) - Math.log(lo)) / (Math.log(hi) - Math.log(lo))) * (H - tp - bt); };
+    var svg = '', hk = -1;
+    for (var k = 0; k < n; k++) if (cw[k][0] > R.dev_end) { hk = k; break; }
+    if (hk >= 0) svg += '<rect x="' + X(hk) + '" y="' + tp + '" width="' + (W - r - X(hk)) + '" height="' + (H - tp - bt) + '" fill="var(--accent-soft, #e6e9ee)" opacity=".7"/><text class="ax" x="' + (X(hk) + 6) + '" y="' + (tp + 12) + '">Unseen</text>';
+    var ticks = [], m = Math.pow(10, Math.floor(Math.log10(hi))) ;
+    [0.25, 0.5, 1, 2, 4, 8, 16, 32, 64, 128].forEach(function (v) { if (v >= lo && v <= hi) ticks.push(v); });
+    ticks.forEach(function (v) { svg += '<line x1="' + l + '" x2="' + (W - r) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="var(--line)"/><text class="ax" x="' + (l - 6) + '" y="' + (Y(v) + 3.5) + '" text-anchor="end">' + (v * 100).toFixed(0) + '</text>'; });
+    var ly = '', step = Math.max(1, Math.round(n / 520));
+    for (k = 0; k < n; k++) { var y = cw[k][0].slice(0, 4); if (y !== ly && k > 0 && (+y % (n > 600 ? 4 : n > 300 ? 2 : 1) === 0)) svg += '<text class="ax" x="' + X(k) + '" y="' + (H - 8) + '" text-anchor="middle">' + y + '</text>'; ly = y; }
+    function path(s) { return s.map(function (p, k) { return (k ? 'L' : 'M') + X(k).toFixed(1) + ' ' + Y(p[1]).toFixed(1); }).join(''); }
+    svg += '<path d="' + path(cb) + '" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 3"/>';
+    svg += '<path d="' + path(cw) + '" fill="none" stroke="var(--up)" stroke-width="2.2"/>';
+    $('eq').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Growth of 100: search winner vs buy-and-hold">' + svg + '</svg>';
+    $('leg').innerHTML = '<span><i style="border-top-color:var(--up)"></i>Search winner: ' + a.winner + ' (' + a.winner_params + ')</span><span><i style="border-top-color:#94a3b8;border-top-style:dashed"></i>Buy and hold</span><span class="muted">Growth of 100, log scale, after costs, from ' + ds(a.start) + '</span>';
+  }
+
+  fetch('../data/method_search.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
+    R = d;
+    renderTop();
+    $('mk').innerHTML = R.assets.map(function (a, i) { return '<option value="' + i + '">' + a.name + '</option>'; }).join('');
+    var fi = R.assets.map(function (a) { return a.id; }).indexOf('fcpo');
+    $('mk').value = fi >= 0 ? fi : 0;
+    $('mk').onchange = function () { renderMarket(+$('mk').value); };
+    renderMarket(+$('mk').value);
+  }).catch(function (e) { $('verdict').textContent = 'Could not load results: ' + e.message + '. Refresh to try again.'; });
+})();
+</script>
+</body>
+</html>
