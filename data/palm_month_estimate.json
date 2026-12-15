@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-15 12:00 UTC",
+ "updated": "2026-12-15 17:55 UTC",
  "month": "2026-12",
  "prevMonth": "2026-11",
  "fcpo": {
   "days": 11,
   "from": "2026-12-01",
   "to": "2026-12-15",
-  "myr": 4258,
-  "usd": 1025.0,
+  "myr": 4257,
+  "usd": 1024.4,
   "prevMyr": 4358,
   "prevUsd": 1066.8,
-  "last": 4332
+  "last": 4312
  },
  "wbPalm": {
   "est": 1043,
   "lo": 1012,
-  "hi": 1076,
+  "hi": 1075,
   "prev": 1086.0,
   "checkedMonths": 36,
   "errPct": 2.4
