@@ -240,12 +240,12 @@
       .then(function (T) {
         var rec = T.record, N = T.n, sortK = 'cls', sortD = 1;
         var BY = {}; T.rows.forEach(function (x) { BY[x.id] = x; });
-        $('t18Sub').textContent = 'The portfolio rule from the chart above, applied to the latest closes (updated ' + T.updated + '). Hold a market while it is above its price 6 months ago, otherwise hold none; size each so it carries equal risk, capped at 25% of capital per market (the cap tested best on unseen data).';
+        $('t18Sub').textContent = 'The portfolio rule from the chart above, applied to the latest closes (updated ' + T.updated + '). Hold a market while it is above its price 6 months ago, otherwise hold none; size each so it carries equal risk, with no cap per market (the rule exactly as tested in the chart).';
         var rr = function (lab, x) { return '<tr><td class="l">' + lab + '</td>' + ['dev', 'hold'].map(function (k) { var s = x[k]; return '<td class="n up">' + pc(s.ann) + '</td><td class="n">' + s.sharpe.toFixed(2) + '</td><td class="n dn">' + pc(s.mdd, 0) + '</td>'; }).join('') + '</tr>'; };
         $('t18Rec').innerHTML = '<thead><tr><th class="l">After costs</th><th>2005–23 a year</th><th>Sharpe</th><th>Worst drop</th><th>2024–26 (unseen) a year</th><th>Sharpe</th><th>Worst drop</th></tr></thead><tbody>' +
-          rr('Trend, as tested in the chart (no cap)', rec.tested) + rr('<b>Trend with 25% cap per market (used here)</b>', rec.capped) + rr('Core: hold all 18 equally, no leverage', rec.core) + '</tbody>';
+          rr('<b>Trend, as tested in the chart (no cap, used here)</b>', rec.tested) + rr('Trend with a 25% cap per market (safer option)', rec.capped) + rr('Core: hold all 18 equally, no leverage', rec.core) + '</tbody>';
         $('t18Warn').innerHTML = '<b style="font:800 16px var(--display)">The high return needs leverage.</b> At the 15% risk level the rule’s positions added up to about <b>' + Math.round(T.gross * 100) + '% of capital</b> on average since 2024, because calm markets such as bonds and currencies get large weights. That needs futures or margin. Without leverage (total capped at 100%), expect roughly the core’s return with better crash protection, not 20% a year. Trend also lags for years at a time (2012, 2014–15, 2018, 2023). Research, not financial advice.';
-        var PK = 'msPicks18', SK = 'msSet18', PICKS = [], SET = { amt: 10000, tgt: 0.15, cap: 0.25, nolev: false };
+        var PK = 'msPicks18', SK = 'msSet18b', PICKS = [], SET = { amt: 10000, tgt: 0.15, cap: 1, nolev: false };
         try { PICKS = JSON.parse(localStorage.getItem(PK) || '[]'); var s0 = JSON.parse(localStorage.getItem(SK) || 'null'); if (s0) SET = s0; } catch (x) {}
         PICKS = PICKS.filter(function (s) { return BY[s]; });
         function save() { try { localStorage.setItem(PK, JSON.stringify(PICKS)); localStorage.setItem(SK, JSON.stringify(SET)); } catch (x) {} }
@@ -276,7 +276,7 @@
             chk.push(Object.keys(cls).length >= 3 ? ['ok', '✓', Object.keys(cls).length + ' asset classes: ' + Object.keys(cls).join(', ') + '.'] : ['mid', '!', 'Only ' + Object.keys(cls).length + ' asset class' + (Object.keys(cls).length === 1 ? '' : 'es') + ' held right now. Normal after a broad sell-off; the rule waits for new uptrends.']);
             if (outs.length) chk.push(['bad', '✗', outs.map(function (x) { return x.n; }).join(', ') + (outs.length > 1 ? ' are' : ' is') + ' Out: the rule holds none (weight 0) until it is back above its price 6 months ago.']);
             chk.push(tot > 1.0001 ? ['bad', '✗', 'Total ' + Math.round(tot * 100) + '% of capital: needs ' + Math.round((tot - 1) * 100) + '% borrowed (futures or margin). Tick “No leverage” to scale down to 100%.'] : ['ok', '✓', 'Total ' + Math.round(tot * 100) + '% invested, ' + Math.round((1 - tot) * 100) + '% in cash. No leverage needed.']);
-            chk.push(maxW <= 0.25 + 1e-9 ? ['ok', '✓', 'Largest position ' + (maxW * 100).toFixed(1) + '%: within 25%.'] : ['bad', '✗', 'Largest position ' + (maxW * 100).toFixed(1) + '%: over 25%. Concentrated in one market.']);
+            chk.push(maxW <= 0.25 + 1e-9 ? ['ok', '✓', 'Largest position ' + (maxW * 100).toFixed(1) + '%.'] : ['mid', '!', 'Largest position ' + (maxW * 100).toFixed(1) + '% (' + list[w.indexOf(maxW)].n + '): calm markets get big weights with no cap. A sudden shock there hits hard; the 25% cap option limits this.']);
             chk.push(['mid', 'i', 'Check it weekly: switch a market in or out only when its 6-month trend flips. Expect drops of 20–35% at the 15% risk level, and years of lagging buy-and-hold.']);
           }
           var rows = list.map(function (x, i) {
@@ -287,12 +287,12 @@
           $('t18Panel').innerHTML = '<h3>My trend plan</h3>' +
             '<div class="row">' + lab('Capital (US$)', '<input id="t18Amt" type="number" min="0" step="1000" value="' + SET.amt + '">') +
             lab('Risk level', sel('t18Tgt', [[0.10, '10% (calmer)'], [0.15, '15% (as tested)'], [0.20, '20% (higher)']], SET.tgt)) +
-            lab('Cap per market', sel('t18Cap', [[0.25, '25% (recommended)'], [1, 'None (chart version)']], SET.cap)) + '</div>' +
+            lab('Cap per market', sel('t18Cap', [[1, 'None (as tested)'], [0.25, '25% (safer)']], SET.cap)) + '</div>' +
             '<div class="row"><label style="font-size:13px"><input id="t18Nolev" type="checkbox"' + (SET.nolev ? ' checked' : '') + '> No leverage (scale total down to 100%)</label></div>' +
             '<div class="row"><button class="pri" id="t18Sug">Follow the rule (pick all Holds)</button><button id="t18Clr">Clear</button></div>' +
             (list.length ? '<div class="scroll"><table><thead><tr><th class="l">Market</th><th>Signal</th><th>Weight</th><th>US$</th><th></th></tr></thead><tbody>' + rows + '</tbody><tfoot><tr><td class="l"><b>Total</b></td><td></td><td class="n"><b>' + (tot * 100).toFixed(0) + '%</b></td><td class="n"><b>' + Math.round(SET.amt * tot).toLocaleString() + '</b></td><td></td></tr></tfoot></table></div><ul class="chk">' + chk.map(function (c3) { return '<li class="' + c3[0] + '" data-i="' + c3[1] + '">' + c3[2] + '</li>'; }).join('') + '</ul>'
               : '<p class="muted" style="margin:0;font-size:13px">Empty. Tick <b>Pick</b> beside a market, or press <b>Follow the rule</b> to take every market on Hold. Each shows its weight, amount and how to hold it, with checks on leverage and spread.</p>') +
-            '<p class="muted" style="margin:0;font-size:11.5px">Weight = risk level ÷ volatility ÷ √18, capped per market; Out markets get 0. Research only, not financial advice.</p>';
+            '<p class="muted" style="margin:0;font-size:11.5px">Weight = risk level ÷ volatility ÷ √18 (no cap unless you choose one); Out markets get 0. Research only, not financial advice.</p>';
           $('t18Amt').onchange = function () { SET.amt = Math.max(0, +this.value || 0); save(); panel(); };
           $('t18Tgt').onchange = function () { SET.tgt = +this.value; save(); panel(); };
           $('t18Cap').onchange = function () { SET.cap = +this.value; save(); panel(); };

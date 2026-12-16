@@ -2,7 +2,8 @@
 
 Rule (the Method Search portfolio winner, with the per-market cap that tested best on unseen data):
   hold a market while its close is above the close 126 trading days (about 6 months) earlier, else hold none;
-  weight = 15% / the market's 63-day volatility / sqrt(number of markets), capped at 25% per market.
+  weight = 15% / the market's 63-day volatility / sqrt(number of markets), no cap (the rule as tested;
+  a 25%-capped version is kept as a comparison line).
 Weights are a share of capital; the total can exceed 100%, which means leverage (futures or margin).
 
 Also records, after costs, the rule as tested (no cap), the capped rule and holding all markets equally,
@@ -17,7 +18,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "method_trend18.enc.json"
 KDF_ITER = 310000
-L, VOLN, TGT, CAP = 126, 63, 0.15, 0.25
+L, VOLN, TGT, CAP = 126, 63, 0.15, 0.25   # CAP only for the comparison line; the page uses no cap (user choice)
 
 MARKETS = [  # id, name, Yahoo ticker, asset class, cost (bps per unit traded), how to hold it
     ("spx", "S&P 500", "^GSPC", "US stocks", 2, "SPY or VOO (ETF)"),
@@ -98,13 +99,13 @@ def build():
         W = W.where(live, 0).fillna(0)
         return (W.shift(1) * R.fillna(0)).sum(axis=1) - (W.diff().abs().shift(1) * costs / 1e4).sum(axis=1), W
     base = (sig * TGT / vol).div(np.sqrt(n), axis=0)
-    r_test, _ = run(base.clip(0, 1))
+    r_test, Wt = run(base.clip(0, 1))
     r_cap, Wc = run(base.clip(0, CAP))
     r_core, _ = run(live.astype(float).div(n, axis=0))
     rec = {}
     for lab, rr in (("tested", r_test), ("capped", r_cap), ("core", r_core)):
         rec[lab] = dict(dev=stats(rr["2005":"2023"]), hold=stats(rr["2024":]))
-    gross = float(Wc["2024":].sum(axis=1).mean())
+    gross = float(Wt["2024":].sum(axis=1).mean())
     # today's view
     rows = []
     t_ = P.index[-1]
@@ -120,8 +121,8 @@ def build():
         rows.append(dict(id=mid, n=name, cls=cls, how=how, px=round(LAST[mid][0], 4), d=LAST[mid][1], r3=round(r3, 4), r6=round(r6, 4), r12=round(r12, 4),
                          vol=round(v, 4), z=round(z, 2), sig="Hold" if r6 > 0 else "Out", days=days_,
                          w_raw=round(TGT / v / math.sqrt(len(MARKETS)), 4)))
-    return dict(updated=time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), asof=str(t_.date()), target=TGT, cap=CAP, n=len(MARKETS),
-                rows=rows, record=rec, gross=round(gross, 2))
+    return dict(updated=time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), asof=str(t_.date()), target=TGT, cap=1.0, n=len(MARKETS),
+                rows=rows, record=rec, gross=round(gross, 2), cap_used=1.0)
 
 
 if __name__ == "__main__":
