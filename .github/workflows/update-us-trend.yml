@@ -4,6 +4,7 @@ on:
   schedule:
     - cron: "45 21 * * 1-5"   # 05:45 Malaysia time, after the US close
     - cron: "30 23 * * 1-5"   # 07:30 Malaysia time, second try
+    - cron: "30 4 * * 2-6"    # 12:30 Malaysia time, third try (Yahoo sometimes posts the close late)
   workflow_dispatch:
 
 permissions:

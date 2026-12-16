@@ -78,17 +78,23 @@ def build():
                          r3=round(r(63), 4), r6=round(r126, 4), r12=round(r(252), 4) if len(p) > 253 else None,
                          vol=round(vol, 3), z=round(z, 2), sig=sig, size=round(min(2.0, max(0.25, 0.30 / vol)), 2),
                          agree=int(sum(1 for t in trs if t == np.sign(r126))), days=days))
-    # record of the rule on these stocks, last ~2 years (signals need 126 + 63 days of history first)
+    # record of the rule on these stocks, last ~2 years (signals need 126 + 63 days of history first).
+    # Every version is fully invested with no leverage, so the three are directly comparable:
+    #   long-only: the Hold stocks, weighted by 1/volatility, summing to 100% (cash if there are none)
+    #   long-short: 100% long the Holds and 100% short the Shorts, each side weighted by 1/volatility
+    #   hold all: all stocks, equal weight
     R = px.pct_change()
-    sgn = np.sign(px / px.shift(L) - 1)
     vol = R.rolling(VOLN).std() * math.sqrt(252)
-    w = (sgn * (0.15 / vol)).div(np.sqrt(sgn.notna().sum(axis=1)), axis=0).clip(-0.2, 0.2)
+    zz = np.log(px / px.shift(L)) / (vol * math.sqrt(L / 252))
+    iv = 1 / vol
+    hold, short = (zz >= WEAK).astype(float) * iv, (zz <= -WEAK).astype(float) * iv
+    wl = hold.div(hold.sum(axis=1).replace(0, np.nan), axis=0).fillna(0)
+    ws = short.div(short.sum(axis=1).replace(0, np.nan), axis=0).fillna(0)
     cost = 2 / 1e4
     def run(W):
-        W = W.fillna(0)
         return (W.shift(1) * R.fillna(0)).sum(axis=1) - (W.diff().abs().shift(1) * cost).sum(axis=1)
     start = px.index[L + VOLN + 5]
-    ls, lo = run(w)[start:], run(w.clip(lower=0))[start:]
+    lo, ls = run(wl)[start:], run(wl - ws)[start:]
     ew = R.mean(axis=1)[start:]
     rec = dict(start=str(start.date()), end=str(px.index[-1].date()), ls=stats(ls), lo=stats(lo), ew=stats(ew))
     n = {k: sum(1 for x in rows if x["sig"] == k) for k in ("Hold", "Short", "Weak")}

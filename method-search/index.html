@@ -242,14 +242,15 @@
         $('ustKpis').innerHTML = kpi('Hold', '<span class="up">' + c2.Hold + '</span>', 'Above their price 6 months ago.') + kpi('Short', '<span class="dn">' + c2.Short + '</span>', 'Below their price 6 months ago.') + kpi('Weak', c2.Weak, 'Move too small to call a trend.') +
           kpi('Rule on these stocks, long and short', pc(rec.ls.ann) + ' a year', 'Sharpe ' + rec.ls.sharpe.toFixed(2) + ', worst drop ' + pc(rec.ls.mdd, 0) + ' · ' + ds(rec.start) + ' to ' + ds(rec.end)) +
           kpi('Simply holding all 100', pc(rec.ew.ann) + ' a year', 'Sharpe ' + rec.ew.sharpe.toFixed(2) + ', worst drop ' + pc(rec.ew.mdd, 0));
-        $('ustWarn').innerHTML = '<b style="font:800 16px var(--display)">Read before acting.</b> On these same 100 stocks over the last two years, following both signals (long the Holds, short the Shorts) made ' + pc(rec.ls.ann) + ' a year (Sharpe ' + rec.ls.sharpe.toFixed(2) + '); holding only the uptrends made ' + pc(rec.lo.ann) + ' (Sharpe ' + rec.lo.sharpe.toFixed(2) + ', worst drop ' + pc(rec.lo.mdd, 0) + '); simply holding all 100 made ' + pc(rec.ew.ann) + ' (Sharpe ' + rec.ew.sharpe.toFixed(2) + '). ' +
+        $('ustWarn').innerHTML = '<b style="font:800 16px var(--display)">Read before acting.</b> On these same 100 stocks over the last two years (all versions fully invested, no leverage, after costs), following both signals (long the Holds, short the Shorts) made ' + pc(rec.ls.ann) + ' a year (Sharpe ' + rec.ls.sharpe.toFixed(2) + '); holding only the uptrends made ' + pc(rec.lo.ann) + ' (Sharpe ' + rec.lo.sharpe.toFixed(2) + ', worst drop ' + pc(rec.lo.mdd, 0) + '); simply holding all 100 made ' + pc(rec.ew.ann) + ' (Sharpe ' + rec.ew.sharpe.toFixed(2) + '). ' +
           (rec.ls.sharpe < rec.ew.sharpe ? '<b>Shorting single large US stocks on trend has not paid</b>: they tend to rebound, and shorts can lose without limit. ' : '') +
+          (rec.lo.ann < rec.ew.ann ? 'Holding only the uptrends also <b>made less than simply holding all 100</b>' + (rec.lo.mdd > rec.ew.mdd ? ', with only slightly smaller drops' : '') + '. ' : '') +
           'These figures flatter the rule, because today’s top 100 are the past winners. Trend-following is most reliable across many different markets; on single stocks it is weaker. Treat “Short” as “avoid or reduce”, not as a reason to short. Not financial advice.';
         function draw() {
           var f = $('ustF').value, q = $('ustQ').value.trim().toLowerCase();
           var rows = T.rows.filter(function (x) { return (!f || x.sig === f) && (!q || x.s.toLowerCase().indexOf(q) >= 0 || x.n.toLowerCase().indexOf(q) >= 0); })
             .sort(function (a, b) { var u = a[sortK], v = b[sortK]; if (u == null) return 1; if (v == null) return -1; return (u > v ? 1 : u < v ? -1 : 0) * sortD; });
-          var H = [['pick', 'Pick'], ['rank', '#'], ['s', 'Stock'], ['sec', 'Sector'], ['px', 'Price'], ['r3', '3 months'], ['r6', '6 months'], ['r12', '12 months'], ['sig', 'Signal'], ['z', 'Strength'], ['agree', 'Agree'], ['days', 'Days in signal'], ['size', 'Size']];
+          var H = [['pick', 'Pick'], ['rank', '#'], ['s', 'Stock'], ['sec', 'Sector'], ['px', 'Price'], ['r3', '3 months'], ['r6', '6 months'], ['r12', '12 months'], ['sig', 'Signal'], ['z', 'Strength'], ['agree', 'Agree'], ['days', 'Days trending'], ['size', 'Size']];
           $('ustTab').innerHTML = '<thead><tr>' + H.map(function (h) { return '<th' + (h[0] === 's' || h[0] === 'sec' ? ' class="l"' : '') + ' data-k="' + h[0] + '" style="cursor:' + (h[0] === 'pick' ? 'default' : 'pointer') + '">' + h[1] + (sortK === h[0] ? (sortD > 0 ? ' ▲' : ' ▼') : '') + '</th>'; }).join('') + '</tr></thead><tbody>' +
             rows.map(function (x) {
               var chip = x.sig === 'Hold' ? '<span class="chip up">Hold</span>' : x.sig === 'Short' ? '<span class="chip dn">Short</span>' : '<span class="chip">Weak</span>';
@@ -282,7 +283,7 @@
           var per = {}, out = [];
           T.rows.filter(function (x) { return x.sig === 'Hold' && x.agree === 3 && x.z >= 0.5 && x.days >= 20; })
             .sort(function (a, b) { return b.z - a.z; })
-            .forEach(function (x) { if (out.length < 25 && (per[x.sec] || 0) < 4) { out.push(x.s); per[x.sec] = (per[x.sec] || 0) + 1; } });
+            .forEach(function (x) { if (out.length < 25 && (per[x.sec] || 0) < 3) { out.push(x.s); per[x.sec] = (per[x.sec] || 0) + 1; } });
           PICKS = out; save(); panel(); draw();
         }
         function panel() {
@@ -297,7 +298,7 @@
             chk.push(maxW <= 0.10 + 1e-9 ? ['ok', '✓', 'Largest position ' + (maxW * 100).toFixed(1) + '%: within 10%.'] : ['bad', '✗', 'Largest position ' + (maxW * 100).toFixed(1) + '%. Add more stocks so no single one is over 10%.']);
             chk.push(bad.length ? ['bad', '✗', bad.length + ' pick' + (bad.length > 1 ? 's are' : ' is') + ' not on Hold (' + bad.map(function (x) { return x.s + ' ' + x.sig; }).join(', ') + '). The rule says avoid these.'] : ['ok', '✓', 'Every pick is on Hold.']);
             if (weakAgree.length) chk.push(['mid', '!', weakAgree.map(function (x) { return x.s; }).join(', ') + ': trends only partly agree (' + weakAgree.map(function (x) { return x.agree + '/3'; }).join(', ') + '). Weaker signal.']);
-            if (fresh.length) chk.push(['mid', '!', fresh.map(function (x) { return x.s; }).join(', ') + ': signal is under 20 days old and may flip back.']);
+            if (fresh.length) chk.push(['mid', '!', fresh.map(function (x) { return x.s; }).join(', ') + ': 6-month trend turned under 20 days ago and may flip back.']);
             chk.push(['mid', 'i', 'This is a stock sleeve only. The robust result came from also holding other markets (bonds, gold, commodities, other regions).']);
           }
           var rows = list.map(function (x, i) {
@@ -307,7 +308,7 @@
           }).join('');
           $('ustPanel').innerHTML = '<h3>My picks</h3>' +
             '<div class="row"><label style="display:grid;gap:4px;font:600 11.5px var(--mono);color:var(--muted);text-transform:uppercase">Amount to invest (US$)<input id="ustAmt" type="number" min="0" step="1000" value="' + AMT + '"></label>' +
-            '<button class="pri" id="ustSug" title="Hold, 3/3 agree, strength 0.5+, 20+ days, at most 4 per sector, strongest 25">Suggest a list</button><button id="ustClr">Clear</button></div>' +
+            '<button class="pri" id="ustSug" title="Hold, 3/3 agree, strength 0.5+, 20+ days, at most 3 per sector, strongest 25">Suggest a list</button><button id="ustClr">Clear</button></div>' +
             (n ? '<div class="scroll"><table><thead><tr><th class="l">Stock</th><th class="l">Sector</th><th>Signal</th><th>Weight</th><th>US$</th><th>Shares</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div><ul class="chk">' + chk.map(function (c) { return '<li class="' + c[0] + '" data-i="' + c[1] + '">' + c[2] + '</li>'; }).join('') + '</ul>'
                : '<p class="muted" style="margin:0;font-size:13px">Empty. Tick <b>Pick</b> beside any stock in the table, or press <b>Suggest a list</b>. Each pick shows its sector, signal, recommended weight, amount and number of shares, with checks on how well the list is spread.</p>') +
             '<p class="muted" style="margin:0;font-size:11.5px">Weight = risk-based size (calmer stocks get more), each capped at 10% once you have 10 or more. Shares use the last close. Research only, not financial advice.</p>';
