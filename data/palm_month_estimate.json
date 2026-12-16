@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-16 07:24 UTC",
+ "updated": "2026-12-16 12:54 UTC",
  "month": "2026-12",
  "prevMonth": "2026-11",
  "fcpo": {
@@ -19,6 +19,21 @@
   "prev": 1086.0,
   "checkedMonths": 36,
   "errPct": 2.4
+ },
+ "exports": {
+  "flashes": [
+   {
+    "who": "ITS",
+    "d1": 15,
+    "chg": -0.095,
+    "t": null,
+    "pub": "2026-12-16",
+    "url": "https://commodity-board.com/palm-oil-prices-rise-in-malaysia-on-lower-output-and-ramadan-demand"
+   }
+  ],
+  "avgChg": -0.095,
+  "prevMpob": 1431132,
+  "implied": 1295000.0
  },
  "nowcast": {
   "est": {
