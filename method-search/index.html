@@ -217,6 +217,37 @@
     if ($('ftab')) renderFeat();
     if ($('ptab')) renderPort();
     loadNews(pw);
+    if ($('ustTab')) loadTrend(pw);
+  }
+  function loadTrend(pw) {
+    fetch('../data/method_trend.enc.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('not published yet'); return r.json(); })
+      .then(function (enc) { return unlock(enc, pw); })
+      .then(function (T) {
+        var rec = T.record, c2 = T.counts, sortK = 'rank', sortD = 1;
+        $('ustSub').textContent = 'The same trend rule, applied to each of the 100 largest US stocks: close on ' + ds(T.asof) + ' against 6 months earlier. Up = Hold, down = Short; a move smaller than a quarter of the stock’s own 6-month volatility = Weak (no clear trend). Updated every US trading day (last ' + T.updated + ').';
+        $('ustKpis').innerHTML = kpi('Hold', '<span class="up">' + c2.Hold + '</span>', 'Above their price 6 months ago.') + kpi('Short', '<span class="dn">' + c2.Short + '</span>', 'Below their price 6 months ago.') + kpi('Weak', c2.Weak, 'Move too small to call a trend.') +
+          kpi('Rule on these stocks, long and short', pc(rec.ls.ann) + ' a year', 'Sharpe ' + rec.ls.sharpe.toFixed(2) + ', worst drop ' + pc(rec.ls.mdd, 0) + ' · ' + ds(rec.start) + ' to ' + ds(rec.end)) +
+          kpi('Simply holding all 100', pc(rec.ew.ann) + ' a year', 'Sharpe ' + rec.ew.sharpe.toFixed(2) + ', worst drop ' + pc(rec.ew.mdd, 0));
+        $('ustWarn').innerHTML = '<b style="font:800 16px var(--display)">Read before acting.</b> On these same 100 stocks over the last two years, following both signals (long the Holds, short the Shorts) made ' + pc(rec.ls.ann) + ' a year (Sharpe ' + rec.ls.sharpe.toFixed(2) + '); holding only the uptrends made ' + pc(rec.lo.ann) + ' (Sharpe ' + rec.lo.sharpe.toFixed(2) + ', worst drop ' + pc(rec.lo.mdd, 0) + '); simply holding all 100 made ' + pc(rec.ew.ann) + ' (Sharpe ' + rec.ew.sharpe.toFixed(2) + '). ' +
+          (rec.ls.sharpe < rec.ew.sharpe ? '<b>Shorting single large US stocks on trend has not paid</b>: they tend to rebound, and shorts can lose without limit. ' : '') +
+          'These figures flatter the rule, because today’s top 100 are the past winners. Trend-following is most reliable across many different markets; on single stocks it is weaker. Treat “Short” as “avoid or reduce”, not as a reason to short. Not financial advice.';
+        function draw() {
+          var f = $('ustF').value, q = $('ustQ').value.trim().toLowerCase();
+          var rows = T.rows.filter(function (x) { return (!f || x.sig === f) && (!q || x.s.toLowerCase().indexOf(q) >= 0 || x.n.toLowerCase().indexOf(q) >= 0); })
+            .sort(function (a, b) { var u = a[sortK], v = b[sortK]; if (u == null) return 1; if (v == null) return -1; return (u > v ? 1 : u < v ? -1 : 0) * sortD; });
+          var H = [['rank', '#'], ['s', 'Stock'], ['sec', 'Sector'], ['px', 'Price'], ['r3', '3 months'], ['r6', '6 months'], ['r12', '12 months'], ['sig', 'Signal'], ['z', 'Strength'], ['agree', 'Agree'], ['days', 'Days in signal'], ['size', 'Size']];
+          $('ustTab').innerHTML = '<thead><tr>' + H.map(function (h) { return '<th' + (h[0] === 's' || h[0] === 'sec' ? ' class="l"' : '') + ' data-k="' + h[0] + '" style="cursor:pointer">' + h[1] + (sortK === h[0] ? (sortD > 0 ? ' ▲' : ' ▼') : '') + '</th>'; }).join('') + '</tr></thead><tbody>' +
+            rows.map(function (x) {
+              var chip = x.sig === 'Hold' ? '<span class="chip up">Hold</span>' : x.sig === 'Short' ? '<span class="chip dn">Short</span>' : '<span class="chip">Weak</span>';
+              var p3 = function (v) { return v == null ? '–' : '<span class="' + c(v) + '">' + pc(v) + '</span>'; };
+              return '<tr><td class="n">' + x.rank + '</td><td class="l"><b>' + esc(x.s) + '</b> <span class="muted">' + esc(x.n) + '</span></td><td class="l muted">' + esc(x.sec) + '</td><td class="n">' + x.px.toLocaleString() + '</td>' +
+                '<td class="n">' + p3(x.r3) + '</td><td class="n">' + p3(x.r6) + '</td><td class="n">' + p3(x.r12) + '</td><td>' + chip + '</td><td class="n ' + c(x.z) + '">' + f2(x.z) + '</td><td class="n">' + x.agree + '/3</td><td class="n">' + x.days + '</td><td class="n">' + x.size.toFixed(2) + '</td></tr>';
+            }).join('') + '</tbody>';
+          Array.prototype.forEach.call($('ustTab').querySelectorAll('th'), function (th) { th.onclick = function () { var k = th.getAttribute('data-k'); if (sortK === k) sortD = -sortD; else { sortK = k; sortD = (k === 'rank' || k === 's' || k === 'sec') ? 1 : -1; } draw(); }; });
+        }
+        $('ustF').onchange = draw; $('ustQ').oninput = draw; draw();
+      })
+      .catch(function (e) { $('ustSub').textContent = 'US stock signals not available right now (' + e.message + ').'; });
   }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
   function ago(iso) { var h = (Date.now() - Date.parse(iso)) / 36e5; return h < 1 ? Math.max(1, Math.round(h * 60)) + ' min ago' : h < 48 ? Math.round(h) + ' h ago' : Math.round(h / 24) + ' days ago'; }
