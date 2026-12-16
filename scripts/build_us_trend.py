@@ -47,7 +47,7 @@ def build():
     px = None
     for attempt in range(3):
         try:
-            px = yf.download(list(yt.values()), period="3y", auto_adjust=True, progress=False, threads=True)["Close"]
+            px = yf.download(list(yt.values()), period="3y", auto_adjust=True, progress=False, threads=False)  # threads hit a yfinance cache lock and dropped tickers["Close"]
             if px is not None and px.shape[1] >= 80: break
         except Exception as e:
             print("download failed:", e)
