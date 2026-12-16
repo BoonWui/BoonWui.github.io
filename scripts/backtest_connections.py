@@ -22,6 +22,17 @@ C = lambda p: list(csv.DictReader(open(ROOT / p, encoding="utf-8")))
 
 # judgement weights and names straight from the page, so the test always matches what the page shows
 page = (ROOT / "palm-connections" / "index.html").read_text(encoding="utf-8")
+if "{ id: '" not in page:   # the page is password-locked: read its script from the encrypted copy
+    import base64, os
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+    pw = os.environ.get("METHOD_SEARCH_PASSWORD", "")
+    if not pw:
+        raise SystemExit("palm-connections is locked and METHOD_SEARCH_PASSWORD is not set: backtest left unchanged")
+    enc = J("data/palm_connections.enc.json"); d = base64.b64decode
+    key = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=d(enc["salt"]), iterations=enc["iter"]).derive(pw.encode("utf-8"))
+    page = json.loads(AESGCM(key).decrypt(d(enc["iv"]), d(enc["ct"]), None))["script"]
 W = {m[0]: (m[2], int(m[3])) for m in re.findall(r"\{ id: '(\w+)', g: '(\w+)', n: '([^']*)', w: (\d+)", page) for _ in [0]}
 W = {k: (v[0], v[1]) for k, v in W.items()}
 

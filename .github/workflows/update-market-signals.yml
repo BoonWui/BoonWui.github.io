@@ -28,7 +28,9 @@ jobs:
       - run: pip install requests pandas openpyxl
       - run: python scripts/update_market_signals.py
       - name: Track record of the Palm Oil Connections score
-        run: pip install numpy && python scripts/backtest_connections.py || echo "::warning::backtest failed; page keeps the last result"
+        run: pip install numpy cryptography && python scripts/backtest_connections.py || echo "::warning::backtest failed; page keeps the last result"
+        env:
+          METHOD_SEARCH_PASSWORD: ${{ secrets.METHOD_SEARCH_PASSWORD }}   # palm-connections is locked; the backtest reads its weights from the encrypted copy
       - name: Alerts (new surveyor figures, new MPOB month, FCPO Model turning)
         run: python scripts/alerts.py || echo "::warning::alerts failed"
         env:
