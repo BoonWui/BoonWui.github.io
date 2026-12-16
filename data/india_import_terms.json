@@ -1,10 +1,10 @@
 {
  "tariff_value_usd": {
-  "cpo": 1119,
-  "rbd_palmolein": 1135
+  "cpo": 1109,
+  "rbd_palmolein": 1166
  },
- "tariff_effective": "2026-12-01",
- "tariff_source": "https://seaofindia.com/wp-content/uploads/2026/11/Tariff-Structure-Website.pdf",
+ "tariff_effective": "2026-12-16",
+ "tariff_source": "https://seaofindia.com/wp-content/uploads/2026/12/Tariff-Structure-Website.pdf",
  "duty": {
   "cpo": 0.11,
   "rbd_palmolein": 0.3025
@@ -720,6 +720,10 @@
   [
    "2026-12-01",
    1119
+  ],
+  [
+   "2026-12-16",
+   1109
   ]
  ],
  "duty_history": [
@@ -747,6 +751,13 @@
    "seen": "2026-12-02",
    "from": 1141,
    "to": 1119
+  },
+  {
+   "what": "tariff",
+   "effective": "2026-12-16",
+   "seen": "2026-12-16",
+   "from": 1119,
+   "to": 1109
   }
  ]
 }
