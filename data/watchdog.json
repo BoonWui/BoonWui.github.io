@@ -2,20 +2,6 @@
  "restarts": [
   {
    "at": "2026-12-14 23:52 UTC",
-   "workflow": "cloudflare-deploy.yml",
-   "slot": "2026-12-14 22:07 UTC",
-   "cron": "7 */2 * * *",
-   "ok": true
-  },
-  {
-   "at": "2026-12-14 23:52 UTC",
-   "workflow": "update-agents.yml",
-   "slot": "2026-12-14 22:30 UTC",
-   "cron": "30 22 * * 1-5",
-   "ok": true
-  },
-  {
-   "at": "2026-12-14 23:52 UTC",
    "workflow": "update-sp500.yml",
    "slot": "2026-12-14 22:30 UTC",
    "cron": "30 22 * * 1-5",
@@ -419,7 +405,21 @@
    "slot": "2026-12-16 11:30 UTC",
    "cron": "30 11 * * 1-5",
    "ok": true
+  },
+  {
+   "at": "2026-12-16 13:52 UTC",
+   "workflow": "cloudflare-deploy.yml",
+   "slot": "2026-12-16 12:07 UTC",
+   "cron": "7 */2 * * *",
+   "ok": true
+  },
+  {
+   "at": "2026-12-16 13:52 UTC",
+   "workflow": "update-market-news.yml",
+   "slot": "2026-12-16 12:30 UTC",
+   "cron": "30 12 * * *",
+   "ok": true
   }
  ],
- "updated": "2026-12-16 12:52 UTC"
+ "updated": "2026-12-16 13:52 UTC"
 }
