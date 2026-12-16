@@ -311,85 +311,76 @@
       .then(function (enc) { return unlock(enc, pw); })
       .then(function (T) {
         var rec = T.record, c2 = T.counts, sortK = 'rank', sortD = 1;
-        $('ustSub').textContent = 'The same trend rule, applied to each of the 100 largest US stocks: close on ' + ds(T.asof) + ' against 6 months earlier. Up = Hold, down = Short; a move smaller than a quarter of the stock’s own 6-month volatility = Weak (no clear trend). Updated every US trading day (last ' + T.updated + ').';
-        $('ustKpis').innerHTML = kpi('Hold', '<span class="up">' + c2.Hold + '</span>', 'Above their price 6 months ago.') + kpi('Short', '<span class="dn">' + c2.Short + '</span>', 'Below their price 6 months ago.') + kpi('Weak', c2.Weak, 'Move too small to call a trend.') +
-          kpi('Rule on these stocks, long and short', pc(rec.ls.ann) + ' a year', 'Sharpe ' + rec.ls.sharpe.toFixed(2) + ', worst drop ' + pc(rec.ls.mdd, 0) + ' · ' + ds(rec.start) + ' to ' + ds(rec.end)) +
-          kpi('Simply holding all 100', pc(rec.ew.ann) + ' a year', 'Sharpe ' + rec.ew.sharpe.toFixed(2) + ', worst drop ' + pc(rec.ew.mdd, 0));
-        $('ustWarn').innerHTML = '<b style="font:800 16px var(--display)">Read before acting.</b> On these same 100 stocks over the last two years (all versions fully invested, no leverage, after costs), following both signals (long the Holds, short the Shorts) made ' + pc(rec.ls.ann) + ' a year (Sharpe ' + rec.ls.sharpe.toFixed(2) + '); holding only the uptrends made ' + pc(rec.lo.ann) + ' (Sharpe ' + rec.lo.sharpe.toFixed(2) + ', worst drop ' + pc(rec.lo.mdd, 0) + '); simply holding all 100 made ' + pc(rec.ew.ann) + ' (Sharpe ' + rec.ew.sharpe.toFixed(2) + '). ' +
-          (rec.ls.sharpe < rec.ew.sharpe ? '<b>Shorting single large US stocks on trend has not paid</b>: they tend to rebound, and shorts can lose without limit. ' : '') +
-          (rec.lo.ann < rec.ew.ann ? 'Holding only the uptrends also <b>made less than simply holding all 100</b>' + (rec.lo.mdd > rec.ew.mdd ? ', with only slightly smaller drops' : '') + '. ' : '') +
-          'These figures flatter the rule, because today’s top 100 are the past winners. Trend-following is most reliable across many different markets; on single stocks it is weaker. Treat “Short” as “avoid or reduce”, not as a reason to short. Not financial advice.';
+        if (!rec.tested) throw new Error('old data format, refresh later');
+        $('ustSub').textContent = 'The original diversified trend rule, switched from the 18 ETFs/futures to the 100 largest US stocks. Hold a stock while its close (' + ds(T.asof) + ') is above its close 6 months earlier, otherwise hold none (Out). Weight = 15% ÷ the stock’s volatility ÷ √' + T.nlive + ', no cap. Updated every US trading day (last ' + T.updated + ').';
+        var rr = function (lab, x) { return '<tr><td class="l">' + lab + '</td>' + ['dev', 'hold'].map(function (k) { var s = x[k]; return '<td class="n ' + c(s.ann) + '">' + pc(s.ann) + '</td><td class="n">' + s.sharpe.toFixed(2) + '</td><td class="n dn">' + pc(s.mdd, 0) + '</td>'; }).join('') + '</tr>'; };
+        $('ustKpis').innerHTML = kpi('Hold', '<span class="up">' + c2.Hold + '</span>', 'Above their price 6 months ago.') + kpi('Out', c2.Out, 'Below their price 6 months ago: the rule holds none.') +
+          '<div class="scroll" style="grid-column:1/-1"><table><thead><tr><th class="l">After costs (chart line)</th><th>2005–23 a year</th><th>Sharpe</th><th>Worst drop</th><th>2024–26 (unseen) a year</th><th>Sharpe</th><th>Worst drop</th></tr></thead><tbody>' +
+          rr('B. Rule as tested (no cap, about ' + Math.round(T.gross * 100) + '% of capital in positions)', rec.tested) + rr('C. Same rule, scaled to the risk of holding the stocks', rec.same) + rr('Same rule, no leverage (total ≤ 100%)', rec.nolev) + rr('D. No trend: hold all 100 equally', rec.holdall) + '</tbody></table></div>';
+        $('ustWarn').innerHTML = '<b style="font:800 16px var(--display)">Read before acting.</b> Same rule as the 18-market trend; only the holdings changed. As tested it holds about ' + Math.round(T.gross * 100) + '% of capital in stocks (heavy margin) and fell up to ' + pc(rec.tested.dev.mdd, 0) + '. At the same risk as simply holding the stocks (line C) it earned ' + pc(rec.same.dev.ann) + ' a year before 2024 against ' + pc(rec.holdall.dev.ann) + ' for holding all (D), with a smaller worst drop (' + pc(rec.same.dev.mdd, 0) + ' vs ' + pc(rec.holdall.dev.mdd, 0) + '), but ' + pc(rec.same.hold.ann) + ' vs ' + pc(rec.holdall.hold.ann) + ' on the unseen years. All stock figures are inflated: today’s top 100 are the past winners. The 18-market version is the more trustworthy result. Not financial advice.';
         function draw() {
           var f = $('ustF').value, q = $('ustQ').value.trim().toLowerCase();
           var rows = T.rows.filter(function (x) { return (!f || x.sig === f) && (!q || x.s.toLowerCase().indexOf(q) >= 0 || x.n.toLowerCase().indexOf(q) >= 0); })
             .sort(function (a, b) { var u = a[sortK], v = b[sortK]; if (u == null) return 1; if (v == null) return -1; return (u > v ? 1 : u < v ? -1 : 0) * sortD; });
-          var H = [['pick', 'Pick'], ['rank', '#'], ['s', 'Stock'], ['sec', 'Sector'], ['px', 'Price'], ['r3', '3 months'], ['r6', '6 months'], ['r12', '12 months'], ['sig', 'Signal'], ['z', 'Strength'], ['agree', 'Agree'], ['days', 'Days trending'], ['size', 'Size']];
+          var H = [['pick', 'Pick'], ['rank', '#'], ['s', 'Stock'], ['sec', 'Sector'], ['px', 'Price'], ['r3', '3 months'], ['r6', '6 months'], ['r12', '12 months'], ['sig', 'Signal'], ['z', 'Strength'], ['agree', 'Agree'], ['days', 'Days trending'], ['w', 'Rule weight']];
           $('ustTab').innerHTML = '<thead><tr>' + H.map(function (h) { return '<th' + (h[0] === 's' || h[0] === 'sec' ? ' class="l"' : '') + ' data-k="' + h[0] + '" style="cursor:' + (h[0] === 'pick' ? 'default' : 'pointer') + '">' + h[1] + (sortK === h[0] ? (sortD > 0 ? ' ▲' : ' ▼') : '') + '</th>'; }).join('') + '</tr></thead><tbody>' +
             rows.map(function (x) {
-              var chip = x.sig === 'Hold' ? '<span class="chip up">Hold</span>' : x.sig === 'Short' ? '<span class="chip dn">Short</span>' : '<span class="chip">Weak</span>';
+              var chip = x.sig === 'Hold' ? '<span class="chip up">Hold</span>' : '<span class="chip">Out</span>';
               var p3 = function (v) { return v == null ? '–' : '<span class="' + c(v) + '">' + pc(v) + '</span>'; };
               return '<tr><td><input type="checkbox" data-s="' + esc(x.s) + '"' + (PICKS.indexOf(x.s) >= 0 ? ' checked' : '') + ' aria-label="Pick ' + esc(x.s) + '"></td><td class="n">' + x.rank + '</td><td class="l"><b>' + esc(x.s) + '</b> <span class="muted">' + esc(x.n) + '</span></td><td class="l muted">' + esc(x.sec) + '</td><td class="n">' + x.px.toLocaleString() + '</td>' +
-                '<td class="n">' + p3(x.r3) + '</td><td class="n">' + p3(x.r6) + '</td><td class="n">' + p3(x.r12) + '</td><td>' + chip + '</td><td class="n ' + c(x.z) + '">' + f2(x.z) + '</td><td class="n">' + x.agree + '/3</td><td class="n">' + x.days + '</td><td class="n">' + x.size.toFixed(2) + '</td></tr>';
+                '<td class="n">' + p3(x.r3) + '</td><td class="n">' + p3(x.r6) + '</td><td class="n">' + p3(x.r12) + '</td><td>' + chip + '</td><td class="n ' + c(x.z) + '">' + f2(x.z) + '</td><td class="n">' + x.agree + '/3</td><td class="n">' + x.days + '</td><td class="n">' + (x.sig === 'Hold' ? (x.w * 100).toFixed(1) + '%' : '0') + '</td></tr>';
             }).join('') + '</tbody>';
           Array.prototype.forEach.call($('ustTab').querySelectorAll('th'), function (th) { th.onclick = function () { var k = th.getAttribute('data-k'); if (k === 'pick') return; if (sortK === k) sortD = -sortD; else { sortK = k; sortD = (k === 'rank' || k === 's' || k === 'sec') ? 1 : -1; } draw(); }; });
           Array.prototype.forEach.call($('ustTab').querySelectorAll('input[type=checkbox]'), function (cb) { cb.onchange = function () { togglePick(cb.getAttribute('data-s'), cb.checked); }; });
         }
-        // ---------- my picks ----------
-        var PK = 'msPicks', AK = 'msAmount', PICKS = [], AMT = 10000;
-        try { PICKS = JSON.parse(localStorage.getItem(PK) || '[]'); AMT = +(localStorage.getItem(AK) || 10000) || 10000; } catch (x) {}
+        // ---------- my picks: the same rule ----------
+        var PK = 'msPicksR', SK = 'msSetR', PICKS = [], SET = { amt: 10000, mode: 'tested' };
+        try { PICKS = JSON.parse(localStorage.getItem(PK) || '[]'); var s0 = JSON.parse(localStorage.getItem(SK) || 'null'); if (s0) SET = s0; } catch (x) {}
         var BY = {}; T.rows.forEach(function (x) { BY[x.s] = x; });
         PICKS = PICKS.filter(function (s) { return BY[s]; });
-        function save() { try { localStorage.setItem(PK, JSON.stringify(PICKS)); localStorage.setItem(AK, String(AMT)); } catch (x) {} }
+        function save() { try { localStorage.setItem(PK, JSON.stringify(PICKS)); localStorage.setItem(SK, JSON.stringify(SET)); } catch (x) {} }
         function togglePick(s, on) { var i = PICKS.indexOf(s); if (on && i < 0) PICKS.push(s); if (!on && i >= 0) PICKS.splice(i, 1); save(); panel(); }
-        function weights(list) {    // risk-based (Size column), each capped at 10% once there are 10 or more names
-          var n = list.length; if (!n) return [];
-          var cap = n >= 10 ? 0.10 : 1, w = list.map(function (x) { return x.size; }), fixed = list.map(function () { return false; });
-          for (var it = 0; it < 20; it++) {
-            var free = 0, left = 1; w.forEach(function (v, i) { if (fixed[i]) left -= cap; else free += v; });
-            var over = false;
-            w = w.map(function (v, i) { if (fixed[i]) return cap; var x = v / free * left; if (x > cap + 1e-9) { fixed[i] = true; over = true; return cap; } return x; });
-            if (!over) break;
-          }
+        function weights(list) {
+          var w = list.map(function (x) { return x.sig === 'Hold' ? x.w : 0; });
+          if (SET.mode === 'same') w = w.map(function (v) { return v * T.k_same; });
+          var tot = w.reduce(function (a, b) { return a + b; }, 0);
+          if (SET.mode === 'nolev' && tot > 1) w = w.map(function (v) { return v / tot; });
           return w;
         }
-        function suggest() {
-          var per = {}, out = [];
-          T.rows.filter(function (x) { return x.sig === 'Hold' && x.agree === 3 && x.z >= 0.5 && x.days >= 20; })
-            .sort(function (a, b) { return b.z - a.z; })
-            .forEach(function (x) { if (out.length < 25 && (per[x.sec] || 0) < 3) { out.push(x.s); per[x.sec] = (per[x.sec] || 0) + 1; } });
-          PICKS = out; save(); panel(); draw();
-        }
         function panel() {
-          var list = PICKS.map(function (s) { return BY[s]; }), w = weights(list), n = list.length;
+          var list = PICKS.map(function (s) { return BY[s]; }), w = weights(list), tot = w.reduce(function (a, b) { return a + b; }, 0);
+          var holds = T.rows.filter(function (x) { return x.sig === 'Hold'; }), picked = list.filter(function (x) { return x.sig === 'Hold'; }).length;
+          var outs = list.filter(function (x) { return x.sig !== 'Hold'; }), maxW = w.length ? Math.max.apply(null, w) : 0;
           var sec = {}; list.forEach(function (x, i) { sec[x.sec] = (sec[x.sec] || 0) + w[i]; });
           var topSec = Object.keys(sec).sort(function (a, b) { return sec[b] - sec[a]; })[0];
-          var maxW = n ? Math.max.apply(null, w) : 0, bad = list.filter(function (x) { return x.sig !== 'Hold'; }), weakAgree = list.filter(function (x) { return x.sig === 'Hold' && x.agree < 3; }), fresh = list.filter(function (x) { return x.days < 20; });
           var chk = [];
-          if (n) {
-            chk.push(n >= 20 ? ['ok', '✓', n + ' stocks: well spread.'] : n >= 10 ? ['mid', '!', n + ' stocks: aim for 20 or more to spread single-stock risk.'] : ['bad', '✗', 'Only ' + n + ' stock' + (n > 1 ? 's' : '') + ': concentrated. One bad result can hit hard; aim for 20 or more.']);
-            chk.push(sec[topSec] <= 0.30 ? ['ok', '✓', 'Largest sector ' + topSec + ' ' + Math.round(sec[topSec] * 100) + '%: within 30%.'] : ['bad', '✗', topSec + ' is ' + Math.round(sec[topSec] * 100) + '% of the list. Keep any sector under 30%; these stocks fall together.']);
-            chk.push(maxW <= 0.10 + 1e-9 ? ['ok', '✓', 'Largest position ' + (maxW * 100).toFixed(1) + '%: within 10%.'] : ['bad', '✗', 'Largest position ' + (maxW * 100).toFixed(1) + '%. Add more stocks so no single one is over 10%.']);
-            chk.push(bad.length ? ['bad', '✗', bad.length + ' pick' + (bad.length > 1 ? 's are' : ' is') + ' not on Hold (' + bad.map(function (x) { return x.s + ' ' + x.sig; }).join(', ') + '). The rule says avoid these.'] : ['ok', '✓', 'Every pick is on Hold.']);
-            if (weakAgree.length) chk.push(['mid', '!', weakAgree.map(function (x) { return x.s; }).join(', ') + ': trends only partly agree (' + weakAgree.map(function (x) { return x.agree + '/3'; }).join(', ') + '). Weaker signal.']);
-            if (fresh.length) chk.push(['mid', '!', fresh.map(function (x) { return x.s; }).join(', ') + ': 6-month trend turned under 20 days ago and may flip back.']);
-            chk.push(['mid', 'i', 'This is a stock sleeve only. The robust result came from also holding other markets (bonds, gold, commodities, other regions).']);
+          if (list.length) {
+            chk.push(picked >= holds.length ? ['ok', '✓', 'You follow the rule: all ' + holds.length + ' stocks on Hold.'] : ['mid', '!', 'You hold ' + picked + ' of the ' + holds.length + ' stocks on Hold. The tested rule holds all of them; picking only some changes the result.']);
+            if (outs.length) chk.push(['bad', '✗', outs.map(function (x) { return x.s; }).join(', ') + (outs.length > 1 ? ' are' : ' is') + ' Out: the rule holds none (weight 0).']);
+            chk.push(tot > 1.0001 ? ['bad', '✗', 'Total ' + Math.round(tot * 100) + '% of capital: needs ' + Math.round((tot - 1) * 100) + '% borrowed (margin). Choose “No leverage” to stay at 100%.'] : ['ok', '✓', 'Total ' + Math.round(tot * 100) + '% invested, ' + Math.round((1 - tot) * 100) + '% in cash. No leverage.']);
+            if (tot > 0 && sec[topSec] / tot > 0.3) chk.push(['mid', '!', topSec + ' is ' + Math.round(sec[topSec] / tot * 100) + '% of the stock money. These stocks tend to fall together.']);
+            chk.push(['mid', 'i', 'Same rule as the 18-market trend, but on stocks it mainly cut crash losses; at the same risk it did not reliably beat simply holding. The 18-market plan above is the more trustworthy version.']);
           }
           var rows = list.map(function (x, i) {
-            var amt = AMT * w[i], sh = Math.floor(amt / x.px);
-            var chip = x.sig === 'Hold' ? '<span class="chip up">Hold</span>' : x.sig === 'Short' ? '<span class="chip dn">Short</span>' : '<span class="chip">Weak</span>';
-            return '<tr><td class="l"><b>' + esc(x.s) + '</b></td><td class="l muted">' + esc(x.sec.replace('Information Technology', 'Tech').replace('Communication Services', 'Comms').replace('Consumer Discretionary', 'Cons. disc.').replace('Consumer Staples', 'Staples')) + '</td><td>' + chip + '</td><td class="n">' + (w[i] * 100).toFixed(1) + '%</td><td class="n">' + Math.round(amt).toLocaleString() + '</td><td class="n">' + sh + '</td><td><button class="x" data-s="' + esc(x.s) + '" aria-label="Remove ' + esc(x.s) + '">×</button></td></tr>';
+            var amt = SET.amt * w[i], sh = Math.floor(amt / x.px);
+            return '<tr><td class="l"><b>' + esc(x.s) + '</b></td><td class="l muted">' + esc(x.sec.replace('Information Technology', 'Tech').replace('Communication Services', 'Comms').replace('Consumer Discretionary', 'Cons. disc.').replace('Consumer Staples', 'Staples')) + '</td><td>' + (x.sig === 'Hold' ? '<span class="chip up">Hold</span>' : '<span class="chip">Out</span>') + '</td><td class="n">' + (w[i] * 100).toFixed(1) + '%</td><td class="n">' + Math.round(amt).toLocaleString() + '</td><td class="n">' + sh + '</td><td><button class="x" data-s="' + esc(x.s) + '" aria-label="Remove ' + esc(x.s) + '">×</button></td></tr>';
           }).join('');
-          $('ustPanel').innerHTML = '<h3>My picks</h3>' +
-            '<div class="row"><label style="display:grid;gap:4px;font:600 11.5px var(--mono);color:var(--muted);text-transform:uppercase">Amount to invest (US$)<input id="ustAmt" type="number" min="0" step="1000" value="' + AMT + '"></label>' +
-            '<button class="pri" id="ustSug" title="Hold, 3/3 agree, strength 0.5+, 20+ days, at most 3 per sector, strongest 25">Suggest a list</button><button id="ustClr">Clear</button></div>' +
-            (n ? '<div class="scroll"><table><thead><tr><th class="l">Stock</th><th class="l">Sector</th><th>Signal</th><th>Weight</th><th>US$</th><th>Shares</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div><ul class="chk">' + chk.map(function (c) { return '<li class="' + c[0] + '" data-i="' + c[1] + '">' + c[2] + '</li>'; }).join('') + '</ul>'
-               : '<p class="muted" style="margin:0;font-size:13px">Empty. Tick <b>Pick</b> beside any stock in the table, or press <b>Suggest a list</b>. Each pick shows its sector, signal, recommended weight, amount and number of shares, with checks on how well the list is spread.</p>') +
-            '<p class="muted" style="margin:0;font-size:11.5px">Weight = risk-based size (calmer stocks get more), each capped at 10% once you have 10 or more. Shares use the last close. Research only, not financial advice.</p>';
-          $('ustAmt').onchange = function () { AMT = Math.max(0, +this.value || 0); save(); panel(); };
-          $('ustSug').onclick = suggest;
+          var sel = '<select id="ustMode" style="font:500 13px var(--body);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)">' +
+            [['tested', 'As tested (B, ~' + Math.round(T.gross * 100) + '% of capital)'], ['same', 'Same risk as holding (C)'], ['nolev', 'No leverage (≤ 100%)']].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === SET.mode ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>';
+          $('ustPanel').innerHTML = '<h3>My stock plan (original trend rule)</h3>' +
+            '<div class="row"><label style="display:grid;gap:4px;font:600 11.5px var(--mono);color:var(--muted);text-transform:uppercase">Capital (US$)<input id="ustAmt" type="number" min="0" step="1000" value="' + SET.amt + '"></label>' +
+            '<label style="display:grid;gap:4px;font:600 11.5px var(--mono);color:var(--muted);text-transform:uppercase">Version' + sel + '</label></div>' +
+            '<div class="row"><button class="pri" id="ustSug">Follow the rule (pick all Holds)</button><button id="ustClr">Clear</button></div>' +
+            (list.length ? '<div class="scroll"><table><thead><tr><th class="l">Stock</th><th class="l">Sector</th><th>Signal</th><th>Weight</th><th>US$</th><th>Shares</th><th></th></tr></thead><tbody>' + rows + '</tbody><tfoot><tr><td class="l"><b>Total</b></td><td></td><td></td><td class="n"><b>' + (tot * 100).toFixed(0) + '%</b></td><td class="n"><b>' + Math.round(SET.amt * tot).toLocaleString() + '</b></td><td></td><td></td></tr></tfoot></table></div><ul class="chk">' + chk.map(function (c3) { return '<li class="' + c3[0] + '" data-i="' + c3[1] + '">' + c3[2] + '</li>'; }).join('') + '</ul>'
+              : '<p class="muted" style="margin:0;font-size:13px">Empty. Press <b>Follow the rule</b> to take every stock on Hold with the rule’s weights, or tick <b>Pick</b> beside stocks. Out stocks always get 0.</p>') +
+            '<p class="muted" style="margin:0;font-size:11.5px">Weight = 15% ÷ volatility ÷ √' + T.nlive + ' (as tested, no cap); “Same risk” multiplies by ' + T.k_same.toFixed(2) + '; “No leverage” scales the total to 100%. Shares use the last close. Research only, not financial advice.</p>';
+          $('ustAmt').onchange = function () { SET.amt = Math.max(0, +this.value || 0); save(); panel(); };
+          $('ustMode').onchange = function () { SET.mode = this.value; save(); panel(); };
+          $('ustSug').onclick = function () { PICKS = holds.map(function (x) { return x.s; }); save(); panel(); draw(); };
           $('ustClr').onclick = function () { PICKS = []; save(); panel(); draw(); };
-          Array.prototype.forEach.call($('ustPanel').querySelectorAll('button.x'), function (b) { b.onclick = function () { togglePick(b.getAttribute('data-s'), false); draw(); }; });
+          Array.prototype.forEach.call($('ustPanel').querySelectorAll('button.x'), function (b2) { b2.onclick = function () { togglePick(b2.getAttribute('data-s'), false); draw(); }; });
         }
+        $('ustF').innerHTML = '<option value="">All</option><option>Hold</option><option>Out</option>';
         $('ustF').onchange = draw; $('ustQ').oninput = draw; draw(); panel();
       })
       .catch(function (e) { $('ustSub').textContent = 'US stock signals not available right now (' + e.message + ').'; });

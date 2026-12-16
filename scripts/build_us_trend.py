@@ -1,12 +1,14 @@
-"""Trend signals for the top-100 US stocks, for the locked Method Search page.
+"""The original diversified trend rule applied to the top-100 US stocks, for the locked Method Search page.
 
-The same rule as the diversified trend-following portfolio: compare today's close with the close
-126 trading days (about 6 months) ago. Up -> Hold (long), down -> Short. A move smaller than a quarter
-of the stock's own 6-month volatility counts as Weak (no clear trend). Each stock also gets a risk-based
-size (30% / its 3-month volatility, so a calm stock gets a bigger position than a wild one), the 3- and
-12-month trends for agreement, and how long the current signal has lasted.
-It also scores the rule on these same 100 stocks over the last two years (survivorship-biased: today's
-top 100 are past winners).
+Rule (identical to the 18-market diversified trend, only the holdings change):
+  Hold a stock while its close is above the close 126 trading days (about 6 months) earlier, else hold none (Out).
+  Weight = 15% / the stock's 63-day volatility / sqrt(number of stocks with a year of prices), no cap.
+As tested this adds up to several times capital (leverage). The page also offers the same weights scaled to the
+risk of simply holding all the stocks, and a no-leverage version.
+
+Each stock also shows its 3- and 12-month moves, trend strength, agreement and how long the trend has lasted.
+The record (2005-2023 and 2024 onward, after costs) compares: the rule as tested, the rule scaled to the risk of
+holding all, the rule without leverage, and holding all equally. Survivorship-biased: today's top 100 are past winners.
 
 Written only encrypted (AES-256-GCM, PBKDF2-SHA256 key from METHOD_SEARCH_PASSWORD) to
 data/method_trend.enc.json. Without the password nothing is written.
@@ -19,7 +21,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "method_trend.enc.json"
 KDF_ITER = 310000
-L, VOLN, WEAK = 126, 63, 0.25
+L, VOLN, TGT, COST = 126, 63, 0.15, 2
 
 
 def encrypt(plain: bytes, password: str) -> dict:
@@ -34,8 +36,8 @@ def encrypt(plain: bytes, password: str) -> dict:
 
 def stats(r):
     r = r.dropna()
-    eq = (1 + r).cumprod()
-    yrs = len(r) / 252
+    if len(r) < 100: return None
+    eq = (1 + r).cumprod(); yrs = len(r) / 252
     return dict(ann=round(float(eq.iloc[-1] ** (1 / yrs) - 1), 4), sharpe=round(float(r.mean() / r.std() * math.sqrt(252)), 2),
                 mdd=round(float((eq / eq.cummax() - 1).min()), 4))
 
@@ -46,8 +48,8 @@ def build():
     yt = {s["s"]: s["s"].replace(".", "-") for s in U}
     px = None
     for attempt in range(3):
-        try:
-            px = yf.download(list(yt.values()), period="3y", auto_adjust=True, progress=False, threads=False)  # threads hit a yfinance cache lock and dropped tickers["Close"]
+        try:   # threads hit a yfinance cache lock and dropped tickers
+            px = yf.download(list(yt.values()), start="2003-01-01", auto_adjust=True, progress=False, threads=False)["Close"]
             if px is not None and px.shape[1] >= 80: break
         except Exception as e:
             print("download failed:", e)
@@ -55,58 +57,53 @@ def build():
     if px is None or px.empty:
         raise SystemExit("no prices")
     px = px.dropna(how="all")
+    R = px.pct_change()
+    live = px.notna() & px.shift(252).notna()
+    n = live.sum(axis=1).replace(0, np.nan)
+    vol = R.rolling(VOLN).std() * math.sqrt(252)
+    sig = (px / px.shift(L) - 1 > 0).astype(float)
+
+    def run(W):
+        W = W.where(live, 0).fillna(0)
+        return (W.shift(1) * R.fillna(0)).sum(axis=1) - (W.diff().abs().shift(1) * COST / 1e4).sum(axis=1), W
+    r_test, Wt = run((sig * TGT / vol).div(np.sqrt(n), axis=0).clip(0, 1))
+    r_hold, _ = run(live.astype(float).div(n, axis=0))
+    g = Wt.sum(axis=1)
+    r_nolev, _ = run(Wt.div(g.where(g > 1, 1), axis=0))
+    # scale that brings the rule to the risk of holding all, measured on 2005-2023 only (no look at the unseen years)
+    k = float(r_hold["2005":"2023"].std() / r_test["2005":"2023"].std())
+    r_same = r_test * k
+    rec = {lab: dict(dev=stats(rr["2005":"2023"]), hold=stats(rr["2024":]))
+           for lab, rr in (("tested", r_test), ("same", r_same), ("nolev", r_nolev), ("holdall", r_hold))}
+    nlive = int(live.iloc[-1].sum())
     rows = []
     for s in sorted(U, key=lambda x: x["rank"]):
         p = px.get(yt[s["s"]])
         if p is None: continue
         p = p.dropna()
         if len(p) < L + VOLN + 5: continue
-        lr = np.log(p)
-        r = lambda n: float(p.iloc[-1] / p.iloc[-1 - n] - 1)
-        vol = float(lr.diff().iloc[-VOLN:].std() * math.sqrt(252))
+        r = lambda m: float(p.iloc[-1] / p.iloc[-1 - m] - 1)
+        v = float(np.log(p).diff().iloc[-VOLN:].std() * math.sqrt(252))
         r126 = r(L)
-        z = math.log(1 + r126) / (vol * math.sqrt(L / 252))
-        sig = "Weak" if abs(z) < WEAK else ("Hold" if r126 > 0 else "Short")
-        # how long the 6-month sign has stayed the same
-        sgn = np.sign(p / p.shift(L) - 1).dropna()
-        cur = sgn.iloc[-1]; days = 0
-        for v in sgn.iloc[::-1]:
-            if v != cur: break
+        z = math.log(1 + r126) / (v * math.sqrt(L / 252))
+        sg = np.sign(p / p.shift(L) - 1).dropna(); cur = sg.iloc[-1]; days = 0
+        for x in sg.iloc[::-1]:
+            if x != cur: break
             days += 1
         trs = [np.sign(r(63)), np.sign(r126), np.sign(r(252)) if len(p) > 253 else 0]
         rows.append(dict(s=s["s"], n=s["n"], sec=s.get("sec", ""), rank=s["rank"], px=round(float(p.iloc[-1]), 2), d=str(p.index[-1].date()),
                          r3=round(r(63), 4), r6=round(r126, 4), r12=round(r(252), 4) if len(p) > 253 else None,
-                         vol=round(vol, 3), z=round(z, 2), sig=sig, size=round(min(2.0, max(0.25, 0.30 / vol)), 2),
-                         agree=int(sum(1 for t in trs if t == np.sign(r126))), days=days))
-    # record of the rule on these stocks, last ~2 years (signals need 126 + 63 days of history first).
-    # Every version is fully invested with no leverage, so the three are directly comparable:
-    #   long-only: the Hold stocks, weighted by 1/volatility, summing to 100% (cash if there are none)
-    #   long-short: 100% long the Holds and 100% short the Shorts, each side weighted by 1/volatility
-    #   hold all: all stocks, equal weight
-    R = px.pct_change()
-    vol = R.rolling(VOLN).std() * math.sqrt(252)
-    zz = np.log(px / px.shift(L)) / (vol * math.sqrt(L / 252))
-    iv = 1 / vol
-    hold, short = (zz >= WEAK).astype(float) * iv, (zz <= -WEAK).astype(float) * iv
-    wl = hold.div(hold.sum(axis=1).replace(0, np.nan), axis=0).fillna(0)
-    ws = short.div(short.sum(axis=1).replace(0, np.nan), axis=0).fillna(0)
-    cost = 2 / 1e4
-    def run(W):
-        return (W.shift(1) * R.fillna(0)).sum(axis=1) - (W.diff().abs().shift(1) * cost).sum(axis=1)
-    start = px.index[L + VOLN + 5]
-    lo, ls = run(wl)[start:], run(wl - ws)[start:]
-    ew = R.mean(axis=1)[start:]
-    rec = dict(start=str(start.date()), end=str(px.index[-1].date()), ls=stats(ls), lo=stats(lo), ew=stats(ew))
-    n = {k: sum(1 for x in rows if x["sig"] == k) for k in ("Hold", "Short", "Weak")}
-    return dict(updated=time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), asof=max(x["d"] for x in rows), counts=n, rows=rows, record=rec)
+                         vol=round(v, 3), z=round(z, 2), sig="Hold" if r126 > 0 else "Out",
+                         w=round(TGT / v / math.sqrt(nlive), 4), agree=int(sum(1 for t in trs if t == np.sign(r126))), days=days))
+    cnt = {k2: sum(1 for x in rows if x["sig"] == k2) for k2 in ("Hold", "Out")}
+    return dict(updated=time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), asof=max(x["d"] for x in rows), counts=cnt, rows=rows,
+                record=rec, k_same=round(k, 4), nlive=nlive, gross=round(float(g["2024":].mean()), 2), target=TGT)
 
 
 if __name__ == "__main__":
     data = build()
-    print(f"{len(data['rows'])} stocks, as of {data['asof']}: {data['counts']}")
-    r = data["record"]; print("record", r["start"], "->", r["end"], "L/S", r["ls"], "long-only", r["lo"], "hold all", r["ew"])
-    if "--print" in sys.argv:
-        for x in data["rows"][:15]: print(f"  {x['s']:6s} {x['sig']:5s} 6m {x['r6']:+.1%} z {x['z']:+.2f} size {x['size']} agree {x['agree']}/3 for {x['days']}d")
+    print(f"{len(data['rows'])} stocks, as of {data['asof']}: {data['counts']}; same-risk scale {data['k_same']}; avg positions since 2024 {data['gross']:.0%}")
+    for k, v in data["record"].items(): print(" ", k, v)
     pw = os.environ.get("METHOD_SEARCH_PASSWORD", "")
     if not pw:
         print("METHOD_SEARCH_PASSWORD not set: encrypted trend file not written (nothing unencrypted is published)")
