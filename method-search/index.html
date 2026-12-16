@@ -232,6 +232,79 @@
     if ($('ptab')) renderPort();
     loadNews(pw);
     if ($('ustTab')) loadTrend(pw);
+    if ($('t18Tab')) loadTrend18(pw);
+  }
+  function loadTrend18(pw) {
+    fetch('../data/method_trend18.enc.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('not published yet'); return r.json(); })
+      .then(function (enc) { return unlock(enc, pw); })
+      .then(function (T) {
+        var rec = T.record, N = T.n, sortK = 'cls', sortD = 1;
+        var BY = {}; T.rows.forEach(function (x) { BY[x.id] = x; });
+        $('t18Sub').textContent = 'The portfolio rule from the chart above, applied to the latest closes (updated ' + T.updated + '). Hold a market while it is above its price 6 months ago, otherwise hold none; size each so it carries equal risk, capped at 25% of capital per market (the cap tested best on unseen data).';
+        var rr = function (lab, x) { return '<tr><td class="l">' + lab + '</td>' + ['dev', 'hold'].map(function (k) { var s = x[k]; return '<td class="n up">' + pc(s.ann) + '</td><td class="n">' + s.sharpe.toFixed(2) + '</td><td class="n dn">' + pc(s.mdd, 0) + '</td>'; }).join('') + '</tr>'; };
+        $('t18Rec').innerHTML = '<thead><tr><th class="l">After costs</th><th>2005–23 a year</th><th>Sharpe</th><th>Worst drop</th><th>2024–26 (unseen) a year</th><th>Sharpe</th><th>Worst drop</th></tr></thead><tbody>' +
+          rr('Trend, as tested in the chart (no cap)', rec.tested) + rr('<b>Trend with 25% cap per market (used here)</b>', rec.capped) + rr('Core: hold all 18 equally, no leverage', rec.core) + '</tbody>';
+        $('t18Warn').innerHTML = '<b style="font:800 16px var(--display)">The high return needs leverage.</b> At the 15% risk level the rule’s positions added up to about <b>' + Math.round(T.gross * 100) + '% of capital</b> on average since 2024, because calm markets such as bonds and currencies get large weights. That needs futures or margin. Without leverage (total capped at 100%), expect roughly the core’s return with better crash protection, not 20% a year. Trend also lags for years at a time (2012, 2014–15, 2018, 2023). Research, not financial advice.';
+        var PK = 'msPicks18', SK = 'msSet18', PICKS = [], SET = { amt: 10000, tgt: 0.15, cap: 0.25, nolev: false };
+        try { PICKS = JSON.parse(localStorage.getItem(PK) || '[]'); var s0 = JSON.parse(localStorage.getItem(SK) || 'null'); if (s0) SET = s0; } catch (x) {}
+        PICKS = PICKS.filter(function (s) { return BY[s]; });
+        function save() { try { localStorage.setItem(PK, JSON.stringify(PICKS)); localStorage.setItem(SK, JSON.stringify(SET)); } catch (x) {} }
+        function wOf(x) { return x.sig === 'Hold' ? Math.min(SET.cap, SET.tgt / x.vol / Math.sqrt(N)) : 0; }
+        function draw() {
+          var rows = T.rows.slice().sort(function (a, b) { var u = a[sortK], v = b[sortK]; return (u > v ? 1 : u < v ? -1 : 0) * sortD || (a.n > b.n ? 1 : -1); });
+          var H = [['pick', 'Pick'], ['n', 'Market'], ['cls', 'Class'], ['r3', '3 months'], ['r6', '6 months'], ['r12', '12 months'], ['sig', 'Signal'], ['z', 'Strength'], ['days', 'Days trending'], ['vol', 'Volatility'], ['w', 'Rule weight']];
+          $('t18Tab').innerHTML = '<thead><tr>' + H.map(function (h) { return '<th' + (h[0] === 'n' || h[0] === 'cls' ? ' class="l"' : '') + ' data-k="' + h[0] + '" style="cursor:' + (h[0] === 'pick' ? 'default' : 'pointer') + '">' + h[1] + (sortK === h[0] ? (sortD > 0 ? ' ▲' : ' ▼') : '') + '</th>'; }).join('') + '</tr></thead><tbody>' +
+            rows.map(function (x) {
+              var p3 = function (v) { return '<span class="' + c(v) + '">' + pc(v) + '</span>'; };
+              return '<tr><td><input type="checkbox" data-s="' + x.id + '"' + (PICKS.indexOf(x.id) >= 0 ? ' checked' : '') + ' aria-label="Pick ' + esc(x.n) + '"></td><td class="l"><b>' + esc(x.n) + '</b><br><span class="muted" style="font-size:11.5px">' + esc(x.how) + '</span></td><td class="l muted">' + esc(x.cls) + '</td>' +
+                '<td class="n">' + p3(x.r3) + '</td><td class="n">' + p3(x.r6) + '</td><td class="n">' + p3(x.r12) + '</td><td>' + (x.sig === 'Hold' ? '<span class="chip up">Hold</span>' : '<span class="chip">Out</span>') + '</td>' +
+                '<td class="n ' + c(x.z) + '">' + f2(x.z) + '</td><td class="n">' + x.days + '</td><td class="n">' + (x.vol * 100).toFixed(0) + '%</td><td class="n">' + (x.sig === 'Hold' ? (Math.min(T.cap, x.w_raw) * 100).toFixed(1) + '%' : '0') + '</td></tr>';
+            }).join('') + '</tbody>';
+          T.rows.forEach(function (x) { x.w = x.sig === 'Hold' ? Math.min(T.cap, x.w_raw) : 0; });
+          Array.prototype.forEach.call($('t18Tab').querySelectorAll('th'), function (th) { th.onclick = function () { var k = th.getAttribute('data-k'); if (k === 'pick') return; if (sortK === k) sortD = -sortD; else { sortK = k; sortD = (k === 'n' || k === 'cls') ? 1 : -1; } draw(); }; });
+          Array.prototype.forEach.call($('t18Tab').querySelectorAll('input[type=checkbox]'), function (cb) { cb.onchange = function () { var s = cb.getAttribute('data-s'), i = PICKS.indexOf(s); if (cb.checked && i < 0) PICKS.push(s); if (!cb.checked && i >= 0) PICKS.splice(i, 1); save(); panel(); }; });
+        }
+        function panel() {
+          var list = PICKS.map(function (s) { return BY[s]; }), w = list.map(wOf), tot = w.reduce(function (a, b) { return a + b; }, 0);
+          var scale = SET.nolev && tot > 1 ? 1 / tot : 1; w = w.map(function (v) { return v * scale; }); tot *= scale;
+          var cls = {}; list.forEach(function (x, i) { if (w[i] > 0) cls[x.cls] = 1; });
+          var outs = list.filter(function (x) { return x.sig !== 'Hold'; }), maxW = w.length ? Math.max.apply(null, w) : 0;
+          var holdsAll = T.rows.filter(function (x) { return x.sig === 'Hold'; }).length, picked = list.filter(function (x) { return x.sig === 'Hold'; }).length;
+          var chk = [];
+          if (list.length) {
+            chk.push(picked >= holdsAll ? ['ok', '✓', 'You follow every market the rule holds (' + holdsAll + ').'] : ['mid', '!', 'You hold ' + picked + ' of the ' + holdsAll + ' markets the rule holds. The tested result needs all of them; skipping some makes the result depend on your picks.']);
+            chk.push(Object.keys(cls).length >= 3 ? ['ok', '✓', Object.keys(cls).length + ' asset classes: ' + Object.keys(cls).join(', ') + '.'] : ['mid', '!', 'Only ' + Object.keys(cls).length + ' asset class' + (Object.keys(cls).length === 1 ? '' : 'es') + ' held right now. Normal after a broad sell-off; the rule waits for new uptrends.']);
+            if (outs.length) chk.push(['bad', '✗', outs.map(function (x) { return x.n; }).join(', ') + (outs.length > 1 ? ' are' : ' is') + ' Out: the rule holds none (weight 0) until it is back above its price 6 months ago.']);
+            chk.push(tot > 1.0001 ? ['bad', '✗', 'Total ' + Math.round(tot * 100) + '% of capital: needs ' + Math.round((tot - 1) * 100) + '% borrowed (futures or margin). Tick “No leverage” to scale down to 100%.'] : ['ok', '✓', 'Total ' + Math.round(tot * 100) + '% invested, ' + Math.round((1 - tot) * 100) + '% in cash. No leverage needed.']);
+            chk.push(maxW <= 0.25 + 1e-9 ? ['ok', '✓', 'Largest position ' + (maxW * 100).toFixed(1) + '%: within 25%.'] : ['bad', '✗', 'Largest position ' + (maxW * 100).toFixed(1) + '%: over 25%. Concentrated in one market.']);
+            chk.push(['mid', 'i', 'Check it weekly: switch a market in or out only when its 6-month trend flips. Expect drops of 20–35% at the 15% risk level, and years of lagging buy-and-hold.']);
+          }
+          var rows = list.map(function (x, i) {
+            return '<tr><td class="l"><b>' + esc(x.n) + '</b><br><span class="muted" style="font-size:11px">' + esc(x.how) + '</span></td><td>' + (x.sig === 'Hold' ? '<span class="chip up">Hold</span>' : '<span class="chip">Out</span>') + '</td><td class="n">' + (w[i] * 100).toFixed(1) + '%</td><td class="n">' + Math.round(SET.amt * w[i]).toLocaleString() + '</td><td><button class="x" data-s="' + x.id + '" aria-label="Remove ' + esc(x.n) + '">×</button></td></tr>';
+          }).join('');
+          var sel = function (id, opts, v) { return '<select id="' + id + '" style="font:500 13px var(--body);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] == v ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>'; };
+          var lab = function (t, inner) { return '<label style="display:grid;gap:4px;font:600 11.5px var(--mono);color:var(--muted);text-transform:uppercase">' + t + inner + '</label>'; };
+          $('t18Panel').innerHTML = '<h3>My trend plan</h3>' +
+            '<div class="row">' + lab('Capital (US$)', '<input id="t18Amt" type="number" min="0" step="1000" value="' + SET.amt + '">') +
+            lab('Risk level', sel('t18Tgt', [[0.10, '10% (calmer)'], [0.15, '15% (as tested)'], [0.20, '20% (higher)']], SET.tgt)) +
+            lab('Cap per market', sel('t18Cap', [[0.25, '25% (recommended)'], [1, 'None (chart version)']], SET.cap)) + '</div>' +
+            '<div class="row"><label style="font-size:13px"><input id="t18Nolev" type="checkbox"' + (SET.nolev ? ' checked' : '') + '> No leverage (scale total down to 100%)</label></div>' +
+            '<div class="row"><button class="pri" id="t18Sug">Follow the rule (pick all Holds)</button><button id="t18Clr">Clear</button></div>' +
+            (list.length ? '<div class="scroll"><table><thead><tr><th class="l">Market</th><th>Signal</th><th>Weight</th><th>US$</th><th></th></tr></thead><tbody>' + rows + '</tbody><tfoot><tr><td class="l"><b>Total</b></td><td></td><td class="n"><b>' + (tot * 100).toFixed(0) + '%</b></td><td class="n"><b>' + Math.round(SET.amt * tot).toLocaleString() + '</b></td><td></td></tr></tfoot></table></div><ul class="chk">' + chk.map(function (c3) { return '<li class="' + c3[0] + '" data-i="' + c3[1] + '">' + c3[2] + '</li>'; }).join('') + '</ul>'
+              : '<p class="muted" style="margin:0;font-size:13px">Empty. Tick <b>Pick</b> beside a market, or press <b>Follow the rule</b> to take every market on Hold. Each shows its weight, amount and how to hold it, with checks on leverage and spread.</p>') +
+            '<p class="muted" style="margin:0;font-size:11.5px">Weight = risk level ÷ volatility ÷ √18, capped per market; Out markets get 0. Research only, not financial advice.</p>';
+          $('t18Amt').onchange = function () { SET.amt = Math.max(0, +this.value || 0); save(); panel(); };
+          $('t18Tgt').onchange = function () { SET.tgt = +this.value; save(); panel(); };
+          $('t18Cap').onchange = function () { SET.cap = +this.value; save(); panel(); };
+          $('t18Nolev').onchange = function () { SET.nolev = this.checked; save(); panel(); };
+          $('t18Sug').onclick = function () { PICKS = T.rows.filter(function (x) { return x.sig === 'Hold'; }).map(function (x) { return x.id; }); save(); panel(); draw(); };
+          $('t18Clr').onclick = function () { PICKS = []; save(); panel(); draw(); };
+          Array.prototype.forEach.call($('t18Panel').querySelectorAll('button.x'), function (b) { b.onclick = function () { var i = PICKS.indexOf(b.getAttribute('data-s')); if (i >= 0) PICKS.splice(i, 1); save(); panel(); draw(); }; });
+        }
+        T.rows.forEach(function (x) { x.w = x.sig === 'Hold' ? Math.min(T.cap, x.w_raw) : 0; });
+        draw(); panel();
+      })
+      .catch(function (e) { $('t18Sub').textContent = '18-market trend signals not available right now (' + e.message + ').'; });
   }
   function loadTrend(pw) {
     fetch('../data/method_trend.enc.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('not published yet'); return r.json(); })

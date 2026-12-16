@@ -27,12 +27,16 @@ jobs:
       - run: python scripts/build_us_trend.py
         env:
           METHOD_SEARCH_PASSWORD: ${{ secrets.METHOD_SEARCH_PASSWORD }}   # published only in encrypted form
+      - run: python scripts/build_trend18.py || echo "::warning::18-market trend build failed; page keeps the last data"
+        env:
+          METHOD_SEARCH_PASSWORD: ${{ secrets.METHOD_SEARCH_PASSWORD }}
       - name: Commit if anything changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if [ ! -f data/method_trend.enc.json ]; then echo "No file."; exit 0; fi
           git add data/method_trend.enc.json
+          if [ -f data/method_trend18.enc.json ]; then git add data/method_trend18.enc.json; fi
           if git diff --cached --quiet; then echo "No change."; exit 0; fi
           git commit -m "Update US stock trend signals (encrypted)"
           for i in 1 2 3; do git pull --rebase && git push && break; sleep 10; done
