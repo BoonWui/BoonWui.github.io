@@ -53,6 +53,20 @@
   .who div { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; color: var(--ink-2); }
   .who b { display: block; color: var(--ink); font: 700 15px var(--display); margin-bottom: 2px; }
   sup { font-size: 10px; color: var(--muted); }
+  .sim { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; align-items: start; }
+  .sl { display: grid; gap: 12px; }
+  .sl label { display: grid; gap: 4px; font-size: 14px; color: var(--ink-2); }
+  .sl label span { display: flex; justify-content: space-between; font: 600 13px var(--mono); }
+  .sl input[type=range] { width: 100%; accent-color: var(--c4); }
+  .res { display: grid; gap: 8px; }
+  .res .big { font: 800 30px/1.1 var(--display); }
+  .lev { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+  .lev div { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
+  .lev h3 { margin: 0 0 6px; font: 700 16px var(--display); }
+  .lev ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+  .lev .q { font: 600 12.5px var(--mono); color: var(--muted); margin: 8px 0 0; }
+  .rk { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6px; font: 700 12.5px var(--mono); text-align: center; }
+  .rk1 { background: var(--c4); color: #fff; } .rk2 { background: color-mix(in srgb, var(--c4) 55%, transparent); color: #fff; }
 </style>
 <link rel="stylesheet" href="../assets/palm-neutral.css">
 </head>
@@ -93,6 +107,47 @@
     <div class="scroll"><table id="tMargin"></table></div>
   </section>
 
+  <div class="two">
+    <section class="card">
+      <h2>Profit growth: 2025 and 2026 so far</h2>
+      <p class="sub">Reported net profit, change on the year before. TM's underlying profit rose 10.4% in 2025 and 1.0% in 2026 so far.</p>
+      <div class="legend"><span><i style="background:var(--c3)"></i>Full year 2025</span><span><i style="background:var(--c4)"></i>Nine months 2026</span><span><i style="background:var(--dn)"></i>Fall</span></div>
+      <div class="chart" id="chGrow"></div>
+    </section>
+    <section class="card">
+      <h2>Net margin: 2024 → 2025</h2>
+      <p class="sub">Net profit per RM100 of revenue. The dot is 2025, the ring is 2024.</p>
+      <div class="chart" id="chMarg"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Where the growth comes from</h2>
+    <p class="sub">Revenue by business line, 2025 against 2024 (RM million). Blue bars grew, red bars shrank. CelcomDigi's and TM's 2024 split is worked back from the growth rates they reported. TIME and Axiata don't split revenue this way.</p>
+    <div class="two"><div class="chart" id="chSeg"></div><div class="scroll"><table id="tSeg"></table></div></div>
+  </section>
+
+  <div class="two">
+    <section class="card">
+      <h2>Monthly revenue per mobile user</h2>
+      <p class="sub">Consumer mobile service revenue ÷ mobile subscribers ÷ 12, 2025.</p>
+      <div class="chart" id="chArpu"></div>
+      <p class="note">Maxis earns about a third more per user than CelcomDigi: a larger share of its users are on postpaid (42% against 33%). CelcomDigi has nearly twice the users, which is why its revenue is still bigger.</p>
+    </section>
+    <section class="card">
+      <h2>Capex intensity: 2025 and 2026 guidance</h2>
+      <p class="sub">Capital spending as a share of revenue. Lower leaves more cash for dividends and debt repayment.</p>
+      <div class="legend"><span><i style="background:var(--c3)"></i>2024</span><span><i style="background:var(--c1)"></i>2025</span><span><i style="background:var(--c4)"></i>2026 guidance (midpoint)</span></div>
+      <div class="chart" id="chCapex"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Scorecard</h2>
+    <p class="sub">Rank 1 (best) to 5 on each measure, from the figures on this page. Overall is the average rank. A dash means the figure isn't published.</p>
+    <div class="scroll"><table id="tScore"></table></div>
+  </section>
+
   <section class="card">
     <h2>Full figures, 2024 and 2025</h2>
     <p class="sub">RM million. Choose a company. “Change” is 2025 against 2024. A dash means the company didn't publish that line in its results release.</p>
@@ -125,6 +180,37 @@
       <li><b>Axiata is a different kind of company.</b> Most of its revenue comes from outside Malaysia (Dialog in Sri Lanka, Robi in Bangladesh, Smart in Cambodia, plus the EDOTCO towers). It also owns about a third of CelcomDigi and a stake in XLSMART in Indonesia. A stronger ringgit cut its reported revenue 6.3%, and impairments plus XLSMART losses left only about RM3 of profit per RM100 of revenue.</li>
       <li><b>Capex is moving in opposite directions.</b> CelcomDigi cut capex 34% as its network integration nears completion (90% done). Maxis raised capex 46% to upgrade its network. TM spends the most relative to its size (16% of revenue) on fibre and data centres.</li>
       <li><b>2026 so far:</b> Maxis (+10.1%) and TIME (+13.5%) are growing profit fastest. CelcomDigi is up 5.2% and raised its EBIT guidance. TM and Axiata are down on a reported basis because of one-offs.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>How to lift profit: what-if simulator</h2>
+    <p class="sub">Pick a company and move the levers to see what 2025 net profit would have been. It assumes 24% tax on any extra operating profit and leaves interest unchanged. This is a sensitivity check, not a forecast.</p>
+    <div class="seg" id="simSeg"></div>
+    <div class="sim">
+      <div class="sl">
+        <label><span>Service revenue growth <b id="vRev">0%</b></span><input type="range" id="sRev" min="-5" max="10" step="0.5" value="0"></label>
+        <label><span>Operating cost change <b id="vOpex">0%</b></span><input type="range" id="sOpex" min="-10" max="10" step="0.5" value="0"></label>
+        <label><span>Depreciation change <b id="vDa">0%</b></span><input type="range" id="sDa" min="-20" max="20" step="1" value="0"></label>
+        <label><span>Prepaid users moved to postpaid <b id="vMig">0%</b></span><input type="range" id="sMig" min="0" max="20" step="1" value="0"></label>
+        <p class="note" id="simHint"></p>
+      </div>
+      <div class="res" id="simRes"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Ways to optimise the business</h2>
+    <p class="sub">The levers each company has, and what its own numbers say each is worth. RM figures use 2025 accounts and 24% tax.</p>
+    <div class="lev" id="lev"></div>
+    <h3 style="margin:18px 0 8px;font:700 16px var(--display)">Levers for the whole industry</h3>
+    <ul class="take">
+      <li><b>Share networks instead of building twice.</b> Towers, fibre and 5G can be shared (EDOTCO-style tower companies, the DNB single 5G network). Fewer parallel sites cut both capex and site rent. CelcomDigi's merger synergy target of RM700–800 million a year after 2027 comes mostly from this.</li>
+      <li><b>Sell more to the same customer (convergence).</b> A mobile and fibre bundle loses fewer customers and earns more per household. CelcomDigi's Home &amp; Fibre grew 40% and its postpaid account value 7.6% from bundles.</li>
+      <li><b>Move prepaid users to postpaid.</b> A postpaid user brings in about twice as much as a prepaid one (CelcomDigi: RM60 against RM29 a month).</li>
+      <li><b>Cut the cost to serve.</b> Digital apps and AI customer service mean fewer calls and smaller shops. Energy is a large and rising network cost, so efficient radios and solar at sites matter.</li>
+      <li><b>Grow enterprise and data centres.</b> This is where revenue grows fastest: TIME +6.1%, TM's ICT, cloud and digital +9.6%, CelcomDigi's enterprise solutions +24%, and Maxis's data-centre connectivity order book of US$310 million.</li>
+      <li><b>Spend capex carefully and reduce debt.</b> Once a network build ends, capex and depreciation fall and free cash flow rises, as at CelcomDigi in 2025. Lower debt then cuts interest costs.</li>
     </ul>
   </section>
 
@@ -307,6 +393,178 @@ $("#t9m").innerHTML = `<thead><tr><th>Company</th><th>Revenue</th><th>Change</th
 // debt and dividends
 $("#tDebt").innerHTML = `<thead><tr><th>Company</th><th>Net debt / EBITDA</th><th>2024</th><th>Dividend 2025</th></tr></thead><tbody>` +
   T.map(t => `<tr><td>${esc(t.name)}</td><td class="${t.y25.nde == null ? "na" : "n"}">${t.y25.nde == null ? "–" : t.y25.nde.toFixed(2) + "×"}</td><td class="${t.y24.nde == null ? "na" : "n"}">${t.y24.nde == null ? "–" : t.y24.nde.toFixed(2) + "×"}</td><td class="n">${t.y25.dps} sen</td></tr>`).join("") + `</tbody>`;
+// ---------- more charts ----------
+const short = n => n.replace("Telekom Malaysia", "TM");
+function hbars(el, rows, opt) {   // rows: [label, [values...]], values may be null
+  const W = 560, n = rows[0][1].length, bh = 15, gap = 3, rowH = n * (bh + gap) + 14, top = 6, left = 112, right = 54;
+  const H = top + rows.length * rowH + 22, lo = opt.min, hi = opt.max, x = v => left + (v - lo) / (hi - lo) * (W - left - right);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opt.aria}">`;
+  for (let v = lo; v <= hi + 1e-9; v += opt.step) s += `<line class="grid" x1="${x(v)}" x2="${x(v)}" y1="${top}" y2="${H - 20}"/><text class="ax" x="${x(v)}" y="${H - 5}" text-anchor="middle">${v}${opt.unit || ""}</text>`;
+  if (lo < 0) s += `<line x1="${x(0)}" x2="${x(0)}" y1="${top}" y2="${H - 20}" stroke="var(--ink-2)" stroke-width="1.2"/>`;
+  rows.forEach(([lbl, vals], i) => {
+    const y0 = top + i * rowH + 4;
+    s += `<text class="lb" x="${left - 8}" y="${y0 + n * (bh + gap) / 2 + 4}" text-anchor="end">${esc(lbl)}</text>`;
+    vals.forEach((v, j) => {
+      if (v == null) return;
+      const y = y0 + j * (bh + gap), a = x(Math.max(lo, Math.min(0, v))), b = x(Math.max(0, v)), col = v < 0 && opt.redNeg ? "var(--dn)" : opt.colors[j];
+      s += `<rect x="${Math.min(a, b)}" y="${y}" width="${Math.max(1, Math.abs(b - a))}" height="${bh}" rx="3" fill="${col}"${v < 0 && opt.redNeg && j === 0 ? ' opacity=".6"' : ""}><title>${esc(lbl)}: ${opt.fmt(v)}</title></rect>`;
+      s += `<text class="vl" x="${v < 0 ? Math.min(a, b) - 4 : b + 4}" y="${y + 11.5}" text-anchor="${v < 0 ? "end" : "start"}">${opt.fmt(v)}</text>`;
+    });
+  });
+  el.innerHTML = s + "</svg>";
+}
+hbars($("#chGrow"), T.map(t => [short(t.name), [pct(t.y25.pat, t.y24.pat), pct(t.m9.pat[0], t.m9.pat[1])]]),
+  { min: -70, max: 30, step: 10, unit: "%", colors: ["var(--c3)", "var(--c4)"], redNeg: true, fmt: pctTxt, aria: "Profit growth by company" });
+
+(function () {   // dumbbell of net margin
+  const W = 560, rowH = 40, top = 6, left = 112, right = 30, H = top + T.length * rowH + 22, max = 25, x = v => left + v / max * (W - left - right);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Net margin 2024 and 2025">`;
+  for (let v = 0; v <= max; v += 5) s += `<line class="grid" x1="${x(v)}" x2="${x(v)}" y1="${top}" y2="${H - 20}"/><text class="ax" x="${x(v)}" y="${H - 5}" text-anchor="middle">RM${v}</text>`;
+  T.forEach((t, i) => {
+    const y = top + i * rowH + 20, a = share(t.y24.pat, t.y24.rev), b = share(t.y25.pat, t.y25.rev), col = b >= a ? "var(--c4)" : "var(--dn)";
+    s += `<text class="lb" x="${left - 8}" y="${y + 4}" text-anchor="end">${esc(short(t.name))}</text>`;
+    s += `<line x1="${x(a)}" x2="${x(b)}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="3" opacity=".55"/>`;
+    s += `<circle cx="${x(a)}" cy="${y}" r="6" fill="var(--surface)" stroke="${col}" stroke-width="2"><title>${t.name} 2024: ${a.toFixed(1)}</title></circle>`;
+    s += `<circle cx="${x(b)}" cy="${y}" r="6.5" fill="${col}"><title>${t.name} 2025: ${b.toFixed(1)}</title></circle>`;
+    const right2 = Math.max(x(a), x(b)) + 10;
+    s += `<text class="vl" x="${right2}" y="${y + 4}">${a.toFixed(1)} → ${b.toFixed(1)}</text>`;
+  });
+  $("#chMarg").innerHTML = s + "</svg>";
+})();
+
+// revenue by business line. 2024 for CelcomDigi and TM worked back from reported growth.
+const SEG = [
+  ["Maxis", [["Postpaid", 3700, 3785], ["Prepaid", 2565, 2445], ["Home connectivity", 993, 1017], ["Enterprise mobile", 826, 841], ["Enterprise fixed & solns", 784, 824], ["Devices", 1668, 1723]]],
+  ["CelcomDigi", [["Postpaid", 4183, 4355], ["Prepaid", 4416, 4213], ["Home & Fibre", 184, 258], ["Enterprise & other", 2009, 2080], ["Devices", 1887, 2052]]],
+  ["TM", [["Internet (Unifi, fibre)", 4566, 4470], ["Data (business, wholesale)", 3484, 3700], ["Voice", 1989, 1870], ["ICT, cloud & digital", 1679, 1840]]]
+];
+(function () {
+  const rows = []; SEG.forEach(([co, ls]) => ls.forEach(([k, a, b]) => rows.push([co, k, a, b])));
+  const W = 560, bh = 16, rowH = 22, top = 6, left = 222, right = 56, grpGap = 26;
+  const H = top + rows.length * rowH + SEG.length * (grpGap + 20) + 22, lo = -10, hi = 45, x = v => left + (v - lo) / (hi - lo) * (W - left - right);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Revenue growth by business line">`;
+  for (let v = lo; v <= hi; v += 10) s += `<line class="grid" x1="${x(v)}" x2="${x(v)}" y1="${top}" y2="${H - 20}"/><text class="ax" x="${x(v)}" y="${H - 5}" text-anchor="middle">${v}%</text>`;
+  s += `<line x1="${x(0)}" x2="${x(0)}" y1="${top}" y2="${H - 20}" stroke="var(--ink-2)" stroke-width="1.2"/>`;
+  let y = top, last = "";
+  rows.forEach(([co, k, a, b]) => {
+    if (co !== last) { y += last ? grpGap - 4 : 0; s += `<text class="ax" x="0" y="${y + 12}" style="font-weight:700;fill:var(--ink)">${co.toUpperCase()}</text>`; y += 20; last = co; }
+    const g = pct(b, a), x0 = x(Math.min(0, g)), x1 = x(Math.max(0, g));
+    s += `<text class="lb" x="${left - 8}" y="${y + 12}" text-anchor="end" style="font-weight:500">${esc(k)}</text>`;
+    s += `<rect x="${x0}" y="${y}" width="${Math.max(1, x1 - x0)}" height="${bh}" rx="3" fill="${g >= 0 ? "var(--c4)" : "var(--dn)"}"><title>${co} ${k}: RM${f0(a)}m → RM${f0(b)}m</title></rect>`;
+    s += `<text class="vl" x="${g < 0 ? x(0) + 4 : x1 + 4}" y="${y + 12}" style="${g < 0 ? "fill:var(--dn)" : ""}">${pctTxt(g)}</text>`;
+    y += rowH;
+  });
+  $("#chSeg").innerHTML = s + "</svg>";
+  $("#tSeg").innerHTML = `<thead><tr><th>Business line</th><th>2024</th><th>2025</th><th>Change RM m</th></tr></thead><tbody>` +
+    SEG.map(([co, ls]) => `<tr class="grp"><td colspan="4">${co}</td></tr>` + ls.map(([k, a, b]) =>
+      `<tr><td>${esc(k)}</td><td class="n">${f0(a)}</td><td class="n">${f0(b)}</td><td class="${cls(b - a)}">${b - a > 0 ? "+" : ""}${f0(b - a)}</td></tr>`).join("")).join("") + `</tbody>`;
+})();
+
+// monthly revenue per mobile user (consumer mobile service revenue / mobile subs / 12)
+const ARPU = [["Maxis", 6230, 9.98, 4.15], ["CelcomDigi", 4355 + 4213, 6.09 + 12.28, 6.09]];
+(function () {
+  const W = 560, rowH = 62, top = 6, left = 112, right = 70, H = top + ARPU.length * rowH + 22, max = 60, x = v => left + v / max * (W - left - right);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly revenue per mobile user">`;
+  for (let v = 0; v <= max; v += 10) s += `<line class="grid" x1="${x(v)}" x2="${x(v)}" y1="${top}" y2="${H - 20}"/><text class="ax" x="${x(v)}" y="${H - 5}" text-anchor="middle">RM${v}</text>`;
+  ARPU.forEach(([n, rev, subs, post], i) => {
+    const v = rev / subs / 12, y = top + i * rowH + 8;
+    s += `<text class="lb" x="${left - 8}" y="${y + 18}" text-anchor="end">${n}</text>`;
+    s += `<rect x="${left}" y="${y}" width="${x(v) - left}" height="26" rx="3" fill="${i ? "var(--c3)" : "var(--c4)"}"></rect>`;
+    s += `<text class="vl" x="${x(v) + 6}" y="${y + 17}">RM${v.toFixed(1)}</text><text class="ax" x="${left}" y="${y + 40}">${subs.toFixed(1)}m mobile users · ${(post / subs * 100).toFixed(0)}% postpaid</text>`;
+  });
+  $("#chArpu").innerHTML = s + "</svg>";
+})();
+
+// capex intensity, with 2026 guidance midpoints (Maxis ~10%, CelcomDigi 12-13%, TM 16-18%)
+const GUIDE = { maxis: 10, cdb: 12.5, tm: 17 };
+hbars($("#chCapex"), T.filter(t => t.y25.capex != null).map(t => [short(t.name), [share(t.y24.capex, t.y24.rev), share(t.y25.capex, t.y25.rev), GUIDE[t.id] ?? null]]),
+  { min: 0, max: 20, step: 5, unit: "%", colors: ["var(--c3)", "var(--c1)", "var(--c4)"], fmt: v => v.toFixed(1) + "%", aria: "Capex as a share of revenue" });
+
+// scorecard
+(function () {
+  const M = [
+    ["Revenue growth", t => pct(t.y25.rev, t.y24.rev), 1, pctTxt],
+    ["Net margin", t => share(t.y25.pat, t.y25.rev), 1, v => v.toFixed(1) + "%"],
+    ["Profit growth 2025", t => pct(t.y25.pat, t.y24.pat), 1, pctTxt],
+    ["Profit growth 2026 so far", t => pct(t.m9.pat[0], t.m9.pat[1]), 1, pctTxt],
+    ["EBITDA margin", t => share(t.y25.ebitda, t.y25.rev), 1, v => v.toFixed(1) + "%"],
+    ["Net debt / EBITDA (lower is better)", t => t.y25.nde, -1, v => v.toFixed(2) + "×"]
+  ];
+  const ranks = T.map(() => []);
+  const body = M.map(([lbl, fn, dir, fmt]) => {
+    const vals = T.map(fn), order = vals.map((v, i) => [v, i]).filter(p => p[0] != null).sort((a, b) => dir * (b[0] - a[0]));
+    const r = {}; order.forEach(([, i], k) => { r[i] = k + 1; ranks[i].push(k + 1); });
+    return `<tr><td>${lbl}</td>` + vals.map((v, i) => v == null ? `<td class="na">–</td>` : `<td class="n">${fmt(v)} <span class="rk ${r[i] === 1 ? "rk1" : r[i] === 2 ? "rk2" : ""}">${r[i]}</span></td>`).join("") + `</tr>`;
+  }).join("");
+  const avg = ranks.map(a => a.reduce((s, x) => s + x, 0) / a.length), ord = avg.map((v, i) => [v, i]).sort((a, b) => a[0] - b[0]), place = {};
+  ord.forEach(([, i], k) => place[i] = k + 1);
+  $("#tScore").innerHTML = `<thead><tr><th>Measure</th>${T.map(t => `<th>${esc(short(t.name))}</th>`).join("")}</tr></thead><tbody>${body}` +
+    `<tr class="grp"><td>Overall (average rank)</td>${avg.map((v, i) => `<td class="n">${v.toFixed(1)} <span class="rk ${place[i] === 1 ? "rk1" : place[i] === 2 ? "rk2" : ""}">#${place[i]}</span></td>`).join("")}</tr></tbody>`;
+})();
+
+// ---------- what-if simulator ----------
+const TAX = 0.24;
+const SIM = {   // prepaid users (m), monthly prepaid and postpaid revenue per user (RM) where known
+  maxis: { prepaid: 5.83, pre: 2445 / 5.83 / 12, post: 3785 / 4.15 / 12 },
+  cdb: { prepaid: 12.28, pre: 29, post: 60 }
+};
+let simId = "maxis";
+function sim() {
+  const t = T.find(x => x.id === simId), y = t.y25, r = +$("#sRev").value, o = +$("#sOpex").value, d = +$("#sDa").value, m = +$("#sMig").value;
+  $("#vRev").textContent = (r > 0 ? "+" : "") + r + "%"; $("#vOpex").textContent = (o > 0 ? "+" : "") + o + "%"; $("#vDa").textContent = (d > 0 ? "+" : "") + d + "%"; $("#vMig").textContent = m + "%";
+  const svc = y.svc ?? y.rev, opex = y.ebitda != null ? y.rev - y.ebitda : y.rev - y.ebit, da = y.ebitda != null && y.ebit != null ? y.ebitda - y.ebit : 0;
+  const S = SIM[simId], mig = S ? S.prepaid * m / 100 * (S.post - S.pre) * 12 : 0;   // RM m a year
+  const dRev = svc * r / 100 + mig, margin = y.ebitda != null ? y.ebitda / y.rev : 0.4;
+  const dOpexFromRev = dRev * (1 - margin) * 0.5;   // half of new revenue's normal cost is variable
+  const dOpex = opex * o / 100 + dOpexFromRev, dDa = da * d / 100;
+  const dEbit = dRev - dOpex - dDa, dPat = dEbit * (1 - TAX), np = y.pat + dPat;
+  $("#sDa").disabled = !(y.ebitda != null && y.ebit != null);
+  $("#sMig").disabled = !S;
+  $("#simHint").textContent = (S ? `Moving prepaid users to postpaid: each one brings about RM${(S.post - S.pre).toFixed(0)} more a month.` : "Prepaid-to-postpaid only applies to Maxis and CelcomDigi.") +
+    (y.ebitda == null || y.ebit == null ? " Depreciation isn't split out for this company, so that lever is off; operating costs include it where needed." : "");
+  const row = (k, v) => { v = Math.round(v) || 0; return `<tr><td>${k}</td><td class="${v ? cls(v) : "n"}">${v > 0 ? "+" : ""}${f0(v)}</td></tr>`; };
+  $("#simRes").innerHTML = `<span class="k" style="font:600 12px var(--mono);color:var(--muted);text-transform:uppercase">${esc(t.name)} net profit, 2025 what-if</span>
+    <span class="big">RM${f0(np)}m</span>
+    <span class="${np >= y.pat ? "up" : "down"}" style="font:600 15px var(--mono)">${pctTxt(pct(np, y.pat))} against actual RM${f0(y.pat)}m · net margin ${(np / (y.rev + dRev) * 100).toFixed(1)}%</span>
+    <table><tbody>${row("Extra revenue", dRev)}${row("Extra operating costs", -dOpex)}${row("Depreciation saved", -dDa)}${row("Extra operating profit", dEbit)}${row("Less tax (24%)", -dEbit * TAX)}${row("Extra net profit", dPat)}</tbody></table>
+    <p class="note" style="margin:0">Each 1% cut in operating costs is worth about RM${f0(opex * 0.01 * (1 - TAX))}m of net profit (${(opex * 0.01 * (1 - TAX) / y.pat * 100).toFixed(1)}%). Each 1% more service revenue is worth about RM${f0(svc * 0.01 * (1 - (1 - margin) * 0.5) * (1 - TAX))}m.</p>`;
+}
+$("#simSeg").innerHTML = T.map(t => `<button type="button" data-id="${t.id}" aria-pressed="${t.id === simId}">${esc(t.name)}</button>`).join("");
+$("#simSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; simId = b.dataset.id;
+  document.querySelectorAll("#simSeg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.id === simId)); ["sRev", "sOpex", "sDa", "sMig"].forEach(i => $("#" + i).value = 0); sim(); });
+["sRev", "sOpex", "sDa", "sMig"].forEach(i => $("#" + i).addEventListener("input", sim));
+sim();
+
+// ---------- levers per company, sized from their own accounts ----------
+const v1 = (t, x) => f0(x * (1 - TAX));
+$("#lev").innerHTML = [
+  ["Maxis", [
+    `<b>Move prepaid to postpaid:</b> postpaid grew 2.3% and prepaid fell 4.7%. A postpaid user brings about RM${(SIM.maxis.post - SIM.maxis.pre).toFixed(0)} more a month, so moving 5% of its 5.83 million prepaid users adds about RM${f0(5.83 * 0.05 * (SIM.maxis.post - SIM.maxis.pre) * 12)}m of revenue a year.`,
+    `<b>Grow home fibre and bundles:</b> it has only about 800,000 home connections against nearly 10 million mobile users, so there's room to sell fibre to its own mobile customers.`,
+    `<b>Hold costs:</b> operating costs fell 1.7% in 2025. Another 1% is worth about RM${v1(0, 63)}m of net profit.`,
+    `<b>Capex back to about 10% of revenue</b> after the 2025 network upgrade (9.3%), and keep paying down debt (1.97× EBITDA).`], "Biggest lever: postpaid and bundles"],
+  ["CelcomDigi", [
+    `<b>Finish the merger:</b> network integration is over 90% done and IT 80%. The RM700–800 million a year synergy target after 2027 is worth roughly RM530–610m of net profit, about a third of 2025's RM1,530m. Part of it is already in the 2025 numbers, so the upside still to come is smaller.`,
+    `<b>Lower depreciation:</b> as the network rebuild ends, depreciation keeps falling. Every 10% less depreciation adds about RM${v1(0, 280)}m.`,
+    `<b>Move prepaid to postpaid:</b> postpaid pays RM60 a month against RM29. Moving 5% of its 12.28 million prepaid users adds about RM${f0(12.28 * 0.05 * 31 * 12)}m of revenue a year.`,
+    `<b>Grow Home &amp; Fibre (+40%) and enterprise solutions (+24%)</b> to replace declining bulk SMS.`], "Biggest lever: merger synergies"],
+  ["Telekom Malaysia", [
+    `<b>Cost discipline:</b> operating costs rose to 85.9% of revenue (81.8% in 2024), partly from a voluntary separation scheme. Bringing them back to 2024's ratio would add about RM${f0(11870 * 0.041 * (1 - TAX))}m of net profit.`,
+    `<b>Fix enterprise:</b> TM One (business) revenue fell 4.2%. Wholesale grew 7.6% and ICT, cloud &amp; digital 9.6%.`,
+    `<b>Cross-sell Unifi Mobile</b> to its fibre customers to slow the fall in voice (−6%) and internet (−2.1%) revenue.`,
+    `<b>Capex:</b> guidance trimmed to 16–18% of revenue. It has the most room to borrow (0.37× EBITDA) if data centres need funding.`], "Biggest lever: costs and enterprise"],
+  ["TIME dotCom", [
+    `<b>Keep growing data centres and regional connectivity:</b> revenue +6.1% and third-quarter 2026 revenue +10%.`,
+    `<b>Protect the margin:</b> it keeps about RM24 of every RM100 as profit, so growth matters more than cost cutting.`,
+    `<b>Capital return:</b> its payout policy is now 50–75% of normalised profit, and it paid RM500 million in 2025 including a special dividend.`,
+    `<b>Watch leadership:</b> founder Afzal Abdul Rahim is stepping back from executive duties (November 2026).`], "Biggest lever: data-centre growth"],
+  ["Axiata", [
+    `<b>Sell or list assets:</b> EDOTCO (towers) and Linknet are earmarked for monetisation, which would cut debt further (2.46× EBITDA, holding company debt RM7.0 billion).`,
+    `<b>Make XLSMART pay:</b> Indonesian merger losses cut Axiata's profit, so integration savings there are the biggest swing factor.`,
+    `<b>Manage currencies:</b> revenue grew 2.2% in local currencies but fell 6.3% in ringgit. Less US dollar debt in frontier markets reduces the FX hit.`,
+    `<b>Stop impairments:</b> without the one-off impairments and disposals, 2025 profit would have been RM762 million instead of RM365 million.`], "Biggest lever: asset sales and XLSMART"]
+].map(([n, items, q]) => `<div><h3>${n}</h3><ul>${items.map(i => `<li>${i}</li>`).join("")}</ul><p class="q">${q}</p></div>`).join("");
+
 })();
 </script>
 </body>
