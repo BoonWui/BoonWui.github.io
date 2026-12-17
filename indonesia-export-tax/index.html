@@ -187,7 +187,7 @@
       <h2>This month (official)</h2>
       <div class="two">
         <div class="field"><label for="curMonth">Month</label><select id="curMonth"></select></div>
-        <div class="field"><label for="curRef">Reference price <span class="hint">US$/t</span></label><input id="curRef" type="text" inputmode="decimal" value="979"></div>
+        <div class="field"><label for="curRef">Reference price <span class="hint">US$/t</span></label><input id="curRef" type="text" inputmode="decimal" value="951.18"></div>
       </div>
 
       <h2 class="sep">Next month (estimate)</h2>
@@ -291,7 +291,7 @@
     { k: 'OLN ≤25kg', n: 'Packed RBD olein, up to 25 kg', levy: 7.25, duty: [0, 0, 0, 0, 0, 0, 31, 33, 48, 61, 74, 75, 74, 75, 76, 75, 81] }
   ];
   // Official reference prices (US$/t) as reported; CPO levy was 10% before March 2026.
-  var HIST = { '2026-01': 915.64, '2026-03': 938.87, '2026-04': 989.63, '2026-05': 1049.58, '2026-06': 1029.51, '2026-07': 1000.90, '2026-08': 996.52, '2026-09': 1007.51, '2026-10': 1042.15, '2026-11': 979 };
+  var HIST = { '2026-01': 915.64, '2026-03': 938.87, '2026-04': 989.63, '2026-05': 1049.58, '2026-06': 1029.51, '2026-07': 1000.90, '2026-08': 996.52, '2026-09': 1007.51, '2026-10': 1042.15, '2026-11': 979, '2026-12': 951.18 };
 
   function num(id) { var v = parseFloat(String($(id).value).replace(/,/g, '')); return isFinite(v) && v > 0 ? v : NaN; }
   function f(v, d) { return isFinite(v) ? v.toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }) : '–'; }
@@ -310,7 +310,7 @@
     for (var y = 2026; y <= 2027; y++) for (var m = 1; m <= 12; m++) { var ym = y + '-' + (m < 10 ? '0' : '') + m; out += '<option value="' + ym + '">' + MON[m - 1] + ' ' + y + '</option>'; }
     sel.innerHTML = out;
     var now = t.getFullYear() + '-' + (t.getMonth() < 9 ? '0' : '') + (t.getMonth() + 1);
-    sel.value = HIST[now] ? now : '2026-11';
+    sel.value = HIST[now] ? now : '2026-12';
   })();
 
   var mode = 'direct';
