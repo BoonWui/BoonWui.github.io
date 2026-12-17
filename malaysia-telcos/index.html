@@ -67,6 +67,13 @@
   .lev .q { font: 600 12.5px var(--mono); color: var(--muted); margin: 8px 0 0; }
   .rk { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6px; font: 700 12.5px var(--mono); text-align: center; }
   .rk1 { background: var(--c4); color: #fff; } .rk2 { background: color-mix(in srgb, var(--c4) 55%, transparent); color: #fff; }
+  .pies { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 14px; }
+  .pie { display: grid; gap: 4px; justify-items: center; text-align: center; }
+  .pie h3 { margin: 0; font: 700 15px var(--display); }
+  .pie svg { width: 100%; max-width: 210px; height: auto; }
+  .pie .tot { font: 700 15px var(--mono); fill: var(--ink); } .pie .tl { font: 500 10.5px var(--mono); fill: var(--muted); }
+  .pie .in { font: 700 12px var(--mono); }
+  .pie p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
   .mx td { text-align: center; font: 600 13px var(--mono); padding: 8px 6px; }
   .mx th { text-align: center; }
   .mx td:first-child, .mx th:first-child { text-align: right; color: var(--muted); }
@@ -122,6 +129,13 @@
       <p class="note" id="jawsNote"></p>
     </section>
   </div>
+
+  <section class="card">
+    <h2>Market share: total and by segment</h2>
+    <p class="sub">Share of 2025 revenue among the listed operators. U Mobile, Yes and Unifi Mobile's own split aren't published, so mobile shares are Maxis against CelcomDigi only. Device sales are left out of the segments.</p>
+    <div class="legend" id="lgPie"></div>
+    <div class="pies" id="pies"></div>
+  </section>
 
   <section class="card">
     <h2>Margins and spending</h2>
@@ -608,6 +622,36 @@ sim();
     const a = t.y25.rev / tot25 * 100, b = t.y25.pat / pat25 * 100;
     return `<b>${esc(short(t.name))}</b> ${a.toFixed(1)}% of revenue, ${b.toFixed(1)}% of profit`;
   }).join(" · ");
+})();
+
+// ---------- market share pies ----------
+(function () {
+  const C = { Maxis: "var(--c1)", CelcomDigi: "var(--c2)", TM: "var(--c3)", TIME: "var(--c4)" };
+  $("#lgPie").innerHTML = Object.entries(C).map(([k, c]) => `<span><i style="background:${c}"></i>${k}</span>`).join("");
+  const PIES = [
+    ["Total revenue", [["Maxis", 10635], ["CelcomDigi", 12958], ["TM", 11870], ["TIME", 1792.8]], "All revenue, domestic four"],
+    ["Postpaid", [["Maxis", 3785], ["CelcomDigi", 4355]], "Consumer postpaid mobile revenue"],
+    ["Prepaid", [["Maxis", 2445], ["CelcomDigi", 4213]], "Consumer prepaid mobile revenue"],
+    ["Home broadband", [["Maxis", 1017], ["CelcomDigi", 258], ["TM", 4470]], "Home fibre and wireless; TM = Unifi and fibre internet. TIME's home split isn't published"],
+    ["Business & other", [["Maxis", 1665], ["CelcomDigi", 2080], ["TM", 7410], ["TIME", 1792.8]], "Enterprise, wholesale, data, voice and ICT; TIME's whole revenue (mostly business, some home fibre)"]
+  ];
+  const arc = (cx, cy, r, ri, a0, a1) => {
+    const p = (a, rr) => [cx + rr * Math.sin(a), cy - rr * Math.cos(a)], big = a1 - a0 > Math.PI ? 1 : 0;
+    const [x0, y0] = p(a0, r), [x1, y1] = p(a1, r), [x2, y2] = p(a1, ri), [x3, y3] = p(a0, ri);
+    return `M${x0} ${y0}A${r} ${r} 0 ${big} 1 ${x1} ${y1}L${x2} ${y2}A${ri} ${ri} 0 ${big} 0 ${x3} ${y3}Z`;
+  };
+  $("#pies").innerHTML = PIES.map(([t, parts, note]) => {
+    const tot = parts.reduce((s, p) => s + p[1], 0); let a = 0, s = `<svg viewBox="0 0 200 200" role="img" aria-label="${t} market share">`;
+    parts.forEach(([k, v]) => {
+      const a1 = a + v / tot * 2 * Math.PI, mid = (a + a1) / 2, sh = v / tot * 100;
+      s += `<path d="${arc(100, 100, 92, 54, a, a1 - 0.004)}" fill="${C[k]}" stroke="var(--surface)" stroke-width="1.5"><title>${k}: ${sh.toFixed(1)}% (RM${f0(v)}m)</title></path>`;
+      if (sh >= 6) s += `<text class="in" x="${100 + 73 * Math.sin(mid)}" y="${100 - 73 * Math.cos(mid) + 4}" text-anchor="middle" fill="${k === "TM" ? "var(--ink)" : "#fff"}">${sh.toFixed(0)}%</text>`;
+      a = a1;
+    });
+    s += `<text class="tot" x="100" y="100" text-anchor="middle">RM${(tot / 1000).toFixed(1)}bn</text><text class="tl" x="100" y="116" text-anchor="middle">2025</text></svg>`;
+    const lead = parts.slice().sort((x, y) => y[1] - x[1])[0];
+    return `<div class="pie"><h3>${t}</h3>${s}<p><b>${lead[0]}</b> leads with ${(lead[1] / tot * 100).toFixed(0)}%. ${note}.</p></div>`;
+  }).join("");
 })();
 
 // ---------- jaws: revenue growth vs operating cost growth ----------
