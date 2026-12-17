@@ -67,6 +67,11 @@
   .lev .q { font: 600 12.5px var(--mono); color: var(--muted); margin: 8px 0 0; }
   .rk { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6px; font: 700 12.5px var(--mono); text-align: center; }
   .rk1 { background: var(--c4); color: #fff; } .rk2 { background: color-mix(in srgb, var(--c4) 55%, transparent); color: #fff; }
+  .mx td { text-align: center; font: 600 13px var(--mono); padding: 8px 6px; }
+  .mx th { text-align: center; }
+  .mx td:first-child, .mx th:first-child { text-align: right; color: var(--muted); }
+  .risk td { font-family: "Source Sans 3", system-ui, sans-serif; font-size: 14.5px; white-space: normal; text-align: left; vertical-align: top; line-height: 1.45; }
+  .risk td:first-child { white-space: nowrap; font-weight: 600; }
 </style>
 <link rel="stylesheet" href="../assets/palm-neutral.css">
 </head>
@@ -101,10 +106,34 @@
     </section>
   </div>
 
+  <div class="two">
+    <section class="card">
+      <h2>Share of the market: revenue against profit</h2>
+      <p class="sub">The domestic four, 2025. A company with a bigger share of profit than of revenue turns each ringgit into more profit than its rivals.</p>
+      <div class="legend" id="lgShare"></div>
+      <div class="chart" id="chShare"></div>
+      <p class="note" id="shareNote"></p>
+    </section>
+    <section class="card">
+      <h2>Costs against revenue: the “jaws”</h2>
+      <p class="sub">2025 growth in revenue and in operating costs. When revenue grows faster than costs (positive jaws), margins widen.</p>
+      <div class="legend"><span><i style="background:var(--c4)"></i>Revenue growth</span><span><i style="background:var(--c1)"></i>Operating cost growth</span></div>
+      <div class="chart" id="chJaws"></div>
+      <p class="note" id="jawsNote"></p>
+    </section>
+  </div>
+
   <section class="card">
     <h2>Margins and spending</h2>
     <p class="sub">All as a share of total revenue, so the companies compare on the same basis (Maxis quotes its EBITDA margin on service revenue instead: 48.6% in 2025).</p>
     <div class="scroll"><table id="tMargin"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Profit bridge: what moved net profit from 2024 to 2025</h2>
+    <p class="sub">RM million. Start at 2024 net profit, add what helped (blue) and take away what hurt (red). Choose a company. The scale doesn't start at zero, so the steps are easier to see.</p>
+    <div class="seg" id="brSeg"></div>
+    <div class="two"><div class="chart" id="chBridge"></div><div class="note" id="brNote"></div></div>
   </section>
 
   <div class="two">
@@ -171,6 +200,12 @@
   </div>
 
   <section class="card">
+    <h2>Where 2026 is heading: full-year pace</h2>
+    <p class="sub">If the fourth quarter of 2026 grows at the same rate as the first nine months, this is what the full year would look like. It's a simple pace check from reported figures, not a forecast; one-offs in TM's and Axiata's numbers make theirs less useful.</p>
+    <div class="two"><div class="chart" id="chPace"></div><div class="scroll"><table id="tPace"></table></div></div>
+  </section>
+
+  <section class="card">
     <h2>What the numbers say</h2>
     <ul class="take">
       <li><b>Revenue barely grows.</b> The three big domestic operators grew 1–2% in 2025 (Maxis +0.9%, TM +1.4%, CelcomDigi +2.2%). Malaysia's mobile market is full, prepaid users are moving to postpaid, and price competition is heavy. Prepaid revenue fell at both Maxis (−4.7%) and CelcomDigi (−4.6%).</li>
@@ -179,6 +214,8 @@
       <li><b>TM's profit fall is mostly accounting.</b> Reported 2025 profit fell 15%, because 2024 was lifted by RM377.5 million of tax credits. Underlying profit rose 10.4%. TM also has the least debt (net debt only 0.37× EBITDA) and paid its highest dividend since 2018 (31 sen).</li>
       <li><b>Axiata is a different kind of company.</b> Most of its revenue comes from outside Malaysia (Dialog in Sri Lanka, Robi in Bangladesh, Smart in Cambodia, plus the EDOTCO towers). It also owns about a third of CelcomDigi and a stake in XLSMART in Indonesia. A stronger ringgit cut its reported revenue 6.3%, and impairments plus XLSMART losses left only about RM3 of profit per RM100 of revenue.</li>
       <li><b>Capex is moving in opposite directions.</b> CelcomDigi cut capex 34% as its network integration nears completion (90% done). Maxis raised capex 46% to upgrade its network. TM spends the most relative to its size (16% of revenue) on fibre and data centres.</li>
+      <li><b>Maxis and TIME have positive jaws; TM and CelcomDigi don't.</b> Maxis grew revenue 0.9% while cutting operating costs 1.7%. CelcomDigi's operating costs rose faster than revenue, but lower depreciation more than made up for it, so its profit still grew.</li>
+      <li><b>TIME punches above its weight.</b> It has about 5% of the domestic four's revenue but about 8% of their profit.</li>
       <li><b>2026 so far:</b> Maxis (+10.1%) and TIME (+13.5%) are growing profit fastest. CelcomDigi is up 5.2% and raised its EBIT guidance. TM and Axiata are down on a reported basis because of one-offs.</li>
     </ul>
   </section>
@@ -200,6 +237,14 @@
   </section>
 
   <section class="card">
+    <h2>Sensitivity: revenue against costs</h2>
+    <p class="sub">Change in 2025 net profit for each mix of service revenue growth (rows) and operating cost change (columns), using the same rules as the simulator. Blue cells are gains, red cells are losses; the darker, the bigger.</p>
+    <div class="seg" id="mxSeg"></div>
+    <div class="scroll"><table class="mx" id="tMx"></table></div>
+    <p class="note" id="mxNote"></p>
+  </section>
+
+  <section class="card">
     <h2>Ways to optimise the business</h2>
     <p class="sub">The levers each company has, and what its own numbers say each is worth. RM figures use 2025 accounts and 24% tax.</p>
     <div class="lev" id="lev"></div>
@@ -212,6 +257,12 @@
       <li><b>Grow enterprise and data centres.</b> This is where revenue grows fastest: TIME +6.1%, TM's ICT, cloud and digital +9.6%, CelcomDigi's enterprise solutions +24%, and Maxis's data-centre connectivity order book of US$310 million.</li>
       <li><b>Spend capex carefully and reduce debt.</b> Once a network build ends, capex and depreciation fall and free cash flow rises, as at CelcomDigi in 2025. Lower debt then cuts interest costs.</li>
     </ul>
+  </section>
+
+  <section class="card">
+    <h2>Risks to watch</h2>
+    <p class="sub">What could knock each company's profit, and the number in its next results that shows whether it's happening.</p>
+    <div class="scroll"><table class="risk" id="tRisk"></table></div>
   </section>
 
   <section class="card note">
@@ -534,6 +585,150 @@ $("#simSeg").addEventListener("click", e => { const b = e.target.closest("button
   document.querySelectorAll("#simSeg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.id === simId)); ["sRev", "sOpex", "sDa", "sMig"].forEach(i => $("#" + i).value = 0); sim(); });
 ["sRev", "sOpex", "sDa", "sMig"].forEach(i => $("#" + i).addEventListener("input", sim));
 sim();
+
+// ---------- market share: revenue vs profit ----------
+(function () {
+  const cols = ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c4)"];
+  $("#lgShare").innerHTML = D.map((t, i) => `<span><i style="background:${cols[i]}"></i>${esc(short(t.name))}</span>`).join("");
+  const W = 560, left = 96, right = 8, bh = 34, H = 2 * 56 + 24, x = v => left + v / 100 * (W - left - right);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Share of domestic revenue and profit">`;
+  [["Revenue", "rev", tot25], ["Net profit", "pat", pat25]].forEach(([lbl, k, tot], r) => {
+    const y = 8 + r * 56; let acc = 0;
+    s += `<text class="lb" x="${left - 8}" y="${y + 22}" text-anchor="end">${lbl}</text>`;
+    D.forEach((t, i) => {
+      const v = t.y25[k] / tot * 100, x0 = x(acc), w = x(acc + v) - x0;
+      s += `<rect x="${x0}" y="${y}" width="${w}" height="${bh}" fill="${cols[i]}" stroke="var(--surface)" stroke-width="1.5"><title>${t.name}: ${v.toFixed(1)}% of ${lbl.toLowerCase()}</title></rect>`;
+      if (w > 26) s += `<text class="in" x="${x0 + w / 2}" y="${y + 21}" text-anchor="middle"${i === 2 ? ' style="fill:var(--ink)"' : ""}>${v.toFixed(0)}%</text>`;
+      acc += v;
+    });
+  });
+  for (let v = 0; v <= 100; v += 25) s += `<text class="ax" x="${x(v)}" y="${H - 4}" text-anchor="${v === 0 ? "start" : v === 100 ? "end" : "middle"}">${v}%</text>`;
+  $("#chShare").innerHTML = s + "</svg>";
+  $("#shareNote").innerHTML = D.map(t => {
+    const a = t.y25.rev / tot25 * 100, b = t.y25.pat / pat25 * 100;
+    return `<b>${esc(short(t.name))}</b> ${a.toFixed(1)}% of revenue, ${b.toFixed(1)}% of profit`;
+  }).join(" · ");
+})();
+
+// ---------- jaws: revenue growth vs operating cost growth ----------
+const opexOf = y => y.ebitda != null ? y.rev - y.ebitda : y.ebit != null ? y.rev - y.ebit : null;
+(function () {
+  const rows = T.map(t => [short(t.name), [pct(t.y25.rev, t.y24.rev), pct(opexOf(t.y25), opexOf(t.y24))]]);
+  hbars($("#chJaws"), rows, { min: -10, max: 10, step: 5, unit: "%", colors: ["var(--c4)", "var(--c1)"], fmt: pctTxt, aria: "Revenue growth against operating cost growth" });
+  $("#jawsNote").innerHTML = "Jaws (revenue growth minus cost growth): " + rows.map(([n, [a, b]]) => {
+    const j = a - b; return `<b>${esc(n)}</b> <span class="${j >= 0 ? "up" : "down"}">${j > 0 ? "+" : ""}${j.toFixed(1)} pts</span>`;
+  }).join(" · ") + ". TM's costs include depreciation because it doesn't publish EBITDA. Axiata's costs and revenue both fell with the stronger ringgit.";
+})();
+
+// ---------- profit bridge ----------
+function bridgeSteps(t) {
+  const a = t.y24, b = t.y25, st = [["Revenue", b.rev - a.rev]];
+  if (a.ebitda != null && b.ebitda != null) {
+    st.push(["Operating costs", -((b.rev - b.ebitda) - (a.rev - a.ebitda))]);
+    if (a.ebit != null && b.ebit != null) {
+      st.push(["Depreciation", -((b.ebitda - b.ebit) - (a.ebitda - a.ebit))]);
+      st.push(["Interest, tax & other", -((b.ebit - b.pat) - (a.ebit - a.pat))]);
+    } else st.push(["Deprec., interest & tax", -((b.ebitda - b.pat) - (a.ebitda - a.pat))]);
+  } else {
+    st.push(["Costs incl. depreciation", -((b.rev - b.ebit) - (a.rev - a.ebit))]);
+    st.push(["Interest, tax & other", -((b.ebit - b.pat) - (a.ebit - a.pat))]);
+  }
+  return st;
+}
+const BR_NOTE = {
+  maxis: "Revenue added only RM99m. Most of the gain came from lower operating costs, which fell RM108m even as revenue grew. Depreciation and interest, tax and other took a little back.",
+  cdb: "Operating costs rose about RM604m, more than the RM279m of extra revenue, so EBITDA fell. Depreciation fell about RM687m as the merger network rebuild wound down, which is what lifted profit.",
+  tm: "Revenue rose RM160m but costs including depreciation rose RM460m, so operating profit fell. The big step down in interest, tax and other is 2024's RM377.5m of tax credits not repeating.",
+  time: "Revenue added RM103m and about 69% of it reached EBITDA: a high share, because data and fibre cost little extra to sell once the network is built.",
+  axiata: "Revenue fell RM784m, mostly from the stronger ringgit, and costs fell with it. Higher depreciation and impairments (including the RM397m Linknet write-down) and XLSMART losses in interest, tax and other cut profit by more than half."
+};
+let brId = "maxis";
+function bridge() {
+  const t = T.find(x => x.id === brId), st = bridgeSteps(t), p0 = t.y24.pat, p1 = t.y25.pat;
+  let cum = p0; const pts = [p0, p1]; st.forEach(([, v]) => { cum += v; pts.push(cum); });
+  const span = Math.max(...pts) - Math.min(...pts), lo = Math.max(0, Math.min(...pts) - span * 0.6), hi = Math.max(...pts) + span * 0.25;
+  const W = 560, left = 200, right = 60, rowH = 34, n = st.length + 2, H = n * rowH + 28, x = v => left + (v - lo) / (hi - lo) * (W - left - right);
+  const nice = (hi - lo) / 4, mag = Math.pow(10, Math.floor(Math.log10(nice))), step = Math.ceil(nice / mag) * mag;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t.name)} profit bridge 2024 to 2025">`;
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) s += `<line class="grid" x1="${x(v)}" x2="${x(v)}" y1="4" y2="${H - 20}"/><text class="ax" x="${x(v)}" y="${H - 5}" text-anchor="middle">${f0(v)}</text>`;
+  const bar = (i, lbl, a, b, col, txt, bold) => {
+    const y = 6 + i * rowH, x0 = x(Math.min(a, b)), x1 = x(Math.max(a, b));
+    s += `<text class="lb" x="${left - 8}" y="${y + 17}" text-anchor="end" style="font-weight:${bold ? 700 : 500}">${esc(lbl)}</text>`;
+    s += `<rect x="${x0}" y="${y + 2}" width="${Math.max(2, x1 - x0)}" height="22" rx="3" fill="${col}"><title>${esc(lbl)}: ${txt}</title></rect>`;
+    s += `<text class="vl" x="${x1 + 5}" y="${y + 17}"${col === "var(--dn)" ? ' style="fill:var(--dn)"' : ""}>${txt}</text>`;
+  };
+  bar(0, "2024 net profit", lo, p0, "var(--c3)", f0(p0), true);
+  cum = p0;
+  st.forEach(([k, v], i) => {
+    bar(i + 1, k, cum, cum + v, v >= 0 ? "var(--c4)" : "var(--dn)", (v > 0 ? "+" : v < 0 ? "−" : "") + f0(Math.abs(v)));
+    if (i < st.length) s += `<line x1="${x(cum + v)}" x2="${x(cum + v)}" y1="${6 + (i + 1) * rowH + 24}" y2="${6 + (i + 2) * rowH + 2}" stroke="var(--muted)" stroke-dasharray="2 2"/>`;
+    cum += v;
+  });
+  bar(st.length + 1, "2025 net profit", lo, p1, "var(--c1)", `${f0(p1)} (${pctTxt(pct(p1, p0))})`, true);
+  $("#chBridge").innerHTML = s + "</svg>";
+  $("#brNote").innerHTML = `<p style="margin-top:0">${BR_NOTE[brId]}</p><p class="sub" style="margin:0">Costs: a rise shows as a red step (it reduces profit), a fall as a blue step. Scale starts at RM${f0(lo)}m.</p>`;
+  document.querySelectorAll("#brSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === brId));
+}
+$("#brSeg").innerHTML = T.map(t => `<button type="button" data-id="${t.id}">${esc(t.name)}</button>`).join("");
+$("#brSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { brId = b.dataset.id; bridge(); } });
+bridge();
+
+// ---------- 2026 full-year pace ----------
+(function () {
+  const P = T.map(t => {
+    const m = t.m9, k = t.y25.pat / m.pat[1], pat = m.pat[0] * k;
+    const rev = m.rev && m.rev[1] ? m.rev[0] * t.y25.rev / m.rev[1] : null;
+    return { t, pat, rev, g: pct(pat, t.y25.pat), gr: rev ? pct(rev, t.y25.rev) : null };
+  });
+  const W = 560, left = 112, right = 80, rowH = 44, H = 6 + P.length * rowH + 22, max = 2000, x = v => left + v / max * (W - left - right);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Net profit 2025 and 2026 pace">`;
+  for (let v = 0; v <= max; v += 500) s += `<line class="grid" x1="${x(v)}" x2="${x(v)}" y1="4" y2="${H - 20}"/><text class="ax" x="${x(v)}" y="${H - 5}" text-anchor="middle">${f0(v)}</text>`;
+  P.forEach((p, i) => {
+    const y = 6 + i * rowH;
+    s += `<text class="lb" x="${left - 8}" y="${y + 21}" text-anchor="end">${esc(short(p.t.name))}</text>`;
+    s += `<rect x="${left}" y="${y + 2}" width="${x(p.t.y25.pat) - left}" height="14" rx="3" fill="var(--c3)"><title>2025: RM${f0(p.t.y25.pat)}m</title></rect>`;
+    s += `<rect x="${left}" y="${y + 19}" width="${x(p.pat) - left}" height="14" rx="3" fill="${p.g >= 0 ? "var(--c4)" : "var(--dn)"}"><title>2026 pace: RM${f0(p.pat)}m</title></rect>`;
+    s += `<text class="vl" x="${Math.max(x(p.pat), x(p.t.y25.pat)) + 5}" y="${y + 23}"${p.g < 0 ? ' style="fill:var(--dn)"' : ""}>${f0(p.pat)} (${pctTxt(p.g)})</text>`;
+  });
+  $("#chPace").innerHTML = `<div class="legend"><span><i style="background:var(--c3)"></i>2025 net profit</span><span><i style="background:var(--c4)"></i>2026 at current pace</span></div>` + s + "</svg>";
+  $("#tPace").innerHTML = `<thead><tr><th>2026 pace, RM m</th><th>Revenue</th><th>Change</th><th>Net profit</th><th>Change</th></tr></thead><tbody>` +
+    P.map(p => `<tr><td>${esc(p.t.name)}</td><td class="${p.rev ? "n" : "na"}">${f0(p.rev)}</td><td class="${cls(p.gr)}">${pctTxt(p.gr)}</td><td class="n">${f0(p.pat)}</td><td class="${cls(p.g)}">${pctTxt(p.g)}</td></tr>`).join("") +
+    `</tbody>` ;
+})();
+
+// ---------- sensitivity matrix ----------
+function deltaPat(t, r, o) {
+  const y = t.y25, svc = y.svc ?? y.rev, opex = opexOf(y), margin = y.ebitda != null ? y.ebitda / y.rev : 0.4;
+  const dRev = svc * r / 100, dOpex = opex * o / 100 + dRev * (1 - margin) * 0.5;
+  return (dRev - dOpex) * (1 - TAX);
+}
+let mxId = "maxis";
+function matrix() {
+  const t = T.find(x => x.id === mxId), R = [4, 3, 2, 1, 0, -1, -2], O = [-4, -3, -2, -1, 0, 1, 2];
+  const cell = v => {
+    const p = v / t.y25.pat * 100, a = Math.min(1, Math.abs(p) / 25), base = p >= 0 ? "45,100,168" : "192,57,43";
+    const txt = Math.abs(p) < 0.05 ? "0.0%" : (p > 0 ? "+" : "") + p.toFixed(1) + "%";
+    return `<td style="background:rgba(${base},${(0.08 + a * 0.82).toFixed(2)});color:${a > 0.45 ? "#fff" : "var(--ink)"}" title="RM${f0(v)}m">${txt}</td>`;
+  };
+  $("#tMx").innerHTML = `<thead><tr><th>Revenue ↓ · Costs →</th>${O.map(o => `<th>${o > 0 ? "+" : ""}${o}%</th>`).join("")}</tr></thead><tbody>` +
+    R.map(r => `<tr><td>${r > 0 ? "+" : ""}${r}%</td>${O.map(o => r === 0 && o === 0 ? `<td style="border:2px solid var(--ink-2)">0</td>` : cell(deltaPat(t, r, o))).join("")}</tr>`).join("") + `</tbody>`;
+  const r1 = deltaPat(t, 1, 0), c1 = deltaPat(t, 0, -1), be = r1 / c1;
+  $("#mxNote").innerHTML = `For ${esc(t.name)}, 1% more service revenue is worth about RM${f0(r1)}m of net profit and a 1% cut in operating costs about RM${f0(c1)}m. A 1% fall in revenue would need a cost cut of about <b>${be.toFixed(1)}%</b> to make up. Operating costs are ${f1(opexOf(t.y25) / t.y25.rev * 100)}% of revenue${be > 1.1 ? ", so revenue is the stronger lever" : be < 0.9 ? ", so cost cuts are the stronger lever" : ", so the two levers are worth about the same"}.`;
+  document.querySelectorAll("#mxSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === mxId));
+}
+$("#mxSeg").innerHTML = T.map(t => `<button type="button" data-id="${t.id}">${esc(t.name)}</button>`).join("");
+$("#mxSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { mxId = b.dataset.id; matrix(); } });
+matrix();
+
+// ---------- risks ----------
+$("#tRisk").innerHTML = `<thead><tr><th>Company</th><th>Main risk</th><th>Number to watch</th></tr></thead><tbody>` + [
+  ["Maxis", "Pays out most of its profit (87.8%) while raising capex and carrying 1.97× debt, so a profit slip would squeeze the dividend. Prepaid revenue is shrinking (−4.7%).", "Postpaid net adds and prepaid revenue; capex against the ~10% of revenue guide"],
+  ["CelcomDigi", "Operating costs rose 8.8% against revenue +2.2%. Profit growth depends on depreciation falling and synergies arriving on time.", "Operating costs ÷ revenue; synergy progress against RM700–800m"],
+  ["Telekom Malaysia", "Costs rising faster than revenue, and business (TM One) revenue fell 4.2%. Fixed-line voice and internet are shrinking.", "Underlying EBIT margin; TM One and Unifi revenue"],
+  ["TIME dotCom", "Small and focused, so one large contract or data-centre delay matters. Founder stepping back from executive duties.", "Quarterly revenue growth (10% in 3Q2026); data-centre utilisation"],
+  ["Axiata", "Currency swings in Sri Lanka, Bangladesh and Cambodia, XLSMART losses, further impairments and holding-company debt.", "Normalised PATAMI; net debt ÷ EBITDA (2.46×); asset-sale proceeds"],
+  ["Whole industry", "Mobile market is full and price competition is heavy, so revenue growth stays low. Rising energy costs and spending on 5G.", "Service revenue growth; mobile price plans"]
+].map(([a, b, c]) => `<tr><td>${a}</td><td>${b}</td><td>${c}</td></tr>`).join("") + `</tbody>`;
 
 // ---------- levers per company, sized from their own accounts ----------
 const v1 = (t, x) => f0(x * (1 - TAX));
