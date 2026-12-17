@@ -65,7 +65,7 @@ const blocks = [];
 if (hasRev) blocks.push(sec("chRev", "Revenue and net profit", "RM billion, latest financial year of each company.", `<div class="legend"><span><i style="background:var(--c3)"></i>Revenue</span><span><i style="background:var(--c4)"></i>Net profit</span><span><i style="background:var(--dn)"></i>Loss</span></div>`));
 else blocks.push(sec("chRev", "Net profit", "RM billion, latest financial year against the year before.", `<div class="legend"><span><i style="background:var(--c3)"></i>Year before</span><span><i style="background:var(--c4)"></i>Latest year</span></div>`));
 if (hasRev) blocks.push(sec("chMarg", "Net margin: year before → latest", "Net profit per RM100 of revenue. The dot is the latest year, the ring the year before."));
-blocks.push(sec("chGrow", "Profit growth", "Change in net profit: latest full year, and the latest reported period against the same period a year earlier.", `<div class="legend"><span><i style="background:var(--c4)"></i>Latest full year</span><span><i style="background:var(--c1)"></i>Latest period</span><span><i style="background:var(--dn)"></i>Fall</span></div>`));
+blocks.push(sec("chGrow", "Profit growth", "Change in net profit: the last full year (grey) and the most recent reported period (blue), each against a year earlier. Throughout the page, blue is always the newest figure.", `<div class="legend"><span><i style="background:var(--c3)"></i>Last full year</span><span><i style="background:var(--c4)"></i>Most recent period</span><span><i style="background:var(--dn)"></i>Fall</span></div>`));
 if (hasRev) blocks.push(sec("chJaws", "Revenue growth against profit growth", "Latest full year. Profit growing faster than revenue means costs are under control or prices rose faster than costs.", `<div class="legend"><span><i style="background:var(--c3)"></i>Revenue growth</span><span><i style="background:var(--c4)"></i>Profit growth</span></div>`));
 P.metrics.filter(m => m.chart !== false).forEach(m => blocks.push(sec("m_" + m.key, m.title, m.sub)));
 if (P.priceSens) blocks.push(sec("chSens", P.priceSens.title, P.priceSens.sub));
@@ -112,7 +112,7 @@ if (hasRev) (function () {
 (function () {
   const rows = T.map(t => [t.short || t.name, [gFY(t), gLatest(t)]]), v = rows.flatMap(r => r[1]).filter(x => x != null);
   const nn = nice(Math.max(-100, Math.min(0, ...v)), Math.min(150, Math.max(10, ...v)), 6);
-  hbars($("#chGrow"), rows, { ...nn, unit: "%", colors: ["var(--c4)", "var(--c1)"], redNeg: true, fmt: pctTxt, nullTxt: "loss either year", aria: "Profit growth" });
+  hbars($("#chGrow"), rows, { ...nn, unit: "%", colors: ["var(--c3)", "var(--c4)"], redNeg: true, fmt: pctTxt, nullTxt: "loss either year", aria: "Profit growth" });
 })();
 if (hasRev) (function () {
   const rows = T.map(t => [t.short || t.name, [pct(t.rev[1], t.rev[0]), gFY(t)]]), v = rows.flatMap(r => r[1]).filter(x => x != null);
