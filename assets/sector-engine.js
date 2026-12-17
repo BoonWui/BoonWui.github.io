@@ -209,6 +209,39 @@ if (P.priceSens) (function () {
   $("#sPx").addEventListener("input", run); run();
 })();
 
+// ---------- profit tree ----------
+if (P.tree && hasRev) (function () {
+  const parts = t => { const pre = t.np[1] / (1 - TAX), costs = t.rev[1] - pre, v = costs * P.tree.var; return { pre, costs, v, f: costs - v }; };
+  const host = document.createElement("section"); host.className = "card";
+  host.innerHTML = `<h2>Profit tree: which lever is worth the most</h2><p class="sub">${P.tree.sub}</p><div class="seg" id="trSeg"></div>
+    <label class="slide"><span>Size of each move <b id="vTr">1%</b></span><input type="range" id="sTr" min="1" max="10" step="1" value="1"></label>
+    <div class="two"><div class="chart" id="chTree"></div><div class="note" id="trNote"></div></div>`;
+  $("#tables").before(host);
+  let id = T[0].id;
+  const run = () => {
+    const t = T.find(x => x.id === id), k = +$("#sTr").value / 100;
+    $("#vTr").textContent = (k * 100) + "%";
+    const c = parts(t), L = [["Selling price", t.rev[1] * k], ["Sales volume", (t.rev[1] - c.v) * k], [P.tree.varLbl, c.v * k], [P.tree.fixLbl, c.f * k]].map(([n, v]) => [n, v * (1 - TAX)]).sort((a, b) => b[1] - a[1]);
+    hbars($("#chTree"), L.map(([n, v]) => [n.split(" (")[0], [v]]), { ...nice(0, Math.max(...L.map(l => l[1])) * 1.15, 5), colors: ["var(--c4)"], fmt: v => "+RM" + f0(v) + "m", tick: v => f0(v), aria: "Profit tree" });
+    const base = t.np[1], top = L[0];
+    $("#trNote").innerHTML = `<p style="margin-top:0"><b>${esc(t.name)}</b>, latest year: revenue RM${f0(t.rev[1])}m, costs about RM${f0(c.costs)}m (about ${Math.round(P.tree.var * 100)}% of them rise with volume), net profit RM${f0(t.np[1])}m.</p><p>A ${k * 100}% move in <b>${esc(top[0].toLowerCase())}</b> is worth the most: about RM${f0(top[1])}m of net profit${base > 0 ? ` (+${(top[1] / base * 100).toFixed(0)}% on RM${f0(base)}m)` : ` (it lost RM${f0(-base)}m)`}.</p>` +
+      `<table><tbody>${L.map(([n, v]) => `<tr><td>${esc(n)}</td><td class="n up">+RM${f0(v)}m</td><td class="n">${base > 0 ? "+" + (v / base * 100).toFixed(1) + "%" : "–"}</td></tr>`).join("")}</tbody></table><p class="sub" style="margin:8px 0 0">${P.tree.note}</p>`;
+    document.querySelectorAll("#trSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === id));
+  };
+  $("#trSeg").innerHTML = T.map(t => `<button type="button" data-id="${t.id}">${esc(t.short || t.name)}</button>`).join("");
+  $("#trSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { id = b.dataset.id; run(); } });
+  $("#sTr").addEventListener("input", run); run();
+})();
+
+// ---------- inside-the-company playbook ----------
+if (P.playbook) (function () {
+  const B = P.playbook, host = document.createElement("section"); host.className = "card";
+  host.innerHTML = `<h2>From the inside: how management lifts profit</h2><p class="sub">Profit = price × volume × mix − costs, and the return depends on the capital used. These are the levers a management team in this industry actually pulls, and how it finds the right one.</p>
+    <div class="lev">${[["Grow revenue", B.revenue], ["Cut costs without losing revenue", B.cost], ["Use less capital", B.capital], ["How to find the right lever", B.find]].map(([h, items]) => `<div><h3>${h}</h3><ul>${items.map(i => `<li>${i}</li>`).join("")}</ul></div>`).join("")}</div>
+    <h3 style="margin:18px 0 8px;font:700 16px var(--display)">Traps to avoid</h3><ul class="take">${B.traps.map(i => `<li>${i}</li>`).join("")}</ul>`;
+  $("#tables").before(host);
+})();
+
 // ---------- extra tables ----------
 if (P.tables) $("#tables").innerHTML = P.tables.map(tb => `<section class="card"><h2>${tb.title}</h2><p class="sub">${tb.sub}</p><div class="scroll"><table class="${tb.wrap ? "risk" : ""}"><thead><tr>${tb.head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${tb.rows.map(r => `<tr>${r.map((c, i) => `<td class="${i && !tb.wrap ? (c === "–" ? "na" : "n") : ""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${tb.note ? `<p class="note">${tb.note}</p>` : ""}</section>`).join("");
 

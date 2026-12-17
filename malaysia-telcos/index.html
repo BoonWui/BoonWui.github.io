@@ -260,6 +260,44 @@
   </section>
 
   <section class="card">
+    <h2>Profit tree: which lever is worth the most</h2>
+    <p class="sub">Pick a company and a move size. Each bar is the extra 2025 net profit from improving one lever by that much, ranked from most to least valuable (24% tax, others unchanged).</p>
+    <div class="seg" id="trSeg"></div>
+    <label style="display:grid;gap:4px;max-width:520px;margin-bottom:12px"><span style="display:flex;justify-content:space-between;font:600 13px var(--mono);color:var(--ink-2)">Size of each move <b id="vTr">1%</b></span><input type="range" id="sTr" min="1" max="10" step="1" value="1" style="width:100%;accent-color:var(--c4)"></label>
+    <div class="two"><div class="chart" id="chTree"></div><div class="note" id="trNote"></div></div>
+  </section>
+
+  <section class="card">
+    <h2>From the inside: how management lifts profit</h2>
+    <p class="sub">Profit = price × volume × mix − costs, and the return depends on the capital used. These are the levers a telco management team actually pulls, and how it finds the right one.</p>
+    <div class="lev">
+      <div><h3>Grow revenue</h3><ul>
+        <li><b>Revenue per user, not just users:</b> move prepaid to postpaid, sell bigger data plans, and bundle mobile with home fibre.</li>
+        <li><b>Cut churn:</b> keeping a customer costs far less than winning one; bundles and contracts make customers stay.</li>
+        <li><b>Enterprise and data centres:</b> connectivity, cloud and managed services are where revenue grows fastest.</li>
+        <li><b>Price plans:</b> fewer, clearer plans with gentle price steps instead of deep promotions.</li></ul></div>
+      <div><h3>Cut costs without losing revenue</h3><ul>
+        <li><b>Share networks:</b> towers, fibre and 5G sites with rivals, as the CelcomDigi merger does.</li>
+        <li><b>Digital channels:</b> app sign-ups and AI customer service mean fewer calls and smaller shops.</li>
+        <li><b>Energy:</b> efficient radios, switching off idle capacity at night, solar at sites.</li></ul></div>
+      <div><h3>Use less capital</h3><ul>
+        <li><b>Capex intensity:</b> spend on where traffic and revenue grow, not even coverage everywhere.</li>
+        <li><b>Sell or lease towers and fibre</b> to infrastructure owners and rent them back.</li>
+        <li><b>Pay down debt</b> when a build ends and free cash flow rises.</li></ul></div>
+      <div><h3>How to find the right lever</h3><ul>
+        <li><b>Profit by customer group:</b> postpaid, prepaid, home, enterprise, each with its own revenue per user and cost to serve.</li>
+        <li><b>Track monthly:</b> revenue per user, churn, net adds, cost to serve, network use per site.</li>
+        <li><b>Return per site:</b> sites with low traffic are candidates for sharing or switching off.</li></ul></div>
+    </div>
+    <h3 style="margin:18px 0 8px;font:700 16px var(--display)">Traps to avoid</h3>
+    <ul class="take">
+      <li>Price wars that win users but cut revenue per user for the whole market.</li>
+      <li>Building network capacity ahead of demand that never comes.</li>
+      <li>Cutting customer service so far that churn rises.</li>
+    </ul>
+  </section>
+
+  <section class="card">
     <h2>Ways to optimise the business</h2>
     <p class="sub">The levers each company has, and what its own numbers say each is worth. RM figures use 2025 accounts and 24% tax.</p>
     <div class="lev" id="lev"></div>
@@ -774,6 +812,29 @@ $("#tRisk").innerHTML = `<thead><tr><th>Company</th><th>Main risk</th><th>Number
   ["Axiata", "Currency swings in Sri Lanka, Bangladesh and Cambodia, XLSMART losses, further impairments and holding-company debt.", "Normalised PATAMI; net debt ÷ EBITDA (2.46×); asset-sale proceeds"],
   ["Whole industry", "Mobile market is full and price competition is heavy, so revenue growth stays low. Rising energy costs and spending on 5G.", "Service revenue growth; mobile price plans"]
 ].map(([a, b, c]) => `<tr><td>${a}</td><td>${b}</td><td>${c}</td></tr>`).join("") + `</tbody>`;
+
+// ---------- profit tree ----------
+(function () {
+  let id = "maxis";
+  const run = () => {
+    const t = T.find(x => x.id === id), y = t.y25, k = +$("#sTr").value / 100, svc = y.svc ?? y.rev;
+    const opex = y.ebitda != null ? y.rev - y.ebitda : y.rev - y.ebit, da = y.ebitda != null && y.ebit != null ? y.ebitda - y.ebit : null;
+    const varShare = 0.3;   // rough share of operating costs that rise with customers (interconnect, devices, commissions)
+    $("#vTr").textContent = (k * 100) + "%";
+    const L = [["Price (service revenue)", svc * k], ["Customers / usage", svc * k - opex * varShare * k], ["Operating costs", opex * k]];
+    if (da != null) L.push(["Depreciation", da * k]);
+    L.forEach(l => l[1] *= (1 - TAX)); L.sort((a, b) => b[1] - a[1]);
+    const mx = Math.max(...L.map(l => l[1])), st = mx > 150 ? 50 : mx > 60 ? 20 : 10;
+    hbars($("#chTree"), L.map(([n, v]) => [n.split(" (")[0], [v]]), { min: 0, max: Math.ceil(mx * 1.15 / st) * st, step: st, colors: ["var(--c4)"], fmt: v => "+RM" + f0(v) + "m", aria: "Profit tree" });
+    const top = L[0];
+    $("#trNote").innerHTML = `<p style="margin-top:0"><b>${esc(t.name)}</b>, 2025: revenue RM${f0(y.rev)}m, operating costs RM${f0(opex)}m${da != null ? `, depreciation RM${f0(da)}m` : ""}, net profit RM${f0(y.pat)}m.</p><p>A ${k * 100}% move in <b>${esc(top[0].toLowerCase())}</b> is worth the most: about RM${f0(top[1])}m (+${(top[1] / y.pat * 100).toFixed(0)}%).</p>` +
+      `<table><tbody>${L.map(([n, v]) => `<tr><td>${esc(n)}</td><td class="n up">+RM${f0(v)}m</td><td class="n">+${(v / y.pat * 100).toFixed(1)}%</td></tr>`).join("")}</tbody></table><p class="sub" style="margin:8px 0 0">More customers lift service revenue but also the costs that rise with them (assumed 30% of operating costs); a higher price lifts revenue with no extra cost.${da == null ? " Depreciation isn't reported separately for this company." : ""}</p>`;
+    document.querySelectorAll("#trSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === id));
+  };
+  $("#trSeg").innerHTML = T.map(t => `<button type="button" data-id="${t.id}">${esc(t.name)}</button>`).join("");
+  $("#trSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { id = b.dataset.id; run(); } });
+  $("#sTr").addEventListener("input", run); run();
+})();
 
 // ---------- levers per company, sized from their own accounts ----------
 const v1 = (t, x) => f0(x * (1 - TAX));
