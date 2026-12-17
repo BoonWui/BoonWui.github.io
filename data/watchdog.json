@@ -1,20 +1,6 @@
 {
  "restarts": [
   {
-   "at": "2026-12-15 17:52 UTC",
-   "workflow": "update-bmd-fcpo.yml",
-   "slot": "2026-12-15 14:50 UTC",
-   "cron": "50 10,14 * * 1-5",
-   "ok": true
-  },
-  {
-   "at": "2026-12-15 17:52 UTC",
-   "workflow": "update-palm-notes.yml",
-   "slot": "2026-12-15 15:10 UTC",
-   "cron": "10 15 * * 1-5",
-   "ok": true
-  },
-  {
    "at": "2026-12-15 21:52 UTC",
    "workflow": "cloudflare-deploy.yml",
    "slot": "2026-12-15 20:07 UTC",
@@ -419,7 +405,21 @@
    "slot": "2026-12-17 06:07 UTC",
    "cron": "7 */2 * * *",
    "ok": true
+  },
+  {
+   "at": "2026-12-17 09:52 UTC",
+   "workflow": "cloudflare-deploy.yml",
+   "slot": "2026-12-17 08:07 UTC",
+   "cron": "7 */2 * * *",
+   "ok": true
+  },
+  {
+   "at": "2026-12-17 09:52 UTC",
+   "workflow": "update-sea-daily.yml",
+   "slot": "2026-12-17 07:30 UTC",
+   "cron": "30 7,13 * * 1-6",
+   "ok": true
   }
  ],
- "updated": "2026-12-17 07:52 UTC"
+ "updated": "2026-12-17 09:52 UTC"
 }
