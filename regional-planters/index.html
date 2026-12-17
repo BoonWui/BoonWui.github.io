@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Malaysian vs Indonesian & Singapore Planters: Revenue & Profit</title>
+<meta name="description" content="SD Guthrie, IOI and United Plantations against Astra Agro Lestari and Golden Agri-Resources: revenue, net profit, margins, 2026 growth, quarterly momentum and lessons.">
+<link rel="canonical" href="https://boonwui.github.io/regional-planters/">
+<meta name="theme-color" content="#334155">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/site.js"></script>
+<style>
+  :root { --up: #2d64a8; --dn: #c0392b; --c1: #334155; --c2: #64748b; --c3: #94a3b8; --c4: #2d64a8; }
+  .wrap { display: grid; gap: 22px; }
+  .wrap > * { min-width: 0; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+  .tile { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); display: grid; gap: 4px; align-content: start; }
+  .tile .k { font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .tile .v { font: 800 28px/1.1 var(--display); }
+  .tile p { margin: 0; font-size: 14px; color: var(--ink-2); }
+  .up { color: var(--up); } .down { color: var(--dn); }
+  .card { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); min-width: 0; }
+  .card h2 { margin: 0 0 4px; font: 800 19px var(--display); }
+  .card .sub { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font: 500 13px var(--mono); color: var(--ink-2); margin-bottom: 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .chart svg { width: 100%; height: auto; display: block; }
+  .chart .ax { font: 500 12px var(--mono); fill: var(--muted); }
+  .chart .lb { font: 600 13px var(--mono); fill: var(--ink); }
+  .chart .vl { font: 600 12px var(--mono); fill: var(--ink-2); }
+  .chart .in { font: 600 11.5px var(--mono); fill: #fff; }
+  .chart .grid { stroke: var(--line); stroke-width: 1; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font: 600 12px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  td.n { font-family: var(--mono); }
+  td.na { color: var(--muted); font-family: var(--mono); }
+  tr.grp td { font: 700 13px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; background: color-mix(in srgb, var(--line) 35%, transparent); }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 14px; }
+  .note { font-size: 14px; color: var(--ink-2); line-height: 1.6; }
+  .note a, .card a { color: var(--accent); }
+  .scroll { overflow-x: auto; }
+  .take { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+  .take b { color: var(--ink); }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .seg button { font: 600 13px var(--mono); padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--c1); color: #fff; border-color: var(--c1); }
+  .who { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; }
+  .who div { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; color: var(--ink-2); }
+  .who b { display: block; color: var(--ink); font: 700 15px var(--display); margin-bottom: 2px; }
+  sup { font-size: 10px; color: var(--muted); }
+  .sim { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; align-items: start; }
+  .sl { display: grid; gap: 12px; }
+  .sl label { display: grid; gap: 4px; font-size: 14px; color: var(--ink-2); }
+  .sl label span { display: flex; justify-content: space-between; font: 600 13px var(--mono); }
+  .sl input[type=range] { width: 100%; accent-color: var(--c4); }
+  .res { display: grid; gap: 8px; }
+  .res .big { font: 800 30px/1.1 var(--display); }
+  .lev { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+  .lev div { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
+  .lev h3 { margin: 0 0 6px; font: 700 16px var(--display); }
+  .lev ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+  .lev .q { font: 600 12.5px var(--mono); color: var(--muted); margin: 8px 0 0; }
+  .rk { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6px; font: 700 12.5px var(--mono); text-align: center; }
+  .rk1 { background: var(--c4); color: #fff; } .rk2 { background: color-mix(in srgb, var(--c4) 55%, transparent); color: #fff; }
+  .risk td { font-family: "Source Sans 3", system-ui, sans-serif; font-size: 14.5px; white-space: normal; text-align: left; vertical-align: top; line-height: 1.45; }
+  .risk td:first-child { white-space: nowrap; font-weight: 600; }
+  .who .fy { display: block; font: 600 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+  #charts { display: grid; gap: 22px; }
+  .solo .chart svg { max-width: 620px; }
+  .solo .note { max-width: 900px; }
+  .slide { display: grid; gap: 4px; max-width: 520px; margin-bottom: 12px; }
+  .slide span { display: flex; justify-content: space-between; font: 600 13px var(--mono); color: var(--ink-2); }
+  .slide input { width: 100%; accent-color: var(--c4); }
+  #tables { display: grid; gap: 22px; }
+
+</style>
+<link rel="stylesheet" href="../assets/palm-neutral.css">
+</head>
+<body>
+<div class="app"><div class="wrap">
+  <div class="top"><a href="../">← BoonWui portfolio</a><span><a href="../malaysia-telcos/">Malaysia Telcos</a> · <a href="../bursa-monitor/">Bursa Malaysia Monitor</a></span></div>
+  <header style="display:grid;gap:8px">
+    <h1>Malaysian vs Indonesian &amp; Singapore Planters: Revenue &amp; Profit</h1>
+    <p class="lede">How three Malaysian planters compare with two big regional rivals: Indonesia's Astra Agro Lestari and Singapore-listed Golden Agri-Resources, whose estates are in Indonesia. Indonesia now produces far more palm oil than Malaysia, with younger trees and cheaper labour, but also export levies and its B40/B50 biodiesel policy.</p>
+  </header>
+
+  <div class="tiles" id="tiles"></div>
+
+  <section class="card">
+    <h2>Who they are</h2>
+    <p class="sub">SD Guthrie, IOI and United Plantations are listed on Bursa Malaysia; Astra Agro on the Indonesia Stock Exchange; Golden Agri on the Singapore Exchange. IOI's year ends in June; the others in December.</p>
+    <div class="who" id="who"></div>
+  </section>
+
+  <div id="charts" class="wrap"></div>
+
+  <div id="tables"></div>
+
+  <section class="card">
+    <h2>Scorecard</h2>
+    <p class="sub">Rank 1 (best) on each measure, from the figures on this page. Overall is the average rank; a dash means the figure isn't published.</p>
+    <div class="scroll"><table id="tScore"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Full figures</h2>
+    <p class="sub">RM million. Each company's latest full financial year against the year before, and its latest reported period against the same period a year earlier.</p>
+    <div class="scroll"><table id="tFull"></table></div>
+    <p class="note" id="fullNotes"></p>
+  </section>
+
+  <section class="card">
+    <h2>What the numbers say</h2>
+    <ul class="take"><li><b>Astra Agro is growing fastest:</b> nine-month 2026 profit +78% in rupiah on higher prices and output, far ahead of SD Guthrie (+15%) and United Plantations (+5%).</li><li><b>United Plantations keeps the most:</b> about RM33 per RM100 of revenue, thanks to the best yields in the region. Golden Agri keeps about RM3, because most of its revenue is low-margin refining and trading.</li><li><b>Size isn't profit:</b> Golden Agri has more than twice SD Guthrie's revenue but less profit.</li><li><b>Indonesia's edge</b> is younger trees and cheaper labour; its handicap is export levies and duties that cut the price planters receive, plus the biodiesel mandate taking oil off the export market.</li><li><b>Malaysia's edge</b> is yield and efficiency at the best estates, and certified sustainable oil for Europe.</li></ul>
+  </section>
+
+  <section class="card">
+    <h2>Ways to optimise the business</h2>
+    <p class="sub">The levers each company has, sized from its own numbers where possible (24% tax).</p>
+    <div class="lev" id="lev"></div>
+    <h3 style="margin:18px 0 8px;font:700 16px var(--display)">Levers for the whole industry</h3>
+    <ul class="take"><li><b>Yield per hectare</b> is the biggest lever for every planter.</li><li><b>Cost per tonne:</b> fertiliser and labour.</li><li><b>Policy:</b> Indonesian levies and biodiesel mandates move regional prices.</li><li><b>Sustainability certification</b> for access to Europe.</li><li><b>Weather:</b> El Niño cuts output 6–12 months later.</li></ul>
+  </section>
+
+  <section class="card">
+    <h2>Risks to watch</h2>
+    <p class="sub">What could knock each company's profit, and the number in its next results that shows whether it's happening.</p>
+    <div class="scroll"><table class="risk" id="tRisk"></table></div>
+  </section>
+
+  <section class="card note">
+    <h2>Notes and sources</h2>
+    <p>Net profit is profit attributable to shareholders. Converted to ringgit at rough rates (S$1 ≈ RM3.3, US$1 ≈ RM4.2, Rp1bn ≈ RM0.26m) only to show size; growth, margins and returns are in each company's own currency, so the exchange rate doesn't affect them. Astra Agro's and Golden Agri's 2024 revenue and profit are their reported figures; Astra Agro's nine-month figures are the sum of its quarters (via stockanalysis.com).</p>
+    <p>Sources: <a href="https://www.astra-agro.co.id/2026/04/16/astra-agro-posts-strong-2025-performance-net-profit-rises-28-2/">Astra Agro FY2025</a> · <a href="https://market.bisnis.com/read/20261028/192/2016351/laba-astra-agro-aali-melonjak-78-per-september-2026-tembus-rp19-triliun">Astra Agro 9M2026</a> · <a href="https://links.sgx.com/1.0.0/corporate-announcements/RWB4343AHG88EI6H/834644_GAR04-27-02-2025-GAR%20FY2024%20Media%20Release.pdf">Golden Agri FY2024</a> · <a href="https://links.sgx.com/1.0.0/corporate-announcements/AZ8IVTSQL4RDPNJ9/881749_Golden-Agri%20Resources%20AR%202025.pdf">Golden Agri 2025 annual report</a> · <a href="../malaysia-plantations/">Malaysian planter figures and sources</a></p>
+    <p>Figures checked on 17 December 2026. Financial years differ between companies, so each company's own latest year is used. Not investment advice.</p>
+  </section>
+</div></div>
+<script>window.SECTOR = {"cos": [{"id": "sdg", "name": "SD Guthrie", "fy": "FY Dec 2025", "what": "World's largest planter by certified area: Malaysia, Indonesia, Papua New Guinea; refining and industrial land.", "np": [2160, 2500], "latest": {"lbl": "9M 2026", "np": [2010, 2320]}, "m": {}, "note": "Profit +16%; nine-month 2026 profit +15%.", "rev": [19831, 20895]}, {"id": "ioi", "name": "IOI", "fy": "FY Jun 2026", "what": "Malaysian planter with a large oleochemicals and refining business.", "np": [1520, 1680], "latest": {"lbl": "1Q FY2027", "np": [375.6, 388]}, "m": {}, "note": "Profit +11%.", "rev": [11330, 11780]}, {"id": "up", "name": "United Plantations", "fy": "FY Dec 2025", "what": "High-yield Malaysian estates (6.58 t of oil per hectare) and a specialty-fats refinery.", "np": [719, 830], "latest": {"lbl": "9M 2026", "np": [615.9, 645.6]}, "m": {}, "note": "The best yields and margins in Malaysia.", "rev": [2200, 2510], "short": "UP"}, {"id": "aali", "name": "Astra Agro Lestari", "fy": "FY Dec 2025", "what": "One of Indonesia's largest planters (Astra group), in Sumatra, Kalimantan and Sulawesi.", "np": [299, 382], "latest": {"lbl": "9M 2026", "np": [278, 497]}, "m": {}, "note": "In rupiah: revenue Rp28.7tn (+31%), profit Rp1.47tn (+28%); nine-month 2026 profit Rp1.91tn (+78%) on higher CPO prices and output. Guides to moderate 2027 on El Niño risk.", "rev": [5678, 7462], "short": "Astra Agro"}, {"id": "gar", "name": "Golden Agri-Resources", "fy": "FY Dec 2025", "what": "Singapore-listed Sinar Mas planter, Indonesia's largest; big in refining and trading.", "np": [1531, 1680], "latest": {"lbl": "1H 2026", "np": [673, 702]}, "m": {}, "note": "In US dollars: revenue US$13.0bn, profit US$400m (+10%); first-half 2026 profit US$167m (+4%). Most revenue is refining and trading, so margins are thin.", "rev": [45822, 54600], "short": "Golden Agri"}], "metrics": [], "levers": [["Malaysian planters", ["<b>Replant</b> ageing estates with high-yield seed.", "<b>Mechanise</b> to cut reliance on foreign workers.", "<b>Sustainable-oil premiums</b> in Europe (EUDR)."], "Biggest lever: yield"], ["Indonesian planters", ["<b>Raise yields</b> on smallholder and younger estates.", "<b>Downstream</b> refining to capture levy-free margins.", "<b>Manage levy and duty changes</b> with flexible sales."], "Biggest lever: output growth"]], "risks": [["Malaysian planters", "Labour shortages; ageing trees.", "Output per hectare; cost per tonne"], ["Indonesian planters", "Higher export levies; biodiesel policy changes.", "Levy rates; B50 timing"], ["All", "CPO price falls; El Niño; EU deforestation rules.", "CPO price; rainfall"]]};</script>
+<script src="../assets/sector-engine.js"></script>
+<script>window.QTR = {"items": [{"name": "SD Guthrie", "d": ["2024-12-31", "2025-03-31", "2025-06-30", "2025-09-30", "2025-12-31", "2026-03-31", "2026-06-30", "2026-09-30"], "rev": [5257, 4817, 5169, 5411, 5498, 4690, 4943, 5393], "ni": [771.8, 567, 505, 935, 496, 560, 987, 773], "unit": "RM m"}, {"name": "IOI", "d": ["2024-12-31", "2025-03-31", "2025-06-30", "2025-09-30", "2025-12-31", "2026-03-31", "2026-06-30", "2026-09-30"], "rev": [2966, 2736, 2960, 3052, 3010, 2676, 3042, 2962], "ni": [111.1, 262.3, 436.5, 369.4, 528.5, 283.3, 500.8, 381.5], "unit": "RM m"}, {"name": "United Plantations", "d": ["2024-12-31", "2025-03-31", "2025-06-30", "2025-09-30", "2025-12-31", "2026-03-31", "2026-06-30", "2026-09-30"], "rev": [679.4, 517.6, 638.4, 677.1, 721.5, 640.6, 641.8, 722.2], "ni": [181.2, 163.3, 249.4, 203.3, 209.2, 160.7, 194, 290.9], "unit": "RM m"}, {"name": "Astra Agro", "d": ["2024-12-31", "2025-03-31", "2025-06-30", "2025-09-30", "2025-12-31", "2026-03-31", "2026-06-30", "2026-09-30"], "rev": [5528, 7024, 7423, 7672, 6536, 7502, 7757, 8455], "ni": [346.4, 277, 425.1, 368, 401.6, 373.4, 725.5, 806.1], "unit": "Rp bn"}, {"name": "Golden Agri", "d": ["2024-09-30", "2024-12-31", "2025-03-31", "2025-06-30", "2025-09-30", "2025-12-31", "2026-03-31", "2026-06-30"], "rev": [2757, 3011, 3039, 3113, 3381, 3418, 3233, 3369], "ni": [118, 144.6, 55, 105.3, 124, 116.2, 44, 123.2], "unit": "US$ m"}], "note": "Each company is shown in its own currency, so compare the changes, not the sizes.", "after": "#charts"};</script>
+<script src="../assets/quarters.js"></script>
+</body>
+</html>

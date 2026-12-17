@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Malaysia Ports, Shipping & Logistics: Revenue, Costs & Profit</title>
+<meta name="description" content="Westports, MISC and Tasco compared: revenue, net profit, margins, freight rates, port tariffs, 2026 growth, a profit tree, levers and risks.">
+<link rel="canonical" href="https://boonwui.github.io/malaysia-logistics/">
+<meta name="theme-color" content="#334155">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/site.js"></script>
+<style>
+  :root { --up: #2d64a8; --dn: #c0392b; --c1: #334155; --c2: #64748b; --c3: #94a3b8; --c4: #2d64a8; }
+  .wrap { display: grid; gap: 22px; }
+  .wrap > * { min-width: 0; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+  .tile { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); display: grid; gap: 4px; align-content: start; }
+  .tile .k { font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .tile .v { font: 800 28px/1.1 var(--display); }
+  .tile p { margin: 0; font-size: 14px; color: var(--ink-2); }
+  .up { color: var(--up); } .down { color: var(--dn); }
+  .card { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); min-width: 0; }
+  .card h2 { margin: 0 0 4px; font: 800 19px var(--display); }
+  .card .sub { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font: 500 13px var(--mono); color: var(--ink-2); margin-bottom: 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .chart svg { width: 100%; height: auto; display: block; }
+  .chart .ax { font: 500 12px var(--mono); fill: var(--muted); }
+  .chart .lb { font: 600 13px var(--mono); fill: var(--ink); }
+  .chart .vl { font: 600 12px var(--mono); fill: var(--ink-2); }
+  .chart .in { font: 600 11.5px var(--mono); fill: #fff; }
+  .chart .grid { stroke: var(--line); stroke-width: 1; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font: 600 12px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  td.n { font-family: var(--mono); }
+  td.na { color: var(--muted); font-family: var(--mono); }
+  tr.grp td { font: 700 13px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; background: color-mix(in srgb, var(--line) 35%, transparent); }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 14px; }
+  .note { font-size: 14px; color: var(--ink-2); line-height: 1.6; }
+  .note a, .card a { color: var(--accent); }
+  .scroll { overflow-x: auto; }
+  .take { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+  .take b { color: var(--ink); }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .seg button { font: 600 13px var(--mono); padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--c1); color: #fff; border-color: var(--c1); }
+  .who { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; }
+  .who div { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; color: var(--ink-2); }
+  .who b { display: block; color: var(--ink); font: 700 15px var(--display); margin-bottom: 2px; }
+  sup { font-size: 10px; color: var(--muted); }
+  .sim { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; align-items: start; }
+  .sl { display: grid; gap: 12px; }
+  .sl label { display: grid; gap: 4px; font-size: 14px; color: var(--ink-2); }
+  .sl label span { display: flex; justify-content: space-between; font: 600 13px var(--mono); }
+  .sl input[type=range] { width: 100%; accent-color: var(--c4); }
+  .res { display: grid; gap: 8px; }
+  .res .big { font: 800 30px/1.1 var(--display); }
+  .lev { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+  .lev div { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
+  .lev h3 { margin: 0 0 6px; font: 700 16px var(--display); }
+  .lev ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+  .lev .q { font: 600 12.5px var(--mono); color: var(--muted); margin: 8px 0 0; }
+  .rk { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6px; font: 700 12.5px var(--mono); text-align: center; }
+  .rk1 { background: var(--c4); color: #fff; } .rk2 { background: color-mix(in srgb, var(--c4) 55%, transparent); color: #fff; }
+  .risk td { font-family: "Source Sans 3", system-ui, sans-serif; font-size: 14.5px; white-space: normal; text-align: left; vertical-align: top; line-height: 1.45; }
+  .risk td:first-child { white-space: nowrap; font-weight: 600; }
+  .who .fy { display: block; font: 600 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+  #charts { display: grid; gap: 22px; }
+  .solo .chart svg { max-width: 620px; }
+  .solo .note { max-width: 900px; }
+  .slide { display: grid; gap: 4px; max-width: 520px; margin-bottom: 12px; }
+  .slide span { display: flex; justify-content: space-between; font: 600 13px var(--mono); color: var(--ink-2); }
+  .slide input { width: 100%; accent-color: var(--c4); }
+  #tables { display: grid; gap: 22px; }
+
+</style>
+<link rel="stylesheet" href="../assets/palm-neutral.css">
+</head>
+<body>
+<div class="app"><div class="wrap">
+  <div class="top"><a href="../">← BoonWui portfolio</a><span><a href="../malaysia-telcos/">Malaysia Telcos</a> · <a href="../bursa-monitor/">Bursa Malaysia Monitor</a></span></div>
+  <header style="display:grid;gap:8px">
+    <h1>Malaysia Ports, Shipping &amp; Logistics: Revenue, Costs &amp; Profit</h1>
+    <p class="lede">How Malaysia's main listed port operator, its largest shipping group and a leading logistics company are doing: revenue, profit, how much they keep, and how trade flows and freight rates are moving profit in 2026.</p>
+  </header>
+
+  <div class="tiles" id="tiles"></div>
+
+  <section class="card">
+    <h2>Who they are</h2>
+    <p class="sub">All three are listed on Bursa Malaysia. Tasco's year ends in March; the others in December.</p>
+    <div class="who" id="who"></div>
+  </section>
+
+  <div id="charts" class="wrap"></div>
+
+  <div id="tables"></div>
+
+  <section class="card">
+    <h2>Scorecard</h2>
+    <p class="sub">Rank 1 (best) on each measure, from the figures on this page. Overall is the average rank; a dash means the figure isn't published.</p>
+    <div class="scroll"><table id="tScore"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Full figures</h2>
+    <p class="sub">RM million. Each company's latest full financial year against the year before, and its latest reported period against the same period a year earlier.</p>
+    <div class="scroll"><table id="tFull"></table></div>
+    <p class="note" id="fullNotes"></p>
+  </section>
+
+  <section class="card">
+    <h2>What the numbers say</h2>
+    <ul class="take"><li><b>Westports shows the power of pricing:</b> volumes grew only 1–3%, but higher tariffs lifted nine-month 2026 profit 42% to over RM1bn.</li><li><b>MISC is riding a freight boom:</b> nine-month 2026 profit +67% to RM2.86bn as tanker rates jumped; its second quarter was a decade high. Freight rates can fall as fast as they rose.</li><li><b>Westports keeps the most:</b> about RM32 of profit per RM100 of revenue, against MISC RM15 and Tasco RM4. Ports are near-monopolies; logistics is competitive.</li><li><b>Tasco grew profit while revenue fell</b> (+43% on −10%) by cutting costs and filling its network, but 2026 has started flat.</li><li><b>Trade diversion helps:</b> shipping routes shifting because of US tariffs and Red Sea disruption have kept Malaysian ports and tankers busy.</li></ul>
+  </section>
+
+  <section class="card">
+    <h2>Ways to optimise the business</h2>
+    <p class="sub">The levers each company has, sized from its own numbers where possible (24% tax).</p>
+    <div class="lev" id="lev"></div>
+    <h3 style="margin:18px 0 8px;font:700 16px var(--display)">Levers for the whole industry</h3>
+    <ul class="take"><li><b>Utilisation:</b> berths, ships, trucks and warehouses earn only when full.</li><li><b>Long contracts</b> when rates are high; flexibility when they are low.</li><li><b>Digital booking and tracking</b> cut admin and idle time.</li><li><b>Fuel efficiency</b> and newer ships lower the biggest cost and meet emissions rules.</li><li><b>Higher-value services:</b> cold-chain, bonded warehouses, end-to-end logistics.</li></ul>
+  </section>
+
+  <section class="card">
+    <h2>Risks to watch</h2>
+    <p class="sub">What could knock each company's profit, and the number in its next results that shows whether it's happening.</p>
+    <div class="scroll"><table class="risk" id="tRisk"></table></div>
+  </section>
+
+  <section class="card note">
+    <h2>Notes and sources</h2>
+    <p>Net profit is profit attributable to shareholders. Westports' 2024 figures are worked back from its reported growth (+33% revenue, +11% profit). Swift Haulage was considered but left out: a matching 2024 profit figure wasn't available. Latest periods are the most recent quarter or year-to-date reported.</p>
+    <p>Sources: <a href="https://www.thestar.com.my/business/business-news/2026/01/30/westports039-fy25-net-profit-jumps-to-rm99831mil-declares-1192c-interim-div">Westports FY2025</a> · <a href="https://www.malaymail.com/news/money/2026/10/22/westports-shares-rise-as-nine-month-net-profit-tops-rm1b/240141">Westports 9M2026</a> · <a href="https://www.businesstoday.com.my/2026/02/24/misc-fy2025-profit-up-43-to-rm1-7-billion-despite-revenue-slump/">MISC FY2025</a> · <a href="https://www.thestar.com.my/business/business-news/2026/11/27/misc-records-higher-net-profit-of-rm9618mil-in-3q">MISC 9M2026</a> · <a href="https://www.thestar.com.my/business/business-news/2026/04/30/margins-shield-tasco-profit-as-caution-persists">Tasco FY2026</a> · <a href="https://theedgemalaysia.com/node/812512">Tasco 1Q FY2027</a></p>
+    <p>Figures checked on 17 December 2026. Financial years differ between companies, so each company's own latest year is used. Not investment advice.</p>
+  </section>
+</div></div>
+<script>window.SECTOR = {"cos": [{"id": "wprts", "name": "Westports", "fy": "FY Dec 2025", "what": "Operates Westports at Port Klang, one of the world's busiest container ports; expanding with Westports 2.", "np": [899.4, 998.3], "latest": {"lbl": "9M 2026", "np": [725.2, 1030.0]}, "m": {}, "note": "Throughput 11.3m TEU (+3.1%), transhipment +7.2%. Revenue +33% with higher tariffs. Nine-month 2026 profit +42% on higher tariffs; volumes +1.3%.", "rev": [2346, 3120]}, {"id": "misc", "name": "MISC", "fy": "FY Dec 2025", "what": "Petronas' shipping arm: LNG and oil tankers, offshore floating production units, and heavy engineering.", "np": [1190, 1700], "latest": {"lbl": "9M 2026", "np": [1710, 2860]}, "m": {}, "note": "2025 profit +43% despite revenue −15% (less heavy engineering work). Nine-month 2026 profit +67% on much higher tanker freight rates; second quarter a decade high (RM1.15bn).", "rev": [13240, 11150]}, {"id": "tasco", "name": "Tasco", "fy": "FY Mar 2026", "what": "Logistics: freight forwarding, warehousing, trucking and cold-chain, for Japanese and Malaysian manufacturers (part of Yusen/NYK group).", "np": [26.2, 37.5], "latest": {"lbl": "1Q FY2027", "np": [9.2, 8.5]}, "m": {}, "note": "Revenue −10% on lower volumes, but profit +43% on cost control and better use of its network. First-quarter FY2027 profit slightly lower; new warehouse expected to lift the second half.", "rev": [1010, 910.5]}], "metrics": [], "levers": [["Westports", ["<b>Tariff increases</b> already approved lift profit with no extra cost.", "<b>Westports 2 expansion</b> for long-term volume.", "<b>Transhipment</b> from the big shipping alliances."], "Biggest lever: tariffs"], ["MISC", ["<b>Lock in long charters</b> while freight rates are high.", "<b>New LNG carriers</b> on long Petronas and international contracts.", "<b>Offshore and engineering margins</b>."], "Biggest lever: freight rates and charters"], ["Tasco", ["<b>Fill the new warehouse</b> quickly.", "<b>Cold-chain</b> for food and pharma, which pays more.", "<b>Win new customers</b> beyond its Japanese base."], "Biggest lever: warehouse use"]], "risks": [["Westports", "Shipping alliances moving to Singapore or Tanjung Pelepas.", "Throughput; transhipment share"], ["MISC", "Freight rates falling back.", "Tanker rates; charter cover"], ["Tasco", "Weak manufacturing volumes; competition.", "Quarterly margin; warehouse occupancy"], ["Whole industry", "A global trade slowdown; tariff wars; fuel costs.", "Container volumes; freight rates"]], "tables": [{"title": "What drives each one", "sub": "Ports earn on volume and tariffs; shipping on freight rates and contract cover; logistics on volume and warehouse use.", "wrap": true, "head": ["Company", "Main driver", "Contract type", "2026 so far"], "rows": [["Westports", "Container volume and tariffs", "Regulated tariffs; long concession", "Tariffs up, volumes +1%"], ["MISC", "Tanker freight rates; LNG ships on long charters", "Mix of spot and multi-year charters", "Freight rates surged, then eased"], ["Tasco", "Manufacturers' volumes; warehouse use", "Short to medium contracts", "Revenue up, margins squeezed"]]}], "tree": {"var": 0.55, "varLbl": "Variable costs (fuel, port charges, subcontracted transport)", "fixLbl": "Fixed costs (staff, ship and equipment upkeep, depreciation)", "sub": "Pick a company and a move size. Each bar is the extra net profit from improving one lever by that much, ranked from most to least valuable.", "note": "Each lever on its own, others unchanged; 24% tax. Costs are revenue minus pre-tax profit. Selling more lifts revenue but also the costs that rise with volume; a higher price lifts revenue with no extra cost. The variable share of costs is a rough industry estimate."}, "playbook": {"revenue": ["<b>Price for value:</b> tariffs and rates that reflect service quality and demand.", "<b>Contract cover:</b> long charters when rates are high.", "<b>Value-added services:</b> cold-chain, customs, warehousing, end-to-end.", "<b>Win transhipment and new routes</b> from trade shifts."], "cost": ["<b>Fuel:</b> slow steaming, newer ships, cleaner fuels.", "<b>Automation:</b> automated cranes and gates, warehouse systems.", "<b>Fewer empty trips:</b> back-haul planning for trucks and ships."], "capital": ["<b>Expand in stages</b> as volumes grow (Westports 2).", "<b>Order ships only with charters</b> in hand.", "<b>Lease rather than buy</b> warehouses where possible."], "find": ["<b>Profit per berth, ship, route and warehouse</b>.", "<b>Track monthly:</b> volume, utilisation, rate per unit, fuel cost per unit, on-time performance.", "<b>Customer profitability:</b> which contracts earn their keep."], "traps": ["Ordering ships at the top of the freight cycle.", "Taking low-rate long contracts at the bottom.", "Expanding capacity faster than volume grows."]}};</script>
+<script src="../assets/sector-engine.js"></script>
+<script>window.QTR = {"items": [{"name": "Westports", "d": ["2024-12-31", "2025-03-31", "2025-06-30", "2025-09-30", "2025-12-31", "2026-03-31", "2026-06-30", "2026-09-30"], "rev": [675.4, 621.3, 691.1, 752, 1061, 896.3, 866.9, 1068], "ni": [256.7, 222.5, 231.6, 271.1, 273.1, 326.5, 360.9, 342.6], "unit": "RM m"}, {"name": "MISC", "d": ["2024-12-31", "2025-03-31", "2025-06-30", "2025-09-30", "2025-12-31", "2026-03-31", "2026-06-30", "2026-09-30"], "rev": [3307, 2816, 2721, 2797, 2812, 2891, 4793, 3923], "ni": [-446.2, 705.7, 464.4, 541.8, -11.7, 741.4, 1154, 961.8], "unit": "RM m"}, {"name": "Tasco", "d": ["2024-12-31", "2025-03-31", "2025-06-30", "2025-09-30", "2025-12-31", "2026-03-31", "2026-06-30", "2026-09-30"], "rev": [243.5, 222.6, 222.6, 231.6, 226.1, 230.3, 245.2, 270], "ni": [14.3, -3.2, 9.2, 9.6, 10.1, 8.5, 8.5, 8.2], "unit": "RM m"}], "note": "MISC's losses in late 2024 and late 2025 are one-off impairments.", "after": "#charts"};</script>
+<script src="../assets/quarters.js"></script>
+</body>
+</html>
