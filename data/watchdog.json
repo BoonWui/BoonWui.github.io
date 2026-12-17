@@ -1,27 +1,6 @@
 {
  "restarts": [
   {
-   "at": "2026-12-15 23:52 UTC",
-   "workflow": "update-us-connections.yml",
-   "slot": "2026-12-15 21:30 UTC",
-   "cron": "30 21 * * 1-5",
-   "ok": true
-  },
-  {
-   "at": "2026-12-16 00:52 UTC",
-   "workflow": "update-commodity-data.yml",
-   "slot": "2026-12-15 23:15 UTC",
-   "cron": "15 23 * * *",
-   "ok": true
-  },
-  {
-   "at": "2026-12-16 00:52 UTC",
-   "workflow": "update-etf-trend.yml",
-   "slot": "2026-12-15 22:40 UTC",
-   "cron": "40 22 * * 1-5",
-   "ok": true
-  },
-  {
    "at": "2026-12-16 00:52 UTC",
    "workflow": "update-market-news.yml",
    "slot": "2026-12-15 23:30 UTC",
@@ -419,7 +398,28 @@
    "slot": "2026-12-17 12:30 UTC",
    "cron": "30 12 * * *",
    "ok": true
+  },
+  {
+   "at": "2026-12-17 14:52 UTC",
+   "workflow": "update-dce-positions.yml",
+   "slot": "2026-12-17 13:30 UTC",
+   "cron": "30 10,13 * * 1-5",
+   "ok": true
+  },
+  {
+   "at": "2026-12-17 14:52 UTC",
+   "workflow": "update-stock-odds.yml",
+   "slot": "2026-12-17 12:50 UTC",
+   "cron": "50 12 * * 1-5",
+   "ok": true
+  },
+  {
+   "at": "2026-12-17 14:52 UTC",
+   "workflow": "update-us-live.yml",
+   "slot": "2026-12-17 13:25 UTC",
+   "cron": "25 13 * * 1-5",
+   "ok": true
   }
  ],
- "updated": "2026-12-17 13:52 UTC"
+ "updated": "2026-12-17 14:52 UTC"
 }
