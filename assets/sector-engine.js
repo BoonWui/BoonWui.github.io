@@ -63,8 +63,8 @@ const sec = (id, title, sub, extra = "") => `<section class="card"><h2>${title}<
 // ---------- build chart sections ----------
 const blocks = [];
 if (hasRev) blocks.push(sec("chRev", "Revenue and net profit", "RM billion, latest financial year of each company.", `<div class="legend"><span><i style="background:var(--c3)"></i>Revenue</span><span><i style="background:var(--c4)"></i>Net profit</span><span><i style="background:var(--dn)"></i>Loss</span></div>`));
-else blocks.push(sec("chRev", "Net profit", "RM billion, latest financial year against the year before.", `<div class="legend"><span><i style="background:var(--c3)"></i>Year before</span><span><i style="background:var(--c4)"></i>Latest year</span></div>`));
-if (hasRev) blocks.push(sec("chMarg", "Net margin: year before → latest", "Net profit per RM100 of revenue. The dot is the latest year, the ring the year before."));
+else blocks.push(sec("chRev", "Net profit", "RM billion: the year before (grey), then the latest financial year (blue).", `<div class="legend"><span><i style="background:var(--c3)"></i>Year before</span><span><i style="background:var(--c4)"></i>Latest year</span></div>`));
+if (hasRev) blocks.push(sec("chMarg", "Net margin: year before → latest", "Net profit per RM100 of revenue.", `<div class="legend"><span><i style="background:var(--surface);border:2px solid var(--c4);box-sizing:border-box;border-radius:50%"></i>Year before</span><span><i style="background:var(--c4);border-radius:50%"></i>Latest year</span><span><i style="background:var(--dn);border-radius:50%"></i>Margin fell</span></div>`));
 blocks.push(sec("chGrow", "Profit growth", "Change in net profit: the last full year (grey) and the most recent reported period (blue), each against a year earlier. Throughout the page, blue is always the newest figure.", `<div class="legend"><span><i style="background:var(--c3)"></i>Last full year</span><span><i style="background:var(--c4)"></i>Most recent period</span><span><i style="background:var(--dn)"></i>Fall</span></div>`));
 if (hasRev) blocks.push(sec("chJaws", "Revenue growth against profit growth", "Latest full year. Profit growing faster than revenue means costs are under control or prices rose faster than costs.", `<div class="legend"><span><i style="background:var(--c3)"></i>Revenue growth</span><span><i style="background:var(--c4)"></i>Profit growth</span></div>`));
 P.metrics.filter(m => m.chart !== false).forEach(m => blocks.push(sec("m_" + m.key, m.title, m.sub)));
@@ -151,12 +151,12 @@ if (P.priceSens) (function () {
 
 // ---------- full figures ----------
 (function () {
-  const head = `<thead><tr><th>Company</th><th>Year</th>${hasRev ? "<th>Revenue</th><th>Change</th>" : ""}<th>Net profit</th><th>Before</th><th>Change</th>${hasRev ? "<th>Net margin</th>" : ""}<th>Latest period</th><th>Net profit</th><th>Change</th></tr></thead>`;
+  const head = `<thead><tr><th>Company</th><th>Latest year</th>${hasRev ? "<th>Revenue</th><th>Change</th>" : ""}<th>Profit before</th><th>Profit latest</th><th>Change</th>${hasRev ? "<th>Net margin</th>" : ""}<th>Recent period</th><th>Profit</th><th>Change</th></tr></thead>`;
   $("#tFull").innerHTML = head + "<tbody>" + T.map(t => {
     const L = t.latest, gl = gLatest(t);
     return `<tr><td>${esc(t.name)}</td><td class="n">${esc(t.fy)}</td>` +
       (hasRev ? `<td class="n">${f0(t.rev[1])}</td><td class="${cls(pct(t.rev[1], t.rev[0]))}">${pctTxt(pct(t.rev[1], t.rev[0]))}</td>` : "") +
-      `<td class="${t.np[1] < 0 ? "n down" : "n"}">${f0(t.np[1])}</td><td class="${t.np[0] < 0 ? "n down" : "n"}">${f0(t.np[0])}</td><td class="${cls(gFY(t))}">${gFY(t) == null ? "loss" : pctTxt(gFY(t))}</td>` +
+      `<td class="${t.np[0] < 0 ? "n down" : "n"}">${f0(t.np[0])}</td><td class="${t.np[1] < 0 ? "n down" : "n"}">${f0(t.np[1])}</td><td class="${cls(gFY(t))}">${gFY(t) == null ? "loss" : pctTxt(gFY(t))}</td>` +
       (hasRev ? `<td class="n">${f1(margin(t, 1))}%</td>` : "") +
       `<td class="n">${L ? esc(L.lbl) : "–"}</td><td class="${L && L.np[1] < 0 ? "n down" : "n"}">${L ? f0(L.np[1]) : "–"}</td><td class="${cls(gl)}">${L && gl == null ? "from a loss" : pctTxt(gl)}</td></tr>`;
   }).join("") + "</tbody>";
