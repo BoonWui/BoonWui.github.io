@@ -125,6 +125,7 @@
       ['trading-desk/', 'Trading Desk', 'Today’s actions across the four trading plans, capital split, stress test']]],
     ['Stocks & AI', [
       ['bursa-monitor/', 'Bursa Malaysia Monitor', 'KLCI and about 50 large companies'],
+      ['malaysia-telcos/', 'Malaysia Telcos', 'Maxis, CelcomDigi, TM, TIME, Axiata: revenue, costs, profit'],
       ['sp500-monitor/', 'S&P 500 Monitor', 'The index and its biggest companies'],
       ['us-connections/', 'US Market Connections', 'Top 100 S&P 500 / Nasdaq stocks: weights, links, who moves the market'],
       ['screener/', 'Stock Screener', 'Filter stocks by valuation and trend'],
@@ -141,6 +142,7 @@
   var REL = {
     'palm-world/': ['import-margins/', 'world-demand/', 'india-imports/', 'indonesia/'],
     'import-margins/': ['refining-margins/', 'india-imports/', 'palm-world/', 'fcpo-drivers/'],
+    'malaysia-telcos/': ['bursa-monitor/', 'screener/', 'sp500-monitor/', 'us-connections/'],
     'refining-margins/': ['import-margins/', 'indonesia-export-tax/', 'palm-supply/', 'bmd-fcpo/'],
     'palm-signals/': ['mpob-nowcast/', 'bmd-fcpo/', 'weather-monitor/', 'biodiesel/'],
     'palm-connections/': ['fcpo-drivers/', 'palm-signals/', 'palm-overview/', 'fcpo-model/'],
