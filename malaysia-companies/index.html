@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>All Malaysian Companies Compared: Profit, Margins & Momentum</title>
+<meta name="description" content="47 Malaysian listed companies across 11 industries in one table: revenue, net profit, margins, growth, quarterly momentum, an overall scorecard, filters and industry averages.">
+<link rel="canonical" href="https://boonwui.github.io/malaysia-companies/">
+<meta name="theme-color" content="#334155">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/site.js"></script>
+<style>
+  :root { --up: #2d64a8; --dn: #c0392b; --c1: #334155; --c2: #64748b; --c3: #94a3b8; --c4: #2d64a8; }
+  .wrap { display: grid; gap: 22px; }
+  .wrap > * { min-width: 0; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+  .tile { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); display: grid; gap: 4px; align-content: start; }
+  .tile .k { font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .tile .v { font: 800 28px/1.1 var(--display); }
+  .tile p { margin: 0; font-size: 14px; color: var(--ink-2); }
+  .up { color: var(--up); } .down { color: var(--dn); }
+  .card { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); min-width: 0; }
+  .card h2 { margin: 0 0 4px; font: 800 19px var(--display); }
+  .card .sub { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font: 500 13px var(--mono); color: var(--ink-2); margin-bottom: 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .chart svg { width: 100%; height: auto; display: block; }
+  .chart .ax { font: 500 12px var(--mono); fill: var(--muted); }
+  .chart .lb { font: 600 13px var(--mono); fill: var(--ink); }
+  .chart .vl { font: 600 12px var(--mono); fill: var(--ink-2); }
+  .chart .in { font: 600 11.5px var(--mono); fill: #fff; }
+  .chart .grid { stroke: var(--line); stroke-width: 1; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font: 600 12px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  td.n { font-family: var(--mono); }
+  td.na { color: var(--muted); font-family: var(--mono); }
+  tr.grp td { font: 700 13px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; background: color-mix(in srgb, var(--line) 35%, transparent); }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 14px; }
+  .note { font-size: 14px; color: var(--ink-2); line-height: 1.6; }
+  .note a, .card a { color: var(--accent); }
+  .scroll { overflow-x: auto; }
+  .take { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+  .take b { color: var(--ink); }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .seg button { font: 600 13px var(--mono); padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--c1); color: #fff; border-color: var(--c1); }
+  .who { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; }
+  .who div { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; color: var(--ink-2); }
+  .who b { display: block; color: var(--ink); font: 700 15px var(--display); margin-bottom: 2px; }
+  sup { font-size: 10px; color: var(--muted); }
+  .sim { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; align-items: start; }
+  .sl { display: grid; gap: 12px; }
+  .sl label { display: grid; gap: 4px; font-size: 14px; color: var(--ink-2); }
+  .sl label span { display: flex; justify-content: space-between; font: 600 13px var(--mono); }
+  .sl input[type=range] { width: 100%; accent-color: var(--c4); }
+  .res { display: grid; gap: 8px; }
+  .res .big { font: 800 30px/1.1 var(--display); }
+  .lev { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+  .lev div { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
+  .lev h3 { margin: 0 0 6px; font: 700 16px var(--display); }
+  .lev ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+  .lev .q { font: 600 12.5px var(--mono); color: var(--muted); margin: 8px 0 0; }
+  .rk { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6px; font: 700 12.5px var(--mono); text-align: center; }
+  .rk1 { background: var(--c4); color: #fff; } .rk2 { background: color-mix(in srgb, var(--c4) 55%, transparent); color: #fff; }
+  .risk td { font-family: "Source Sans 3", system-ui, sans-serif; font-size: 14.5px; white-space: normal; text-align: left; vertical-align: top; line-height: 1.45; }
+  .risk td:first-child { white-space: nowrap; font-weight: 600; }
+  .who .fy { display: block; font: 600 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+  #charts { display: grid; gap: 22px; }
+  .solo .chart svg { max-width: 620px; }
+  .solo .note { max-width: 900px; }
+  .slide { display: grid; gap: 4px; max-width: 520px; margin-bottom: 12px; }
+  .slide span { display: flex; justify-content: space-between; font: 600 13px var(--mono); color: var(--ink-2); }
+  .slide input { width: 100%; accent-color: var(--c4); }
+  #tables { display: grid; gap: 22px; }
+
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .bar input { flex: 1 1 220px; font: 500 14px var(--mono); padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .chips button { font: 600 12px var(--mono); padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); cursor: pointer; }
+  .chips button[aria-pressed="true"] { background: var(--c1, #1e293b); color: #fff; border-color: transparent; }
+  #tAll th { cursor: pointer; user-select: none; } #tAll th.on { color: var(--c4); }
+  #tAll td:first-child a { font-weight: 600; text-decoration: none; color: inherit; } #tAll td:first-child a:hover { color: var(--c4); }
+  #tAll td.i { text-align: left; color: var(--muted); font-size: 12px; }
+  .up { color: var(--c4); } .dn { color: var(--dn); }
+  .rk { display: inline-block; min-width: 26px; text-align: center; font: 600 11px var(--mono); border-radius: 6px; padding: 1px 4px; background: var(--line); }
+  .rk.t { background: var(--c4); color: #fff; }
+  .spark { width: 84px; height: 22px; vertical-align: middle; }
+  .cnt { font: 500 13px var(--mono); color: var(--muted); }
+</style>
+<link rel="stylesheet" href="../assets/palm-neutral.css">
+</head>
+<body>
+<div class="app"><div class="wrap">
+  <div class="top"><a href="../">← BoonWui portfolio</a><span><a href="../malaysia-telcos/">Malaysia Telcos</a> · <a href="../bursa-monitor/">Bursa Malaysia Monitor</a></span></div>
+  <header style="display:grid;gap:8px">
+    <h1>All Malaysian Companies Compared</h1>
+    <p class="lede">Every company from the industry pages in one place: 47 Bursa Malaysia companies across 11 industries. Filter by industry, sort by any column, or use a shortcut such as "highest margin" or "best momentum". Click a company to open its industry page.</p>
+  </header>
+
+  <div class="tiles" id="tiles"></div>
+
+  <section class="card">
+    <h2>Find and sort</h2>
+    <p class="sub">Click a column heading to sort; click again to reverse. Shortcuts set the sort for you. RM million; each company's own latest financial year.</p>
+    <div class="bar"><input type="search" id="q" placeholder="Search a company or industry…" aria-label="Search companies" autocomplete="off"><span class="cnt" id="cnt"></span></div>
+    <div class="chips" id="inds" aria-label="Industry filter"></div>
+    <div class="chips" id="presets" aria-label="Shortcuts"></div>
+    <div class="scroll"><table id="tAll"></table></div>
+    <p class="note">Profit growth isn't shown when the year before was a loss. Margin is net profit per RM100 of revenue; banks don't report revenue the same way, so their margin is blank and their return on equity is shown instead. "Momentum" compares the last four quarters' profit with the four before. The small bars are the last eight quarters' profit (blue = latest).</p>
+  </section>
+
+  <section class="card">
+    <h2 id="topH">Top 12</h2>
+    <p class="sub" id="topS">Follows the sort and filters above.</p>
+    <div class="chart" id="chTop"></div>
+  </section>
+
+  <section class="card">
+    <h2>Overall scorecard</h2>
+    <p class="sub">Each company is ranked on four measures against all 47: profit growth last year, profit growth in the latest period, momentum over four quarters, and net margin (return on equity for banks, against other banks' rank spread). The overall score is the average of its percentile ranks, 100 being best.</p>
+    <div class="two"><div><h3 style="margin:0 0 8px;font:700 16px var(--display)">Strongest overall</h3><div class="scroll"><table id="tBest"></table></div></div>
+    <div><h3 style="margin:0 0 8px;font:700 16px var(--display)">Weakest overall</h3><div class="scroll"><table id="tWorst"></table></div></div></div>
+  </section>
+
+  <section class="card">
+    <h2>Industry by industry</h2>
+    <p class="sub">Combined figures and the middle (median) company in each industry. Sorted by combined net profit.</p>
+    <div class="scroll"><table id="tInd"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>What the numbers say</h2>
+    <ul class="take" id="take"></ul>
+  </section>
+
+  <section class="card">
+    <h2>Notes and sources</h2>
+    <p>Figures come from each industry page, where every number is sourced: <span id="links"></span>. Quarterly figures are from stockanalysis.com (company filings). Telco figures are FY2025 from the <a href="../malaysia-telcos/">Malaysia Telcos</a> page; their latest period is the nine months to September 2026, summed from quarters. Yinson and F&amp;N have no quarterly bars because matching quarterly data wasn't available.</p>
+    <p>Figures checked on 17 December 2026. Financial years differ between companies, so each company's own latest year is used. Not investment advice.</p>
+  </section>
+</div></div>
+<script>
+const D = [{"id": "sdg", "name": "SD Guthrie", "ind": "Plantations", "slug": "malaysia-plantations", "fy": "FY Dec 2025", "rev": [19831, 20895], "np": [2160, 2500], "lbl": "9M 2026", "lp": [2010, 2320], "roe": null, "q": [771.8, 567, 505, 935, 496, 560, 987, 773], "qd": "2026-09-30"}, {"id": "ioi", "name": "IOI Corporation", "ind": "Plantations", "slug": "malaysia-plantations", "fy": "FY Jun 2026", "rev": [11330, 11780], "np": [1520, 1680], "lbl": "1Q FY2027", "lp": [375.6, 388], "roe": null, "q": [111.1, 262.3, 436.5, 369.4, 528.5, 283.3, 500.8, 381.5], "qd": "2026-09-30"}, {"id": "klk", "name": "Kuala Lumpur Kepong", "ind": "Plantations", "slug": "malaysia-plantations", "fy": "FY Sep 2026", "rev": [25020, 27500], "np": [817.3, -118.4], "lbl": "4Q FY2026", "lp": [96, 549.6], "roe": null, "q": [220.5, 154.3, 346.6, 96, 382.4, 294.1, -1344, 549.6], "qd": "2026-09-30"}, {"id": "genp", "name": "Genting Plantations", "ind": "Plantations", "slug": "malaysia-plantations", "fy": "FY Dec 2025", "rev": [2930, 3370], "np": [323.1, 368.5], "lbl": "9M 2026", "lp": [340.3, 302.3], "roe": null, "q": [112.1, 61.3, 192.6, 86.5, 14.1, 68.1, 140.9, 93.3], "qd": "2026-09-30"}, {"id": "up", "name": "United Plantations", "ind": "Plantations", "slug": "malaysia-plantations", "fy": "FY Dec 2025", "rev": [2200, 2510], "np": [719, 830], "lbl": "9M 2026", "lp": [615.9, 645.6], "roe": null, "q": [181.2, 163.3, 249.4, 203.3, 209.2, 160.7, 194, 290.9], "qd": "2026-09-30"}, {"id": "may", "name": "Maybank", "ind": "Banks", "slug": "malaysia-banks", "fy": "FY Dec 2025", "rev": null, "np": [10087, 10510], "lbl": "9M 2026", "lp": [7830, 7920], "roe": 11.7, "q": [2532, 2589, 2628, 2621, 2676, 2481, 2690, 2745], "qd": "2026-09-30"}, {"id": "pbb", "name": "Public Bank", "ind": "Banks", "slug": "malaysia-banks", "fy": "FY Dec 2025", "rev": null, "np": [7142, 7220], "lbl": "9M 2026", "lp": [5348, 5349], "roe": 12.8, "q": [1799, 1745, 1760, 1843, 1876, 1752, 1825, 1773], "qd": "2026-09-30"}, {"id": "cimb", "name": "CIMB Group", "ind": "Banks", "slug": "malaysia-banks", "fy": "FY Dec 2025", "rev": null, "np": [7730, 7860], "lbl": "9M 2026", "lp": [5940, 5730], "roe": 11.3, "q": [1800, 1973, 1889, 2078, 1919, 1916, 1938, 1879], "qd": "2026-09-30"}, {"id": "rhb", "name": "RHB Bank", "ind": "Banks", "slug": "malaysia-banks", "fy": "FY Dec 2025", "rev": null, "np": [3117, 3360], "lbl": "9M 2026", "lp": [2453, 2460], "roe": 10.5, "q": [834.5, 750, 803.5, 904, 905.7, 856.8, 807.2, 800.4], "qd": "2026-09-30"}, {"id": "hlb", "name": "Hong Leong Bank", "ind": "Banks", "slug": "malaysia-banks", "fy": "FY Jun 2026", "rev": null, "np": [4270, 4530], "lbl": "1Q FY2027", "lp": [1095, 1150], "roe": 11.2, "q": [1148, 946.7, 1089, 1091, 1169, 1029, 1243, 1147], "qd": "2026-09-30"}, {"id": "amb", "name": "AMMB (AmBank)", "ind": "Banks", "slug": "malaysia-banks", "fy": "FY Mar 2026", "rev": null, "np": [2000, 2100], "lbl": "1H FY2027", "lp": [1051, 1060], "roe": 10.0, "q": [486.5, 513.9, 516.2, 534.6, 529.6, 520.5, 520.2, 540.1], "qd": "2026-09-30"}, {"id": "top", "name": "Top Glove", "ind": "Gloves", "slug": "malaysia-gloves", "fy": "FY Aug 2026", "rev": [3496, 4230], "np": [105.3, 308.0], "lbl": "4Q FY2026", "lp": [34.8, 157.6], "roe": null, "q": [30.3, 34.8, 34.8, 38.6, 30.8, 81, 157.6, 106.4], "qd": "2026-11-30"}, {"id": "harta", "name": "Hartalega", "ind": "Gloves", "slug": "malaysia-gloves", "fy": "FY Mar 2026", "rev": [2590, 2140], "np": [74.5, 103.0], "lbl": "1H FY2027", "lp": [30.9, 102.8], "roe": null, "q": [19.5, 14.5, 12.6, 18.3, 31.6, 40.5, 70, 32.8], "qd": "2026-09-30"}, {"id": "kossan", "name": "Kossan Rubber", "ind": "Gloves", "slug": "malaysia-gloves", "fy": "FY Dec 2025", "rev": [1920, 1750], "np": [118.3, 151.3], "lbl": "9M 2026", "lp": [104.6, 191.4], "roe": null, "q": [26, 35.7, 31.2, 37.8, 48.2, 39.5, 64.5, 87.4], "qd": "2026-09-30"}, {"id": "smx", "name": "Supermax", "ind": "Gloves", "slug": "malaysia-gloves", "fy": "FY Jun 2026", "rev": [779.6, 737.1], "np": [-145, -153.9], "lbl": "4Q FY2026", "lp": [-51.65, 80.3], "roe": null, "q": [-4.9, -23.8, -51.6, -134.6, -58.4, -41.1, 81, 1.2], "qd": "2026-09-30"}, {"id": "dialog", "name": "Dialog Group", "ind": "Oil & gas", "slug": "malaysia-oil-gas", "fy": "FY Jun 2026", "rev": [2604, 2880], "np": [303.8, 593.5], "lbl": "1Q FY2027", "lp": [140.0, 165.1], "roe": null, "q": [-129.5, 135, 147.4, 140, 137.7, 148.3, 167.5, 165.1], "qd": "2026-09-30"}, {"id": "yinson", "name": "Yinson", "ind": "Oil & gas", "slug": "malaysia-oil-gas", "fy": "FY Jan 2026", "rev": [7610, 5440], "np": [1242, 683], "lbl": "1H FY2027", "lp": [216, 248], "roe": null, "q": null, "qd": null}, {"id": "armada", "name": "Bumi Armada", "ind": "Oil & gas", "slug": "malaysia-oil-gas", "fy": "FY Dec 2025", "rev": [2299.2, 1588.9], "np": [634.0, 439.0], "lbl": "1H 2026", "lp": [264, 111], "roe": null, "q": [-83.8, 182.8, 80, 96.1, 80.1, 40.1, 71, 89.3], "qd": "2026-09-30"}, {"id": "velesto", "name": "Velesto Energy", "ind": "Oil & gas", "slug": "malaysia-oil-gas", "fy": "FY Dec 2025", "rev": [1360, 898.6], "np": [207.7, 202.2], "lbl": "1H 2026", "lp": [102.6, 28.4], "roe": null, "q": [55.2, 52.6, 50.4, 50.2, 49, 27.9, 0.5, 20.6], "qd": "2026-09-30"}, {"id": "gamuda", "name": "Gamuda", "ind": "Construction", "slug": "malaysia-construction", "fy": "FY Jul 2026", "rev": [15970, 18330], "np": [1000, 1050], "lbl": "1Q FY2027", "lp": [215.2, 257.3], "roe": null, "q": [218.9, 246.8, 332.2, 215.1, 229.5, 258, 349.7, 257.3], "qd": "2026-10-31"}, {"id": "ijm", "name": "IJM Corporation", "ind": "Construction", "slug": "malaysia-construction", "fy": "FY Mar 2026", "rev": [6252, 6879], "np": [403.4, 3.2], "lbl": "1H FY2027", "lp": [161.4, 370.6], "roe": null, "q": [113.3, 129, 95.6, 65.8, 15.8, -173.9, 137.4, 233.2], "qd": "2026-09-30"}, {"id": "suncon", "name": "Sunway Construction", "ind": "Construction", "slug": "malaysia-construction", "fy": "FY Dec 2025", "rev": [3520, 5340], "np": [186.9, 361.8], "lbl": "9M 2026", "lp": [243.4, 327.1], "roe": null, "q": [69.2, 75.7, 83.9, 83.8, 118.4, 118.4, 103.6, 105.1], "qd": "2026-09-30"}, {"id": "kerjaya", "name": "Kerjaya Prospek", "ind": "Construction", "slug": "malaysia-construction", "fy": "FY Dec 2025", "rev": [1796, 2200], "np": [160.2, 224.7], "lbl": "9M 2026", "lp": [158.0, 193.9], "roe": null, "q": [43.5, 46.1, 54.4, 57.4, 69.1, 57.3, 66.7, 69.9], "qd": "2026-09-30"}, {"id": "nestle", "name": "Nestlé Malaysia", "ind": "Consumer", "slug": "malaysia-consumer", "fy": "FY Dec 2025", "rev": [6226, 6880], "np": [415.6, 513.0], "lbl": "9M 2026", "lp": [387.5, 557.6], "roe": null, "q": [41.1, 161.3, 112.1, 114, 125.5, 205.1, 155, 197.5], "qd": "2026-09-30"}, {"id": "fn", "name": "Fraser & Neave Holdings", "ind": "Consumer", "slug": "malaysia-consumer", "fy": "FY Sep 2026", "rev": [5195, 4920], "np": [508.5, 437.1], "lbl": "4Q FY2026", "lp": [114.3, 135.1], "roe": null, "q": null, "qd": null}, {"id": "ql", "name": "QL Resources", "ind": "Consumer", "slug": "malaysia-consumer", "fy": "FY Mar 2026", "rev": [7070, 7047], "np": [455.1, 450.4], "lbl": "1H FY2027", "lp": [216.8, 218.8], "roe": null, "q": [126, 93.4, 100.6, 116.2, 120.2, 113.3, 100.8, 118], "qd": "2026-09-30"}, {"id": "dlady", "name": "Dutch Lady", "ind": "Consumer", "slug": "malaysia-consumer", "fy": "FY Dec 2025", "rev": [1445, 1500], "np": [96.6, 103.3], "lbl": "9M 2026", "lp": [80.5, 108.6], "roe": null, "q": [30.7, 25, 23.4, 32.1, 22.8, 30, 38.2, 40.5], "qd": "2026-09-30"}, {"id": "tnb", "name": "Tenaga Nasional", "ind": "Power", "slug": "malaysia-power", "fy": "FY Dec 2025", "rev": [56740, 67720], "np": [3980, 4770], "lbl": "9M 2026", "lp": [3090, 2850], "roe": null, "q": [642.3, 1058, 1158, 876.9, 1675, 1098, 888.8, 864], "qd": "2026-09-30"}, {"id": "ytlp", "name": "YTL Power International", "ind": "Power", "slug": "malaysia-power", "fy": "FY Jun 2026", "rev": [21800, 22020], "np": [2550, 1690], "lbl": "1Q FY2027", "lp": [500.6, 460.6], "roe": null, "q": [767.7, 489.4, 817.8, 500.6, 436.6, 325.8, 425.6, 460.6], "qd": "2026-09-30"}, {"id": "petgas", "name": "Petronas Gas", "ind": "Power", "slug": "malaysia-power", "fy": "FY Dec 2025", "rev": [6540, 6370], "np": [1840, 1730], "lbl": "9M 2026", "lp": [1360, 1520], "roe": null, "q": [417, 468.8, 450.2, 444.2, 363.9, 438.7, 453.3, 630.5], "qd": "2026-09-30"}, {"id": "malakoff", "name": "Malakoff", "ind": "Power", "slug": "malaysia-power", "fy": "FY Dec 2025", "rev": [8970, 7209], "np": [268.7, 96.1], "lbl": "9M 2026", "lp": [125.0, 79.6], "roe": null, "q": [26.1, 6.6, 62.8, 0.4, -29, -7.1, 31.7, 0.1], "qd": "2026-09-30"}, {"id": "klcc", "name": "KLCC Property", "ind": "REITs", "slug": "malaysia-reits", "fy": "FY Dec 2025", "rev": [1710, 1740], "np": [1020, 1280], "lbl": "9M 2026", "lp": [611.1, 612.5], "roe": null, "q": [430.9, 201.5, 200.5, 209.1, 669.3, 204.2, 204.4, 203.9], "qd": "2026-09-30"}, {"id": "igb", "name": "IGB REIT", "ind": "REITs", "slug": "malaysia-reits", "fy": "FY Dec 2025", "rev": [626.1, 705.1], "np": [368.8, 435.5], "lbl": "9M 2026", "lp": [294.7, 446.2], "roe": null, "q": [319, 106.6, 92.5, 95.6, 365.8, 162.8, 139.3, 144.2], "qd": "2026-09-30"}, {"id": "pav", "name": "Pavilion REIT", "ind": "REITs", "slug": "malaysia-reits", "fy": "FY Dec 2025", "rev": [845.9, 901.5], "np": [309.9, 359.5], "lbl": "9M 2026", "lp": [263.7, 287.7], "roe": null, "q": [180.7, 90.4, 78.7, 94.6, 203.3, 105.8, 89, 92.9], "qd": "2026-09-30"}, {"id": "sunreit", "name": "Sunway REIT", "ind": "REITs", "slug": "malaysia-reits", "fy": "FY Dec 2025", "rev": [767.1, 894.3], "np": [524.8, 539.4], "lbl": "9M 2026", "lp": [338.7, 331.7], "roe": null, "q": [199.1, 98.6, 123.6, 121.9, 172.2, 109.1, 106.6, 116.2], "qd": "2026-09-30"}, {"id": "setia", "name": "S P Setia", "ind": "Property", "slug": "malaysia-property", "fy": "FY Dec 2025", "rev": [5290, 4220], "np": [576.2, 509.9], "lbl": "9M 2026", "lp": [234.9, 161.8], "roe": null, "q": [103.6, 67, 99.8, 68, 275.1, 31.1, 98.1, 32.6], "qd": "2026-09-30"}, {"id": "simeprop", "name": "Sime Darby Property", "ind": "Property", "slug": "malaysia-property", "fy": "FY Dec 2025", "rev": [4250, 4180], "np": [502.2, 517.7], "lbl": "9M 2026", "lp": [430.2, 599.7], "roe": null, "q": [88.4, 118.4, 143.5, 168.2, 87.6, 158.8, 322, 118.9], "qd": "2026-09-30"}, {"id": "mahsing", "name": "Mah Sing", "ind": "Property", "slug": "malaysia-property", "fy": "FY Dec 2025", "rev": [2520, 2516], "np": [240.8, 260.1], "lbl": "9M 2026", "lp": [198.3, 208.9], "roe": null, "q": [60.4, 66, 66, 66.3, 61.8, 68.1, 72.5, 68.4], "qd": "2026-09-30"}, {"id": "ecoworld", "name": "Eco World Development", "ind": "Property", "slug": "malaysia-property", "fy": "FY Oct 2026", "rev": [2930, 4302], "np": [438.1, 534.5], "lbl": "4Q FY2026", "lp": [126.7, 136.8], "roe": null, "q": [80.3, 129.8, 101.2, 126.7, 156.4, 129.1, 112.2, 136.8], "qd": "2026-10-31"}, {"id": "wprts", "name": "Westports", "ind": "Logistics", "slug": "malaysia-logistics", "fy": "FY Dec 2025", "rev": [2346, 3120], "np": [899.4, 998.3], "lbl": "9M 2026", "lp": [725.2, 1030.0], "roe": null, "q": [256.7, 222.5, 231.6, 271.1, 273.1, 326.5, 360.9, 342.6], "qd": "2026-09-30"}, {"id": "misc", "name": "MISC", "ind": "Logistics", "slug": "malaysia-logistics", "fy": "FY Dec 2025", "rev": [13240, 11150], "np": [1190, 1700], "lbl": "9M 2026", "lp": [1710, 2860], "roe": null, "q": [-446.2, 705.7, 464.4, 541.8, -11.7, 741.4, 1154, 961.8], "qd": "2026-09-30"}, {"id": "tasco", "name": "Tasco", "ind": "Logistics", "slug": "malaysia-logistics", "fy": "FY Mar 2026", "rev": [1010, 910.5], "np": [26.2, 37.5], "lbl": "1Q FY2027", "lp": [9.2, 8.5], "roe": null, "q": [14.3, -3.2, 9.2, 9.6, 10.1, 8.5, 8.5, 8.2], "qd": "2026-09-30"}, {"id": "maxis", "name": "Maxis", "ind": "Telcos", "slug": "malaysia-telcos", "fy": "FY Dec 2025", "rev": [10536, 10635], "np": [1396, 1561], "lbl": "9M 2026", "lp": [1181, 1300], "roe": null, "q": [321, 371, 398, 412, 380, 417, 436, 447], "qd": "2026-09-30"}, {"id": "cdb", "name": "CelcomDigi", "ind": "Telcos", "slug": "malaysia-telcos", "fy": "FY Dec 2025", "rev": [12679, 12958], "np": [1390, 1530], "lbl": "9M 2026", "lp": [1164, 1224], "roe": null, "q": [158.3, 384, 439, 341, 349.6, 418, 398, 408], "qd": "2026-09-30"}, {"id": "tm", "name": "Telekom Malaysia", "ind": "Telcos", "slug": "malaysia-telcos", "fy": "FY Dec 2025", "rev": [11710, 11870], "np": [2010, 1710], "lbl": "9M 2026", "lp": [1490.5, 1181.0], "roe": null, "q": [730.6, 401.2, 403, 686.3, 222.5, 321.5, 365.5, 494], "qd": "2026-09-30"}, {"id": "time", "name": "TIME dotCom", "ind": "Telcos", "slug": "malaysia-telcos", "fy": "FY Dec 2025", "rev": [1690.2, 1792.8], "np": [385.5, 427.1], "lbl": "9M 2026", "lp": [323.8, 368.8], "roe": null, "q": [114.4, 113, 104.6, 106.2, 104.4, 119.2, 134.6, 115], "qd": "2026-09-30"}, {"id": "axiata", "name": "Axiata", "ind": "Telcos", "slug": "malaysia-telcos", "fy": "FY Dec 2025", "rev": [12542, 11758], "np": [947, 365], "lbl": "9M 2026", "lp": [403.2, 352.0], "roe": null, "q": [-224.8, 159.8, 270.8, -27.4, -38.7, 273.8, 42.5, 35.7], "qd": "2026-09-30"}];
+</script>
+<script src="../assets/all-companies.js"></script>
+</body>
+</html>

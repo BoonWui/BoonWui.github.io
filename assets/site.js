@@ -125,6 +125,7 @@
       ['trading-desk/', 'Trading Desk', 'Today’s actions across the four trading plans, capital split, stress test']]],
     ['Stocks & AI', [
       ['bursa-monitor/', 'Bursa Malaysia Monitor', 'KLCI and about 50 large companies'],
+      ['malaysia-companies/', 'All Companies Compared', '47 Malaysian companies: sort, filter, scorecard'],
       ['malaysia-telcos/', 'Malaysia Telcos', 'Maxis, CelcomDigi, TM, TIME, Axiata: revenue, costs, profit'],
       ['malaysia-plantations/', 'Malaysia Plantations', 'SD Guthrie, IOI, KLK, Genting, UP: revenue, profit, CPO'],
       ['malaysia-banks/', 'Malaysia Banks', 'Maybank, Public Bank, CIMB, RHB, HLB, AmBank: profit, ROE'],
@@ -154,6 +155,7 @@
   var REL = {
     'palm-world/': ['import-margins/', 'world-demand/', 'india-imports/', 'indonesia/'],
     'import-margins/': ['refining-margins/', 'india-imports/', 'palm-world/', 'fcpo-drivers/'],
+    'malaysia-companies/': ['malaysia-telcos/', 'malaysia-banks/', 'malaysia-plantations/', 'bursa-monitor/'],
     'malaysia-telcos/': ['malaysia-banks/', 'malaysia-plantations/', 'bursa-monitor/', 'screener/', 'sp500-monitor/', 'us-connections/'],
     'malaysia-plantations/': ['palm-overview/', 'bmd-fcpo/', 'refining-margins/', 'malaysia-banks/'],
     'malaysia-banks/': ['malaysia-telcos/', 'malaysia-plantations/', 'malaysia-gloves/', 'bursa-monitor/'],
