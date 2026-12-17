@@ -70,6 +70,7 @@
   .isearch kbd { font: 600 11px var(--mono, monospace); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; margin-left: 4px; }
   .isub { font-size: 14px; color: var(--muted); margin: 8px 0 0; }
   #indTiles .mk[hidden] { display: none; }
+  #indTiles { grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
   .mk .k { font: 500 12px var(--mono); color: var(--muted); } .mk .v { font: 700 22px/1.15 var(--display); } .mk .s { font-size: 13px; color: var(--ink-2); }
   .up { color: #2563c9; } .dn { color: #c0392b; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .up { color: #5b9bff; } :root:not([data-theme="light"]) .dn { color: #f07a6c; } }
@@ -169,7 +170,7 @@
       <a class="mk" href="cftc-positions/"><span class="k">Soybean oil, funds net</span><span class="v" id="mkCf">–</span><span class="s" id="mkCfS">CFTC Fund Positions</span></a>
     </div>
     <div class="stats">
-      <div class="stat"><b>82</b><span>projects</span></div>
+      <div class="stat"><b>86</b><span>projects</span></div>
       <div class="stat"><b>30</b><span>live web tools</span></div>
       <div class="stat"><b>10</b><span>self-updating dashboards</span></div>
       <div class="stat"><b>Python</b><span>main language</span></div>
@@ -188,11 +189,15 @@
     <div class="sec-head"><h2 id="ind-h">Industry analysis</h2><p>Malaysian listed companies compared side by side: revenue, profit, margins, 2026 growth, a scorecard, what-if tools, ways to improve each business and risks. Type a company or industry to jump to it.</p></div>
     <div class="isearch"><input type="search" id="indQ" placeholder="Search a company or industry… e.g. Maybank, palm oil, Top Glove" aria-label="Search industry analysis" autocomplete="off"><button type="button" class="btn" id="indAll">Search all pages <kbd>/</kbd></button></div>
     <div class="markets conn2" id="indTiles">
-      <a class="mk" href="malaysia-telcos/" data-k="telco telecom mobile broadband fibre 5g maxis celcomdigi celcom digi tm telekom unifi time axiata malaysia telcos maxis, celcomdigi, tm, time dotcom, axiata"><span class="k">Telcos</span><span class="v" style="font-size:20px">Malaysia Telcos</span><span class="s">Maxis, CelcomDigi, TM, TIME dotCom, Axiata</span></a>
-      <a class="mk" href="malaysia-banks/" data-k="bank banks finance roe nim dividend maybank public bank pbbank cimb rhb hong leong hlb hlbank ambank ammb malaysia banks maybank, public bank, cimb, rhb, hong leong, ambank"><span class="k">Banks</span><span class="v" style="font-size:20px">Malaysia Banks</span><span class="s">Maybank, Public Bank, CIMB, RHB, Hong Leong, AmBank</span></a>
-      <a class="mk" href="malaysia-plantations/" data-k="plantation plantations palm oil cpo ffb sd guthrie sime darby ioi klk kuala lumpur kepong genting plantations genp united plantations up malaysia plantations sd guthrie, ioi, klk, genting plantations, united plantations"><span class="k">Plantations</span><span class="v" style="font-size:20px">Malaysia Plantations</span><span class="s">SD Guthrie, IOI, KLK, Genting Plantations, United Plantations</span></a>
-      <a class="mk" href="malaysia-gloves/" data-k="glove gloves rubber nitrile top glove topglov hartalega harta kossan supermax supermx malaysia glove makers top glove, hartalega, kossan, supermax"><span class="k">Gloves</span><span class="v" style="font-size:20px">Malaysia Glove Makers</span><span class="s">Top Glove, Hartalega, Kossan, Supermax</span></a>
-      <a class="mk" href="malaysia-oil-gas/" data-k="oil gas o&g energy fpso rig drilling petronas dialog yinson bumi armada velesto malaysia oil &amp; gas services dialog, yinson, bumi armada, velesto"><span class="k">Oil &amp; gas</span><span class="v" style="font-size:20px">Malaysia Oil &amp; Gas Services</span><span class="s">Dialog, Yinson, Bumi Armada, Velesto</span></a>
+      <a class="mk" href="malaysia-telcos/" data-k="telco telecom mobile broadband fibre 5g maxis celcomdigi celcom digi tm telekom unifi time axiata malaysia telcos maxis, celcomdigi, tm, time dotcom, axiata"><span class="k">Telcos</span><span class="v" style="font-size:20px">Telcos</span><span class="s">Maxis, CelcomDigi, TM, TIME dotCom, Axiata</span></a>
+      <a class="mk" href="malaysia-banks/" data-k="bank banks finance roe nim dividend maybank public bank pbbank cimb rhb hong leong hlb hlbank ambank ammb malaysia banks maybank, public bank, cimb, rhb, hong leong, ambank"><span class="k">Banks</span><span class="v" style="font-size:20px">Banks</span><span class="s">Maybank, Public Bank, CIMB, RHB, Hong Leong, AmBank</span></a>
+      <a class="mk" href="malaysia-plantations/" data-k="plantation plantations palm oil cpo ffb sd guthrie sime darby ioi klk kuala lumpur kepong genting plantations genp united plantations up malaysia plantations sd guthrie, ioi, klk, genting plantations, united plantations"><span class="k">Plantations</span><span class="v" style="font-size:20px">Plantations</span><span class="s">SD Guthrie, IOI, KLK, Genting Plantations, United Plantations</span></a>
+      <a class="mk" href="malaysia-gloves/" data-k="glove gloves rubber nitrile top glove topglov hartalega harta kossan supermax supermx malaysia glove makers top glove, hartalega, kossan, supermax"><span class="k">Gloves</span><span class="v" style="font-size:20px">Glove Makers</span><span class="s">Top Glove, Hartalega, Kossan, Supermax</span></a>
+      <a class="mk" href="malaysia-oil-gas/" data-k="oil gas o&g energy fpso rig drilling petronas dialog yinson bumi armada velesto malaysia oil &amp; gas services dialog, yinson, bumi armada, velesto"><span class="k">Oil &amp; gas</span><span class="v" style="font-size:20px">Oil &amp; Gas Services</span><span class="s">Dialog, Yinson, Bumi Armada, Velesto</span></a>
+      <a class="mk" href="malaysia-construction/" data-k="construction builder contractor data centre data center order book gamuda ijm sunway construction suncon kerjaya prospek malaysia construction &amp; data centres gamuda, ijm, sunway construction, kerjaya"><span class="k">Construction</span><span class="v" style="font-size:20px">Construction &amp; Data Centres</span><span class="s">Gamuda, IJM, Sunway Construction, Kerjaya</span></a>
+      <a class="mk" href="malaysia-consumer/" data-k="consumer staples food drink fmcg nestle nestlé milo f&n fraser neave 100plus ql resources familymart dutch lady milk malaysia consumer staples nestlé, f&amp;n, ql resources, dutch lady"><span class="k">Consumer</span><span class="v" style="font-size:20px">Consumer Staples</span><span class="s">Nestlé, F&amp;N, QL Resources, Dutch Lady</span></a>
+      <a class="mk" href="malaysia-power/" data-k="power utilities electricity energy gas tnb tenaga nasional ytl power petronas gas petgas malakoff ipp data centre malaysia power &amp; utilities tnb, ytl power, petronas gas, malakoff"><span class="k">Power</span><span class="v" style="font-size:20px">Power &amp; Utilities</span><span class="s">TNB, YTL Power, Petronas Gas, Malakoff</span></a>
+      <a class="mk" href="malaysia-reits/" data-k="reit reits property mall malls rent dividend distribution klcc klccp igb reit mid valley pavilion sunway reit malaysia reits klcc, igb reit, pavilion reit, sunway reit"><span class="k">REITs</span><span class="v" style="font-size:20px">REITs</span><span class="s">KLCC, IGB REIT, Pavilion REIT, Sunway REIT</span></a>
     </div>
     <p id="indNone" class="isub" hidden>No industry page matches. Press Enter to search all pages.</p>
   </section>
@@ -455,6 +460,34 @@
           <p>Dialog, Yinson, Bumi Armada and Velesto compared: revenue, net profit, margins, 2026 growth, order books and contract cover, a scorecard, levers and risks.</p>
           <div class="tags"><span>Oil &amp; gas</span><span>FPSO</span><span>Scorecard</span></div>
           <div class="acts"><a class="go" href="malaysia-oil-gas/">Open</a></div></div>
+      </article>
+      <article class="card" data-cat="dashboards">
+        <a class="thumb" href="malaysia-construction/" tabindex="-1" aria-hidden="true"><img src="assets/thumbs/malaysia-construction.jpg" alt="" loading="lazy" width="800" height="500"><span class="badge">Research</span></a>
+        <div class="body"><span class="cat">Industry analysis</span><h3><a href="malaysia-construction/">Malaysia Construction &amp; Data Centres: Revenue, Costs &amp; Profit</a></h3>
+          <p>Gamuda, IJM, Sunway Construction and Kerjaya Prospek compared: revenue, profit, margins, order books, the data-centre boom, a profit tree, levers and risks.</p>
+          <div class="tags"><span>Construction</span><span>Data centres</span><span>Order book</span></div>
+          <div class="acts"><a class="go" href="malaysia-construction/">Open</a></div></div>
+      </article>
+      <article class="card" data-cat="dashboards">
+        <a class="thumb" href="malaysia-consumer/" tabindex="-1" aria-hidden="true"><img src="assets/thumbs/malaysia-consumer.jpg" alt="" loading="lazy" width="800" height="500"><span class="badge">Research</span></a>
+        <div class="body"><span class="cat">Industry analysis</span><h3><a href="malaysia-consumer/">Malaysia Consumer Staples: Revenue, Costs &amp; Profit</a></h3>
+          <p>Nestlé Malaysia, F&amp;N, QL Resources and Dutch Lady compared: revenue, profit, margins, 2026 growth, price sensitivity, a profit tree, levers and risks.</p>
+          <div class="tags"><span>Consumer</span><span>Food &amp; drink</span><span>Scorecard</span></div>
+          <div class="acts"><a class="go" href="malaysia-consumer/">Open</a></div></div>
+      </article>
+      <article class="card" data-cat="dashboards">
+        <a class="thumb" href="malaysia-power/" tabindex="-1" aria-hidden="true"><img src="assets/thumbs/malaysia-power.jpg" alt="" loading="lazy" width="800" height="500"><span class="badge">Research</span></a>
+        <div class="body"><span class="cat">Industry analysis</span><h3><a href="malaysia-power/">Malaysia Power &amp; Utilities: Revenue, Costs &amp; Profit</a></h3>
+          <p>Tenaga Nasional, YTL Power, Petronas Gas and Malakoff compared: revenue, profit, margins, how each is paid, data-centre demand, a profit tree, levers and risks.</p>
+          <div class="tags"><span>Utilities</span><span>Power</span><span>Data centres</span></div>
+          <div class="acts"><a class="go" href="malaysia-power/">Open</a></div></div>
+      </article>
+      <article class="card" data-cat="dashboards">
+        <a class="thumb" href="malaysia-reits/" tabindex="-1" aria-hidden="true"><img src="assets/thumbs/malaysia-reits.jpg" alt="" loading="lazy" width="800" height="500"><span class="badge">Research</span></a>
+        <div class="body"><span class="cat">Industry analysis</span><h3><a href="malaysia-reits/">Malaysia REITs: Revenue, Costs &amp; Profit</a></h3>
+          <p>KLCC Property, IGB REIT, Pavilion REIT and Sunway REIT compared: rental revenue, profit, margins, distributions, rent sensitivity, a profit tree, levers and risks.</p>
+          <div class="tags"><span>REITs</span><span>Malls</span><span>Distributions</span></div>
+          <div class="acts"><a class="go" href="malaysia-reits/">Open</a></div></div>
       </article>
       <article class="card" data-cat="dashboards">
         <a class="thumb" href="palm-oil-fundamentals/" tabindex="-1" aria-hidden="true"><img src="assets/thumbs/palm-oil-fundamentals.jpg" alt="" loading="lazy" width="800" height="500"><span class="badge">Research report</span></a>

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Malaysia Construction & Data Centres: Revenue, Costs & Profit</title>
+<meta name="description" content="Gamuda, IJM, Sunway Construction and Kerjaya Prospek compared: revenue, net profit, margins, order books, the data-centre boom, a scorecard, levers and risks.">
+<link rel="canonical" href="https://boonwui.github.io/malaysia-construction/">
+<meta name="theme-color" content="#334155">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/site.js"></script>
+<style>
+  :root { --up: #2d64a8; --dn: #c0392b; --c1: #334155; --c2: #64748b; --c3: #94a3b8; --c4: #2d64a8; }
+  .wrap { display: grid; gap: 22px; }
+  .wrap > * { min-width: 0; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+  .tile { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); display: grid; gap: 4px; align-content: start; }
+  .tile .k { font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .tile .v { font: 800 28px/1.1 var(--display); }
+  .tile p { margin: 0; font-size: 14px; color: var(--ink-2); }
+  .up { color: var(--up); } .down { color: var(--dn); }
+  .card { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); min-width: 0; }
+  .card h2 { margin: 0 0 4px; font: 800 19px var(--display); }
+  .card .sub { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font: 500 13px var(--mono); color: var(--ink-2); margin-bottom: 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .chart svg { width: 100%; height: auto; display: block; }
+  .chart .ax { font: 500 12px var(--mono); fill: var(--muted); }
+  .chart .lb { font: 600 13px var(--mono); fill: var(--ink); }
+  .chart .vl { font: 600 12px var(--mono); fill: var(--ink-2); }
+  .chart .in { font: 600 11.5px var(--mono); fill: #fff; }
+  .chart .grid { stroke: var(--line); stroke-width: 1; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font: 600 12px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  td.n { font-family: var(--mono); }
+  td.na { color: var(--muted); font-family: var(--mono); }
+  tr.grp td { font: 700 13px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; background: color-mix(in srgb, var(--line) 35%, transparent); }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 14px; }
+  .note { font-size: 14px; color: var(--ink-2); line-height: 1.6; }
+  .note a, .card a { color: var(--accent); }
+  .scroll { overflow-x: auto; }
+  .take { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+  .take b { color: var(--ink); }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .seg button { font: 600 13px var(--mono); padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--c1); color: #fff; border-color: var(--c1); }
+  .who { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; }
+  .who div { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; color: var(--ink-2); }
+  .who b { display: block; color: var(--ink); font: 700 15px var(--display); margin-bottom: 2px; }
+  sup { font-size: 10px; color: var(--muted); }
+  .sim { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; align-items: start; }
+  .sl { display: grid; gap: 12px; }
+  .sl label { display: grid; gap: 4px; font-size: 14px; color: var(--ink-2); }
+  .sl label span { display: flex; justify-content: space-between; font: 600 13px var(--mono); }
+  .sl input[type=range] { width: 100%; accent-color: var(--c4); }
+  .res { display: grid; gap: 8px; }
+  .res .big { font: 800 30px/1.1 var(--display); }
+  .lev { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+  .lev div { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
+  .lev h3 { margin: 0 0 6px; font: 700 16px var(--display); }
+  .lev ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+  .lev .q { font: 600 12.5px var(--mono); color: var(--muted); margin: 8px 0 0; }
+  .rk { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6px; font: 700 12.5px var(--mono); text-align: center; }
+  .rk1 { background: var(--c4); color: #fff; } .rk2 { background: color-mix(in srgb, var(--c4) 55%, transparent); color: #fff; }
+  .risk td { font-family: "Source Sans 3", system-ui, sans-serif; font-size: 14.5px; white-space: normal; text-align: left; vertical-align: top; line-height: 1.45; }
+  .risk td:first-child { white-space: nowrap; font-weight: 600; }
+  .who .fy { display: block; font: 600 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+  #charts { display: grid; gap: 22px; }
+  .solo .chart svg { max-width: 620px; }
+  .solo .note { max-width: 900px; }
+  .slide { display: grid; gap: 4px; max-width: 520px; margin-bottom: 12px; }
+  .slide span { display: flex; justify-content: space-between; font: 600 13px var(--mono); color: var(--ink-2); }
+  .slide input { width: 100%; accent-color: var(--c4); }
+  #tables { display: grid; gap: 22px; }
+
+</style>
+<link rel="stylesheet" href="../assets/palm-neutral.css">
+</head>
+<body>
+<div class="app"><div class="wrap">
+  <div class="top"><a href="../">← BoonWui portfolio</a><span><a href="../malaysia-telcos/">Malaysia Telcos</a> · <a href="../bursa-monitor/">Bursa Malaysia Monitor</a></span></div>
+  <header style="display:grid;gap:8px">
+    <h1>Malaysia Construction &amp; Data Centres: Revenue, Costs &amp; Profit</h1>
+    <p class="lede">How four of Malaysia's biggest listed builders are doing in a record building cycle driven by data centres, rail and highways: revenue, profit, how much they keep, how much work is already signed, and how fast profit is growing in 2026.</p>
+  </header>
+
+  <div class="tiles" id="tiles"></div>
+
+  <section class="card">
+    <h2>Who they are</h2>
+    <p class="sub">All four are listed on Bursa Malaysia. Their financial years end in different months, shown on each card.</p>
+    <div class="who" id="who"></div>
+  </section>
+
+  <div id="charts" class="wrap"></div>
+
+  <div id="tables"></div>
+
+  <section class="card">
+    <h2>Scorecard</h2>
+    <p class="sub">Rank 1 (best) on each measure, from the figures on this page. Overall is the average rank; a dash means the figure isn't published.</p>
+    <div class="scroll"><table id="tScore"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Full figures</h2>
+    <p class="sub">RM million. Each company's latest full financial year against the year before, and its latest reported period against the same period a year earlier.</p>
+    <div class="scroll"><table id="tFull"></table></div>
+    <p class="note" id="fullNotes"></p>
+  </section>
+
+  <section class="card">
+    <h2>What the numbers say</h2>
+    <ul class="take"><li><b>Order books are at records.</b> Gamuda has RM65bn, about 3.5 years of revenue; Sunway Construction RM12.45bn, three-quarters of it data centres. Revenue for the next two to three years is largely signed.</li><li><b>Profit is growing faster than revenue.</b> Sunway Construction and Kerjaya saw revenue fall 21–28% in 2026 yet profit rise 23–34%, because the mix moved to better-paid jobs.</li><li><b>Kerjaya keeps the most</b>, about RM10 per RM100 of revenue, against Sunway Construction RM7 and Gamuda under RM6. Builders' margins are thin, so cost control and claims for variations matter.</li><li><b>IJM's collapse was one-off:</b> currency losses and a highway provision took FY2026 profit to RM3m, but first-half FY2027 profit is RM371m, more than double a year earlier.</li><li><b>Data centres are the theme:</b> Johor and Selangor hyperscale projects are driving the order books of Sunway Construction, Gamuda and Kerjaya.</li></ul>
+  </section>
+
+  <section class="card">
+    <h2>Ways to optimise the business</h2>
+    <p class="sub">The levers each company has, sized from its own numbers where possible (24% tax).</p>
+    <div class="lev" id="lev"></div>
+    <h3 style="margin:18px 0 8px;font:700 16px var(--display)">Levers for the whole industry</h3>
+    <ul class="take"><li><b>Bid selectively:</b> choose jobs where the margin covers the risk, not just to fill the order book.</li><li><b>Lock in material prices</b> (steel, cement) and pass on increases through contract clauses.</li><li><b>Prefabrication and digital design</b> (BIM) cut time on site and labour needs.</li><li><b>Claim variations promptly</b> and collect progress payments on time.</li><li><b>Data centres and energy</b> are the fastest-growing kinds of work.</li></ul>
+  </section>
+
+  <section class="card">
+    <h2>Risks to watch</h2>
+    <p class="sub">What could knock each company's profit, and the number in its next results that shows whether it's happening.</p>
+    <div class="scroll"><table class="risk" id="tRisk"></table></div>
+  </section>
+
+  <section class="card note">
+    <h2>Notes and sources</h2>
+    <p>Net profit is profit attributable to shareholders. Gamuda's FY2025 profit and 1Q FY2026 profit are worked back from reported growth (+5%, +19.6%). Kerjaya's 2024 revenue is worked back from its reported 22.5% growth. Revenue excludes joint ventures' share. Latest periods are the most recent quarter or year-to-date reported.</p>
+    <p>Sources: <a href="https://www.thestar.com.my/business/2026/09/29/gamuda-fy26-net-profit-rises-to-rm105bil-domestic-construction-earnings-surge-49">Gamuda FY2026</a> · <a href="https://www.businesstoday.com.my/2026/12/15/gamuda-1qfy2027-profit-rises-20-to-rm257-million-revenue-surges-to-rm5-3-billion/">Gamuda 1Q FY2027</a> · <a href="https://bernama.com/lite/news.php?id=2562454">IJM FY2026</a> · <a href="https://www.nst.com.my/amp/business/corporate/2026/11/1586467/ijms-q2-earnings-more-triples-rm233mil">IJM 1H FY2027</a> · <a href="https://fmtv5.freemalaysiatoday.com/category/highlight/2026/02/24/suncon-hits-all-time-high-after-net-profit-surges-94">SunCon FY2025</a> · <a href="https://www.thestar.com.my/business/business-news/2026/11/19/suncon-upbeat-on-data-centre-outlook-as-order-book-hits-record-rm1245bil">SunCon 9M2026</a> · <a href="https://www.thestar.com.my/business/business-news/2026/03/02/kerjaya-prospek-eyes-robust-pipeline">Kerjaya FY2025</a> · <a href="https://www.thestar.com.my/business/business-news/2026/11/25/kerjaya-prospek039s-3q-net-profit-rises-to-rm699mil-despite-lower-revenue">Kerjaya 9M2026</a></p>
+    <p>Figures checked on 17 December 2026. Financial years differ between companies, so each company's own latest year is used. Not investment advice.</p>
+  </section>
+</div></div>
+<script>window.SECTOR = {"cos": [{"id": "gamuda", "name": "Gamuda", "fy": "FY Jul 2026", "what": "Malaysia's largest builder: tunnels, rail (MRT), highways, data centres; big in Australia; also property in Malaysia, Vietnam and the UK.", "np": [1000, 1050], "latest": {"lbl": "1Q FY2027", "np": [215.2, 257.3]}, "m": {"cover": 3.5}, "note": "Fifth straight record year. Order book a record RM65bn (December 2026). About 90% of FY2027 revenue already covered by the order book (MBSB). Property profit fell; construction profit +45% in the latest quarter.", "rev": [15970, 18330]}, {"id": "ijm", "name": "IJM Corporation", "fy": "FY Mar 2026", "what": "Builder, property developer, quarry and building-materials maker, port and toll-road operator.", "np": [403.4, 3.2], "latest": {"lbl": "1H FY2027", "np": [161.4, 370.6]}, "m": {"cover": 2.1}, "note": "FY2026 profit almost wiped out by RM198m of foreign exchange losses and a highway provision; fourth quarter a RM174m loss. Recovery since: first-half FY2027 profit +130%. Construction order book RM14.5bn.", "rev": [6252, 6879], "short": "IJM"}, {"id": "suncon", "name": "Sunway Construction", "fy": "FY Dec 2025", "what": "Builder for data centres, factories and buildings, part of the Sunway group; three-quarters of its order book is data centres.", "np": [186.9, 361.8], "latest": {"lbl": "9M 2026", "np": [243.4, 327.1]}, "m": {"cover": 2.3}, "note": "Record year: profit +94%, dividend 50.5 sen. 2026 revenue is down 28% as big data-centre jobs peaked, but profit is up 34% on a better project mix. Order book a record RM12.45bn, RM9.41bn (76%) data centres.", "rev": [3520, 5340], "short": "SunCon"}, {"id": "kerjaya", "name": "Kerjaya Prospek", "fy": "FY Dec 2025", "what": "Builder of high-rise homes and buildings, mainly for its sister developer E&O and others; moving into data centres.", "np": [160.2, 224.7], "latest": {"lbl": "9M 2026", "np": [158.0, 193.9]}, "m": {"cover": 2.8}, "note": "Profit +40% in 2025. Nine-month 2026 revenue fell 21% but profit rose 23%. Order book RM6.1bn after a RM858m Johor data-centre job; net cash RM309m.", "rev": [1796, 2200], "short": "Kerjaya"}], "metrics": [{"key": "cover", "label": "Order book cover", "title": "Years of work already signed", "sub": "Order book divided by the latest year's revenue. More years means future revenue is more certain. IJM's is against group revenue, which includes non-construction businesses.", "fmt": "", "unit": " yrs", "dp": 1, "dir": 1, "range": [0, 4, 1]}], "levers": [["Gamuda", ["<b>Deliver the RM65bn order book</b> on time and on budget.", "<b>Grow in Australia</b>, now a big share of its work.", "<b>Fix property</b>, whose profit halved in the latest quarter."], "Biggest lever: execution"], ["IJM", ["<b>Hedge currency exposure</b> to stop one-off foreign exchange losses.", "<b>Rebuild construction margins</b> on the RM14.5bn order book.", "<b>Sell non-core assets</b> (ports, toll roads) to release cash."], "Biggest lever: avoiding one-off losses"], ["Sunway Construction", ["<b>Win the next data-centre wave</b>: tender book about RM15.7bn.", "<b>Keep margins high</b> as the mix shifts.", "<b>Advanced technology factories</b> as a second growth leg."], "Biggest lever: data-centre wins"], ["Kerjaya Prospek", ["<b>Diversify customers</b> beyond its sister developer.", "<b>More data-centre and industrial jobs</b> to grow the order book.", "<b>Keep its net cash</b> as a buffer."], "Biggest lever: new customers"]], "risks": [["Gamuda", "Cost overruns on large fixed-price jobs; property slowdown.", "Construction margin; property sales"], ["IJM", "More currency losses; weak property.", "Quarterly one-off items"], ["Sunway Construction", "Data-centre spending slowing (e.g. AI chip export rules).", "New data-centre awards"], ["Kerjaya Prospek", "Reliance on one sister developer.", "Share of jobs from outside the group"], ["Whole industry", "Delays to government projects; labour shortages; higher steel and cement costs; a data-centre slowdown.", "Contract awards; material prices"]], "tileSkip": ["ijm"], "tables": [{"title": "Order books", "sub": "Signed construction work not yet done, latest reported.", "head": ["Company", "Order book", "Data centres", "Latest wins"], "rows": [["Gamuda", "RM65bn (record)", "Part of order book", "MRT, Australian rail and energy projects"], ["IJM", "RM14.5bn", "–", "RM9.3bn of new jobs in FY2026"], ["Sunway Construction", "RM12.45bn (record)", "RM9.41bn (76%)", "RM9.8bn in 2026; RM1.74bn hyperscale data centre in Serendah"], ["Kerjaya Prospek", "RM6.1bn", "Johor data centre RM858m", "Ten contract wins in 2026"]], "wrap": true}], "tree": {"var": 0.8, "varLbl": "Variable costs (materials, subcontractors, site labour)", "fixLbl": "Fixed costs (staff, equipment, overheads)", "sub": "Pick a company and a move size. Each bar is the extra net profit from improving one lever by that much, ranked from most to least valuable.", "note": "Each lever on its own, others unchanged; 24% tax. Costs are revenue minus pre-tax profit. Selling more lifts revenue but also the costs that rise with volume; a higher price lifts revenue with no extra cost. The variable share of costs is a rough industry estimate."}, "playbook": {"revenue": ["<b>Win the right jobs:</b> data centres, energy and rail pay better than basic buildings.", "<b>Variation orders:</b> price and claim every change the client asks for.", "<b>Design-and-build</b> contracts earn more than build-only.", "<b>Recurring income</b> from quarries, concessions or maintenance smooths the cycle."], "cost": ["<b>Lock in steel and cement prices</b> when signing, or use price-adjustment clauses.", "<b>Prefabrication and BIM:</b> fewer workers and less rework on site.", "<b>Subcontractor management:</b> fewer, better subcontractors on fixed terms."], "capital": ["<b>Collect progress payments on time</b>: construction ties up a lot of working capital.", "<b>Share equipment</b> across sites instead of buying more.", "<b>Joint ventures</b> for mega projects to share risk and capital."], "find": ["<b>Margin per project</b>, tracked monthly against the bid margin.", "<b>Track:</b> order book cover, new wins, gross margin, days to collect cash.", "<b>Risk review</b> of every fixed-price job above a set size."], "traps": ["Bidding low to win volume and losing money for years.", "Fixed-price contracts without material-price protection.", "Relying on one client or one kind of project."]}};</script>
+<script src="../assets/sector-engine.js"></script>
+</body>
+</html>

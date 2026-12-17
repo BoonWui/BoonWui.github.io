@@ -168,7 +168,7 @@ if (P.priceSens) (function () {
   const X = v => L + (lx(v) - x0) / (x1 - x0) * (W - L - R), Y = v => Tp + (ny.max - v) / (ny.max - ny.min) * (H - Tp - B);
   let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Size against profitability">`;
   for (let v = ny.min; v <= ny.max + 1e-9; v += ny.step) s += `<line class="grid" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${+v.toFixed(1)}%</text>`;
-  const ticks = hasRev ? [500, 1000, 2000, 5000, 10000, 20000, 50000].filter(v => lx(v) >= x0 && lx(v) <= x1) : (() => { const n = nice(Math.min(...xs) - 800, Math.max(...xs) + 800, 5), a = []; for (let v = n.min; v <= n.max; v += n.step) if (v >= x0 && v <= x1) a.push(v); return a; })();
+  const ticks = hasRev ? [500, 1000, 2000, 5000, 10000, 20000, 50000, 100000].filter(v => lx(v) >= x0 && lx(v) <= x1) : (() => { const n = nice(Math.min(...xs) - 800, Math.max(...xs) + 800, 5), a = []; for (let v = n.min; v <= n.max; v += n.step) if (v >= x0 && v <= x1) a.push(v); return a; })();
   ticks.forEach(v => s += `<line class="grid" x1="${X(v)}" x2="${X(v)}" y1="${Tp}" y2="${H - B}"/><text class="ax" x="${X(v)}" y="${H - B + 16}" text-anchor="middle">${v >= 1000 ? "RM" + v / 1000 + "bn" : "RM" + v + "m"}</text>`);
   s += `<text class="ax" x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">${hasRev ? "Revenue" : "Net profit"}</text>`;
   if (ny.min < 0) s += `<line x1="${L}" x2="${W - R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--ink-2)"/>`;

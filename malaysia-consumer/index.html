@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Malaysia Consumer Staples: Revenue, Costs & Profit</title>
+<meta name="description" content="Nestlé Malaysia, F&N, QL Resources and Dutch Lady compared: revenue, net profit, margins, 2026 growth, price sensitivity, a scorecard, levers and risks.">
+<link rel="canonical" href="https://boonwui.github.io/malaysia-consumer/">
+<meta name="theme-color" content="#334155">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/site.js"></script>
+<style>
+  :root { --up: #2d64a8; --dn: #c0392b; --c1: #334155; --c2: #64748b; --c3: #94a3b8; --c4: #2d64a8; }
+  .wrap { display: grid; gap: 22px; }
+  .wrap > * { min-width: 0; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+  .tile { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); display: grid; gap: 4px; align-content: start; }
+  .tile .k { font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .tile .v { font: 800 28px/1.1 var(--display); }
+  .tile p { margin: 0; font-size: 14px; color: var(--ink-2); }
+  .up { color: var(--up); } .down { color: var(--dn); }
+  .card { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); min-width: 0; }
+  .card h2 { margin: 0 0 4px; font: 800 19px var(--display); }
+  .card .sub { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font: 500 13px var(--mono); color: var(--ink-2); margin-bottom: 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .chart svg { width: 100%; height: auto; display: block; }
+  .chart .ax { font: 500 12px var(--mono); fill: var(--muted); }
+  .chart .lb { font: 600 13px var(--mono); fill: var(--ink); }
+  .chart .vl { font: 600 12px var(--mono); fill: var(--ink-2); }
+  .chart .in { font: 600 11.5px var(--mono); fill: #fff; }
+  .chart .grid { stroke: var(--line); stroke-width: 1; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font: 600 12px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  td.n { font-family: var(--mono); }
+  td.na { color: var(--muted); font-family: var(--mono); }
+  tr.grp td { font: 700 13px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; background: color-mix(in srgb, var(--line) 35%, transparent); }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 14px; }
+  .note { font-size: 14px; color: var(--ink-2); line-height: 1.6; }
+  .note a, .card a { color: var(--accent); }
+  .scroll { overflow-x: auto; }
+  .take { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+  .take b { color: var(--ink); }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .seg button { font: 600 13px var(--mono); padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--c1); color: #fff; border-color: var(--c1); }
+  .who { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; }
+  .who div { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; color: var(--ink-2); }
+  .who b { display: block; color: var(--ink); font: 700 15px var(--display); margin-bottom: 2px; }
+  sup { font-size: 10px; color: var(--muted); }
+  .sim { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; align-items: start; }
+  .sl { display: grid; gap: 12px; }
+  .sl label { display: grid; gap: 4px; font-size: 14px; color: var(--ink-2); }
+  .sl label span { display: flex; justify-content: space-between; font: 600 13px var(--mono); }
+  .sl input[type=range] { width: 100%; accent-color: var(--c4); }
+  .res { display: grid; gap: 8px; }
+  .res .big { font: 800 30px/1.1 var(--display); }
+  .lev { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+  .lev div { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
+  .lev h3 { margin: 0 0 6px; font: 700 16px var(--display); }
+  .lev ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+  .lev .q { font: 600 12.5px var(--mono); color: var(--muted); margin: 8px 0 0; }
+  .rk { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6px; font: 700 12.5px var(--mono); text-align: center; }
+  .rk1 { background: var(--c4); color: #fff; } .rk2 { background: color-mix(in srgb, var(--c4) 55%, transparent); color: #fff; }
+  .risk td { font-family: "Source Sans 3", system-ui, sans-serif; font-size: 14.5px; white-space: normal; text-align: left; vertical-align: top; line-height: 1.45; }
+  .risk td:first-child { white-space: nowrap; font-weight: 600; }
+  .who .fy { display: block; font: 600 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+  #charts { display: grid; gap: 22px; }
+  .solo .chart svg { max-width: 620px; }
+  .solo .note { max-width: 900px; }
+  .slide { display: grid; gap: 4px; max-width: 520px; margin-bottom: 12px; }
+  .slide span { display: flex; justify-content: space-between; font: 600 13px var(--mono); color: var(--ink-2); }
+  .slide input { width: 100%; accent-color: var(--c4); }
+  #tables { display: grid; gap: 22px; }
+
+</style>
+<link rel="stylesheet" href="../assets/palm-neutral.css">
+</head>
+<body>
+<div class="app"><div class="wrap">
+  <div class="top"><a href="../">← BoonWui portfolio</a><span><a href="../malaysia-telcos/">Malaysia Telcos</a> · <a href="../bursa-monitor/">Bursa Malaysia Monitor</a></span></div>
+  <header style="display:grid;gap:8px">
+    <h1>Malaysia Consumer Staples: Revenue, Costs &amp; Profit</h1>
+    <p class="lede">How four of Malaysia's biggest food and drink companies are doing: what they sell, how much they keep from each ringgit, how fast profit is growing in 2026, and how much a small price rise is worth to them.</p>
+  </header>
+
+  <div class="tiles" id="tiles"></div>
+
+  <section class="card">
+    <h2>Who they are</h2>
+    <p class="sub">All four are listed on Bursa Malaysia. Their financial years end in different months, shown on each card.</p>
+    <div class="who" id="who"></div>
+  </section>
+
+  <div id="charts" class="wrap"></div>
+
+  <div id="tables"></div>
+
+  <section class="card">
+    <h2>Scorecard</h2>
+    <p class="sub">Rank 1 (best) on each measure, from the figures on this page. Overall is the average rank; a dash means the figure isn't published.</p>
+    <div class="scroll"><table id="tScore"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Full figures</h2>
+    <p class="sub">RM million. Each company's latest full financial year against the year before, and its latest reported period against the same period a year earlier.</p>
+    <div class="scroll"><table id="tFull"></table></div>
+    <p class="note" id="fullNotes"></p>
+  </section>
+
+  <section class="card">
+    <h2>What the numbers say</h2>
+    <ul class="take"><li><b>Nestlé is back in form:</b> 2025 profit +23% and nine-month 2026 profit +44%, helped by softer commodity costs and growing exports.</li><li><b>F&N shows the cost of one weak market.</b> Malaysia grew, but Indochina revenue fell 17%, so group profit fell 14%. Its fourth quarter (+18%) suggests the worst has passed.</li><li><b>Margins are tight across the board:</b> RM6–9 of profit per RM100 of sales. A 3% price rise would add roughly a quarter to two-fifths to profit, which is why commodity costs and pricing power matter so much.</li><li><b>QL is busy but not more profitable:</b> revenue +16% in the half year, profit only +1%, as poultry and FamilyMart margins were squeezed.</li><li><b>Dutch Lady widened its gross margin</b> by 1.5 points through efficiency and newer products, and nine-month profit is up 35%.</li></ul>
+  </section>
+
+  <section class="card">
+    <h2>Ways to optimise the business</h2>
+    <p class="sub">The levers each company has, sized from its own numbers where possible (24% tax).</p>
+    <div class="lev" id="lev"></div>
+    <h3 style="margin:18px 0 8px;font:700 16px var(--display)">Levers for the whole industry</h3>
+    <ul class="take"><li><b>Small, regular price increases</b> rather than big jumps.</li><li><b>Hedge commodities</b> (cocoa, coffee, sugar, milk powder) and the US dollar.</li><li><b>Premium and healthier products</b> sell at higher margins.</li><li><b>Exports and halal markets</b> grow beyond Malaysia's 34 million people.</li><li><b>Route-to-market efficiency:</b> direct delivery to shops, e-commerce, fewer distributors.</li></ul>
+  </section>
+
+  <section class="card">
+    <h2>Risks to watch</h2>
+    <p class="sub">What could knock each company's profit, and the number in its next results that shows whether it's happening.</p>
+    <div class="scroll"><table class="risk" id="tRisk"></table></div>
+  </section>
+
+  <section class="card note">
+    <h2>Notes and sources</h2>
+    <p>Net profit is profit attributable to shareholders. Nestlé's 2024 revenue, F&N's FY2025 revenue and Dutch Lady's 2024 revenue are worked back from reported growth; F&N's 4Q FY2025 profit from its reported 18% rise. Latest periods are the most recent quarter or year-to-date reported.</p>
+    <p>Sources: <a href="https://www.businesstoday.com.my/2026/02/25/nestle-malaysia-fy25-profit-up-23-to-rm513-million-stages-solid-q4/">Nestlé FY2025</a> · <a href="https://www.thestar.com.my/business/business-news/2026/10/27/nestle-malaysia-affirms-positive-outlook-for-fy26">Nestlé 9M2026</a> · <a href="https://www.thestar.com.my/business/business-news/2026/11/06/fn-registers-revenue-of-rm492bil-in-fy26">F&N FY2026</a> · <a href="https://www.nst.com.my/amp/business/corporate/2026/05/1450505/ql-resources-posts-lower-net-profit-rm45035mil-fy26">QL FY2026</a> · <a href="https://www.businesstoday.com.my/2026/11/29/ql-relying-on-marine-unit-as-margin-pressure-hits-poultry-and-family-mart-business/">QL 1H FY2027</a> · <a href="https://www.businesstoday.com.my/2026/02/25/dutch-lady-records-rm1-5-billion-in-fy25-revenue-pat-at-rm103-million/">Dutch Lady FY2025</a> · <a href="https://www.thestar.com.my/business/business-news/2026/11/18/dutch-lady-3q-net-profit-rises-262-declares-40-sen-dividend">Dutch Lady 9M2026</a></p>
+    <p>Figures checked on 17 December 2026. Financial years differ between companies, so each company's own latest year is used. Not investment advice.</p>
+  </section>
+</div></div>
+<script>window.SECTOR = {"cos": [{"id": "nestle", "name": "Nestlé Malaysia", "fy": "FY Dec 2025", "what": "Milo, Nescafé, Maggi, Nestum and other packaged food and drinks; growing exports from its Malaysian halal hub.", "np": [415.6, 513.0], "latest": {"lbl": "9M 2026", "np": [387.5, 557.6]}, "m": {}, "note": "Sales +10.5% with double-digit export growth. Nine-month 2026 profit +44%: higher sales, softer commodity costs and efficiency gains. Interim dividend 80 sen.", "rev": [6226, 6880], "short": "Nestlé"}, {"id": "fn", "name": "Fraser & Neave Holdings", "fy": "FY Sep 2026", "what": "100Plus, Seasons, F&N and Teapot dairies; operations in Malaysia and Thailand (Indochina).", "np": [508.5, 437.1], "latest": {"lbl": "4Q FY2026", "np": [114.3, 135.1]}, "m": {}, "note": "Malaysia revenue +3.3% but Indochina −16.6% on border disruption and weaker tourism. Fourth-quarter profit +18%. Profit after tax RM440m (The Star) or net profit RM437m (The Edge).", "rev": [5195, 4920], "short": "F&N"}, {"id": "ql", "name": "QL Resources", "fy": "FY Mar 2026", "what": "Fishmeal and surimi (marine), eggs and poultry, palm oil, and the FamilyMart convenience stores in Malaysia.", "np": [455.1, 450.4], "latest": {"lbl": "1H FY2027", "np": [216.8, 218.8]}, "m": {}, "note": "Revenue flat. First-half FY2027 revenue +16% but profit only +1%: marine products strong, poultry and FamilyMart margins under pressure.", "rev": [7070, 7047], "short": "QL"}, {"id": "dlady", "name": "Dutch Lady", "fy": "FY Dec 2025", "what": "Dutch Lady milk, yoghurt drinks and growing-up milk; part of FrieslandCampina.", "np": [96.6, 103.3], "latest": {"lbl": "9M 2026", "np": [80.5, 108.6]}, "m": {}, "note": "Gross margin +1.5 points to 35.3%; operating profit +18%, but higher tax held net profit to +7%. Nine-month 2026 profit +35%.", "rev": [1445, 1500]}], "metrics": [], "levers": [["Nestlé", ["<b>Exports from the halal hub</b> to the Middle East and Asia.", "<b>Premium products</b> and smaller packs for price-sensitive buyers.", "<b>Hedge cocoa and coffee</b> so cost swings don't hit margins."], "Biggest lever: exports and mix"], ["F&N", ["<b>Fix Indochina</b>: distribution and tourism recovery in Thailand.", "<b>Its own dairy farm</b> to cut milk-powder imports over time.", "<b>Price rises only as a last resort</b>, as management says; cut costs first."], "Biggest lever: Indochina recovery"], ["QL", ["<b>Raise FamilyMart margins</b> (store productivity, own-brand products).", "<b>Feed and poultry pricing</b> to pass on costs faster.", "<b>Marine products</b> are the current earnings engine."], "Biggest lever: retail margins"], ["Dutch Lady", ["<b>Keep the gross-margin gains</b> through efficiency and newer products.", "<b>Food-service channel</b> (cafés, hotels) growth.", "<b>Manage milk-powder costs</b> with the parent's sourcing."], "Biggest lever: product mix"]], "risks": [["Nestlé", "Cocoa and coffee prices rising again; boycott effects.", "Gross margin; domestic sales growth"], ["F&N", "Indochina weakness; sugar tax changes.", "Indochina revenue"], ["QL", "Egg and chicken price controls; feed costs.", "Poultry and FamilyMart profit"], ["Dutch Lady", "Milk-powder prices; ringgit weakness.", "Gross margin"], ["Whole industry", "Sugar tax, subsidy changes and price controls; a weaker ringgit raises imported costs.", "Commodity prices; ringgit/US dollar"]], "priceSens": {"pct": 3, "title": "If prices were 3% higher", "sub": "Extra net profit from a 3% higher average selling price on the same volume, as a share of last year's profit (24% tax, no extra cost).", "note": "In practice some customers buy less after a price rise, so the real gain is smaller; this is the upper limit.", "what": "Consumer firms rarely move prices more than a few percent a year."}, "tree": {"var": 0.7, "varLbl": "Variable costs (ingredients, packaging, delivery)", "fixLbl": "Fixed costs (staff, factories, advertising)", "sub": "Pick a company and a move size. Each bar is the extra net profit from improving one lever by that much, ranked from most to least valuable.", "note": "Each lever on its own, others unchanged; 24% tax. Costs are revenue minus pre-tax profit. Selling more lifts revenue but also the costs that rise with volume; a higher price lifts revenue with no extra cost. The variable share of costs is a rough industry estimate."}, "playbook": {"revenue": ["<b>Pricing power:</b> strong brands raise prices in small steps without losing buyers.", "<b>Pack sizes:</b> smaller packs for tight budgets, bigger packs for value.", "<b>Premium and healthier lines</b> earn more per unit.", "<b>Exports</b>, especially halal products, open markets beyond Malaysia."], "cost": ["<b>Hedge commodities</b> (cocoa, coffee, sugar, milk powder) and the US dollar.", "<b>Fewer products:</b> cut slow sellers that tie up factory time and shelf space.", "<b>Automate factories</b> and warehouses."], "capital": ["<b>Hold less stock:</b> better demand forecasts cut working capital.", "<b>Share distribution</b> with partners instead of owning every truck.", "<b>High dividend payout</b> is fine when capex needs are low."], "find": ["<b>Profit per product and per channel</b> (supermarket, convenience store, online, food service).", "<b>Track monthly:</b> volume, price/mix, gross margin, advertising per ringgit of sales.", "<b>Price tests</b> in one region before a national rise."], "traps": ["Cutting advertising to hit a quarter: brands weaken slowly and then quickly.", "Too many products with too little volume each.", "Ignoring a weak overseas market until it drags the group."]}};</script>
+<script src="../assets/sector-engine.js"></script>
+</body>
+</html>
