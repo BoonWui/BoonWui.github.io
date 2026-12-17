@@ -126,6 +126,10 @@
     ['Stocks & AI', [
       ['bursa-monitor/', 'Bursa Malaysia Monitor', 'KLCI and about 50 large companies'],
       ['malaysia-telcos/', 'Malaysia Telcos', 'Maxis, CelcomDigi, TM, TIME, Axiata: revenue, costs, profit'],
+      ['malaysia-plantations/', 'Malaysia Plantations', 'SD Guthrie, IOI, KLK, Genting, UP: revenue, profit, CPO'],
+      ['malaysia-banks/', 'Malaysia Banks', 'Maybank, Public Bank, CIMB, RHB, HLB, AmBank: profit, ROE'],
+      ['malaysia-gloves/', 'Malaysia Glove Makers', 'Top Glove, Hartalega, Kossan, Supermax: the 2026 recovery'],
+      ['malaysia-oil-gas/', 'Malaysia Oil & Gas Services', 'Dialog, Yinson, Bumi Armada, Velesto: profit and contract cover'],
       ['sp500-monitor/', 'S&P 500 Monitor', 'The index and its biggest companies'],
       ['us-connections/', 'US Market Connections', 'Top 100 S&P 500 / Nasdaq stocks: weights, links, who moves the market'],
       ['screener/', 'Stock Screener', 'Filter stocks by valuation and trend'],
@@ -142,7 +146,11 @@
   var REL = {
     'palm-world/': ['import-margins/', 'world-demand/', 'india-imports/', 'indonesia/'],
     'import-margins/': ['refining-margins/', 'india-imports/', 'palm-world/', 'fcpo-drivers/'],
-    'malaysia-telcos/': ['bursa-monitor/', 'screener/', 'sp500-monitor/', 'us-connections/'],
+    'malaysia-telcos/': ['malaysia-banks/', 'malaysia-plantations/', 'bursa-monitor/', 'screener/', 'sp500-monitor/', 'us-connections/'],
+    'malaysia-plantations/': ['palm-overview/', 'bmd-fcpo/', 'refining-margins/', 'malaysia-banks/'],
+    'malaysia-banks/': ['malaysia-telcos/', 'malaysia-plantations/', 'malaysia-gloves/', 'bursa-monitor/'],
+    'malaysia-gloves/': ['malaysia-telcos/', 'malaysia-plantations/', 'malaysia-banks/', 'bursa-monitor/'],
+    'malaysia-oil-gas/': ['malaysia-telcos/', 'malaysia-plantations/', 'malaysia-banks/', 'bursa-monitor/'],
     'refining-margins/': ['import-margins/', 'indonesia-export-tax/', 'palm-supply/', 'bmd-fcpo/'],
     'palm-signals/': ['mpob-nowcast/', 'bmd-fcpo/', 'weather-monitor/', 'biodiesel/'],
     'palm-connections/': ['fcpo-drivers/', 'palm-signals/', 'palm-overview/', 'fcpo-model/'],

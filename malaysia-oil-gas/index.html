@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Malaysia Oil & Gas Services: Revenue, Costs & Profit</title>
+<meta name="description" content="Dialog, Yinson, Bumi Armada and Velesto compared: revenue, net profit, margins, 2026 growth, contract cover, price sensitivity, a scorecard, levers and risks.">
+<link rel="canonical" href="https://boonwui.github.io/malaysia-oil-gas/">
+<meta name="theme-color" content="#334155">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/site.js"></script>
+<style>
+  :root { --up: #2d64a8; --dn: #c0392b; --c1: #334155; --c2: #64748b; --c3: #94a3b8; --c4: #2d64a8; }
+  .wrap { display: grid; gap: 22px; }
+  .wrap > * { min-width: 0; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+  .tile { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); display: grid; gap: 4px; align-content: start; }
+  .tile .k { font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .tile .v { font: 800 28px/1.1 var(--display); }
+  .tile p { margin: 0; font-size: 14px; color: var(--ink-2); }
+  .up { color: var(--up); } .down { color: var(--dn); }
+  .card { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); min-width: 0; }
+  .card h2 { margin: 0 0 4px; font: 800 19px var(--display); }
+  .card .sub { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font: 500 13px var(--mono); color: var(--ink-2); margin-bottom: 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .chart svg { width: 100%; height: auto; display: block; }
+  .chart .ax { font: 500 12px var(--mono); fill: var(--muted); }
+  .chart .lb { font: 600 13px var(--mono); fill: var(--ink); }
+  .chart .vl { font: 600 12px var(--mono); fill: var(--ink-2); }
+  .chart .in { font: 600 11.5px var(--mono); fill: #fff; }
+  .chart .grid { stroke: var(--line); stroke-width: 1; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font: 600 12px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  td.n { font-family: var(--mono); }
+  td.na { color: var(--muted); font-family: var(--mono); }
+  tr.grp td { font: 700 13px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; background: color-mix(in srgb, var(--line) 35%, transparent); }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 14px; }
+  .note { font-size: 14px; color: var(--ink-2); line-height: 1.6; }
+  .note a, .card a { color: var(--accent); }
+  .scroll { overflow-x: auto; }
+  .take { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+  .take b { color: var(--ink); }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .seg button { font: 600 13px var(--mono); padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--c1); color: #fff; border-color: var(--c1); }
+  .who { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; }
+  .who div { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; color: var(--ink-2); }
+  .who b { display: block; color: var(--ink); font: 700 15px var(--display); margin-bottom: 2px; }
+  sup { font-size: 10px; color: var(--muted); }
+  .sim { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; align-items: start; }
+  .sl { display: grid; gap: 12px; }
+  .sl label { display: grid; gap: 4px; font-size: 14px; color: var(--ink-2); }
+  .sl label span { display: flex; justify-content: space-between; font: 600 13px var(--mono); }
+  .sl input[type=range] { width: 100%; accent-color: var(--c4); }
+  .res { display: grid; gap: 8px; }
+  .res .big { font: 800 30px/1.1 var(--display); }
+  .lev { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+  .lev div { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
+  .lev h3 { margin: 0 0 6px; font: 700 16px var(--display); }
+  .lev ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+  .lev .q { font: 600 12.5px var(--mono); color: var(--muted); margin: 8px 0 0; }
+  .rk { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6px; font: 700 12.5px var(--mono); text-align: center; }
+  .rk1 { background: var(--c4); color: #fff; } .rk2 { background: color-mix(in srgb, var(--c4) 55%, transparent); color: #fff; }
+  .risk td { font-family: "Source Sans 3", system-ui, sans-serif; font-size: 14.5px; white-space: normal; text-align: left; vertical-align: top; line-height: 1.45; }
+  .risk td:first-child { white-space: nowrap; font-weight: 600; }
+  .who .fy { display: block; font: 600 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+  #charts { display: grid; gap: 22px; }
+  .solo .chart svg { max-width: 620px; }
+  .solo .note { max-width: 900px; }
+
+</style>
+<link rel="stylesheet" href="../assets/palm-neutral.css">
+</head>
+<body>
+<div class="app"><div class="wrap">
+  <div class="top"><a href="../">← BoonWui portfolio</a><span><a href="../malaysia-telcos/">Malaysia Telcos</a> · <a href="../bursa-monitor/">Bursa Malaysia Monitor</a></span></div>
+  <header style="display:grid;gap:8px">
+    <h1>Malaysia Oil &amp; Gas Services: Revenue, Costs &amp; Profit</h1>
+    <p class="lede">How four of Malaysia's biggest listed oil and gas service companies are doing: tank terminals and engineering (Dialog), floating production vessels (Yinson, Bumi Armada) and drilling rigs (Velesto). How much they earn, how much they keep, and how secure their future revenue is.</p>
+  </header>
+
+  <div class="tiles" id="tiles"></div>
+
+  <section class="card">
+    <h2>Who they are</h2>
+    <p class="sub">All four are listed on Bursa Malaysia. Their financial years end in different months, shown on each card.</p>
+    <div class="who" id="who"></div>
+  </section>
+
+  <div id="charts" class="wrap"></div>
+
+  <section class="card">
+    <h2>Contract cover</h2>
+    <p class="sub">How much future revenue is already signed: the main thing that makes these companies' profits predictable.</p>
+    <div class="scroll"><table id="tExtra"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Scorecard</h2>
+    <p class="sub">Rank 1 (best) on each measure, from the figures on this page. Overall is the average rank; a dash means the figure isn't published.</p>
+    <div class="scroll"><table id="tScore"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Full figures</h2>
+    <p class="sub">RM million. Each company's latest full financial year against the year before, and its latest reported period against the same period a year earlier.</p>
+    <div class="scroll"><table id="tFull"></table></div>
+    <p class="note" id="fullNotes"></p>
+  </section>
+
+  <section class="card">
+    <h2>What the numbers say</h2>
+    <ul class="take"><li><b>Dialog is the standout:</b> profit almost doubled to RM594m on new tank terminals and upstream fields, and kept growing (+18%) in the latest quarter.</li><li><b>Yinson's fall is a timing effect.</b> Profit fell 45% because the big vessel-building contracts ended; the vessels now earn long-term charter income, and profit is rising again (+15% in the first half).</li><li><b>Bumi Armada keeps the most of each ringgit</b> (about RM28 per RM100) because its FPSOs are paid for, but lower charter rates cut revenue 31% and profit 31% in 2025 and another 58% in the first half of 2026.</li><li><b>Velesto is the most exposed to the oil cycle.</b> With short contracts, falling rig use and day rates cut its first-half 2026 profit by about 72%.</li><li><b>Profit isn't revenue.</b> Yinson has the biggest revenue, but Dialog and Bumi Armada keep more of theirs.</li></ul>
+  </section>
+
+  <section class="card">
+    <h2>Ways to optimise the business</h2>
+    <p class="sub">The levers each company has, sized from its own numbers where possible (24% tax).</p>
+    <div class="lev" id="lev"></div>
+    <h3 style="margin:18px 0 8px;font:700 16px var(--display)">Levers for the whole industry</h3>
+    <ul class="take"><li><b>Long-term contracts</b> make income predictable and lower borrowing costs.</li><li><b>Pay down debt</b> while cash flow is strong: these businesses are capital-heavy.</li><li><b>Petronas spending</b> drives Malaysian work; winning overseas work diversifies.</li><li><b>Energy transition:</b> carbon capture, gas and renewables services for the next 20 years.</li><li><b>Cost control on vessels and rigs:</b> maintenance, crew and insurance.</li></ul>
+  </section>
+
+  <section class="card">
+    <h2>Risks to watch</h2>
+    <p class="sub">What could knock each company's profit, and the number in its next results that shows whether it's happening.</p>
+    <div class="scroll"><table class="risk" id="tRisk"></table></div>
+  </section>
+
+  <section class="card note">
+    <h2>Notes and sources</h2>
+    <p>Net profit is profit attributable to shareholders. Dialog's FY2025 revenue is worked back from its reported 10.6% growth; Yinson's year-earlier profit from its reported 45% fall. Bumi Armada's and Velesto's first-half 2025 profit is the sum of their reported quarters. Latest periods are the most recent quarter or year-to-date reported.</p>
+    <p>Sources: <a href="https://www.thestar.com.my/business/business-news/2026/08/20/dialogs-fy26-net-profit-nearly-doubles-to-rm5935mil">Dialog FY2026</a> · <a href="https://www.thestar.com.my/business/business-news/2026/11/18/dialog-registers-improved-showing-in-first-quarter">Dialog 1Q FY2027</a> · <a href="https://www.freemalaysiatoday.com/category/nation/2026/03/19/yinsons-fy2026-net-profit-plunges-45">Yinson FY2026</a> · <a href="https://www.thestar.com.my/business/business-news/2026/09/30/yinson-2q-earnings-rise-267-to-rm128mil">Yinson 1H FY2027</a> · <a href="https://www.bumiarmada.com/wp-content/uploads/2026/02/Q4-2025-BAB-Media-Release.pdf">Bumi Armada FY2025</a> · <a href="https://www.businesstoday.com.my/2026/08/27/bumi-armada-net-profit-drops-58-to-rm111-million-in-1h-2026/">Bumi Armada 1H2026</a> · <a href="https://velesto.com/media/4q2025-financial-results-velesto-declares-record-dividend-on-solid-fy2025-performance">Velesto FY2025</a> · <a href="https://www.thestar.com.my/business/business-news/2026/08/21/velesto-posts-breakeven-net-profit-in-2q-declares-025c-divshare">Velesto 2Q2026</a></p>
+    <p>Figures checked on 17 December 2026. Financial years differ between companies, so each company's own latest year is used. Not investment advice.</p>
+  </section>
+</div></div>
+<script>window.SECTOR = {"cos": [{"id": "dialog", "name": "Dialog Group", "fy": "FY Jun 2026", "what": "Tank terminals at Pengerang and Tanjung Langsat, engineering and plant services, and stakes in upstream oil and gas fields.", "np": [303.8, 593.5], "latest": {"lbl": "1Q FY2027", "np": [140.0, 165.1]}, "m": {}, "note": "Analysts put core profit growth at about 40–46%. Revenue growth is reported as +10.6% (The Star) or +15.3% (The Edge).", "rev": [2604, 2880], "short": "Dialog"}, {"id": "yinson", "name": "Yinson", "fy": "FY Jan 2026", "what": "Builds and leases floating production, storage and offloading vessels (FPSOs) to oil companies worldwide; also renewables and green technology.", "np": [1242, 683], "latest": {"lbl": "1H FY2027", "np": [216, 248]}, "m": {}, "note": "Revenue and profit fell as vessel-building (EPCIC) revenue ended and renewables were written down. Charter income is now growing. Order book about RM85bn over 20–25 years (its share).", "rev": [7610, 5440]}, {"id": "armada", "name": "Bumi Armada", "fy": "FY Dec 2025", "what": "Owns and operates FPSOs and offshore support vessels, in Nigeria, Angola, India, Malaysia and the North Sea.", "np": [634.0, 439.0], "latest": {"lbl": "1H 2026", "np": [264, 111]}, "m": {}, "note": "Lower charter rates on the Armada Kraken (North Sea) and Olombendo FPSOs cut revenue 31%. Firm order book RM7.9bn (RM8.8bn more in options). Debt has fallen sharply.", "rev": [2299.2, 1588.9]}, {"id": "velesto", "name": "Velesto Energy", "fy": "FY Dec 2025", "what": "Malaysia's largest drilling-rig owner: six jack-up rigs, mostly for Petronas and its partners.", "np": [207.7, 202.2], "latest": {"lbl": "1H 2026", "np": [102.6, 28.4]}, "m": {}, "note": "Rig use 72% (fourth quarter 83%); average day rate US$118,000 (2024: US$122,000). EBITDA RM436m. Dividend 3 sen, a record. Second-quarter 2026 profit only RM0.5m.", "rev": [1360, 898.6], "short": "Velesto"}], "metrics": [], "levers": [["Dialog", ["<b>Fill new terminal capacity</b> at Pengerang.", "<b>Upstream fields</b> add earnings when oil prices hold.", "<b>Engineering margins:</b> win higher-value maintenance contracts."], "Biggest lever: terminal expansion"], ["Yinson", ["<b>Start up vessels on time</b> so charter income begins as planned.", "<b>Reduce debt</b> as charter cash flows in.", "<b>Stop renewables write-downs</b> or sell that business."], "Biggest lever: FPSO start-ups"], ["Bumi Armada", ["<b>Re-contract the Armada Kraken</b> at a better rate.", "<b>Win mid-sized FPSO projects</b> now that debt is lower.", "<b>Pay dividends</b> from its strong cash flow."], "Biggest lever: new contracts"], ["Velesto", ["<b>Keep rigs working</b>: each idle rig costs millions a month.", "<b>Longer contracts</b> to lock in day rates.", "<b>Asset-light growth</b> rather than buying more rigs."], "Biggest lever: rig use and day rates"]], "risks": [["Dialog", "Project delays; oil price affecting upstream income.", "Terminal utilisation; upstream production"], ["Yinson", "Delays or cost overruns on new FPSOs; debt.", "Charter revenue growth; net debt"], ["Bumi Armada", "Lower charter rates; few new contracts.", "Order book; new awards"], ["Velesto", "Idle rigs and lower day rates as Petronas cuts drilling.", "Rig use; average day rate"], ["Whole industry", "Oil price falls cut oil companies' spending; Petronas cutbacks; higher interest rates.", "Brent oil price; Petronas capex"]], "extra": {"title": "Contract cover", "sub": "How much future revenue is already signed: the main thing that makes these companies' profits predictable.", "head": ["Company", "Order book / contracts", "What it means"], "rows": [["Dialog", "Long-term tank storage leases", "Terminal income is steady; engineering work is lumpier"], ["Yinson", "About RM85bn (its share)", "20–25 years of FPSO charters; long visibility"], ["Bumi Armada", "RM7.9bn firm + RM8.8bn options", "Several years of charters; fewer new projects"], ["Velesto", "Short rig contracts", "Profit depends on rig use and day rates each year"]]}};</script>
+<script src="../assets/sector-engine.js"></script>
+</body>
+</html>
