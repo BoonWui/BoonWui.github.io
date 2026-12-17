@@ -64,6 +64,12 @@
   .markets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 10px; }
   .mk { display: grid; gap: 2px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); text-decoration: none; }
   .mk:hover { border-color: var(--accent); }
+  .isearch { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+  .isearch input { flex: 1 1 280px; font: 500 15px var(--mono, monospace); padding: 11px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+  .isearch input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .isearch kbd { font: 600 11px var(--mono, monospace); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; margin-left: 4px; }
+  .isub { font-size: 14px; color: var(--muted); margin: 8px 0 0; }
+  #indTiles .mk[hidden] { display: none; }
   .mk .k { font: 500 12px var(--mono); color: var(--muted); } .mk .v { font: 700 22px/1.15 var(--display); } .mk .s { font-size: 13px; color: var(--ink-2); }
   .up { color: #2563c9; } .dn { color: #c0392b; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .up { color: #5b9bff; } :root:not([data-theme="light"]) .dn { color: #f07a6c; } }
@@ -176,6 +182,19 @@
       <a class="mk" href="palm-connections/"><span class="k">Palm oil · locked</span><span class="v" style="font-size:20px">Palm Oil Connections</span><span class="s" id="cnPalm">FCPO Model, driver map, why FCPO is moving today</span></a>
       <a class="mk" href="us-connections/"><span class="k">US stocks · top 100 · live indices</span><span class="v" style="font-size:20px">US Market Connections</span><span class="s" id="cnUs">S&amp;P 500 and Nasdaq-100: weights, who moves the market, sectors, earnings</span></a>
     </div>
+  </section>
+
+  <section aria-labelledby="ind-h">
+    <div class="sec-head"><h2 id="ind-h">Industry analysis</h2><p>Malaysian listed companies compared side by side: revenue, profit, margins, 2026 growth, a scorecard, what-if tools, ways to improve each business and risks. Type a company or industry to jump to it.</p></div>
+    <div class="isearch"><input type="search" id="indQ" placeholder="Search a company or industry… e.g. Maybank, palm oil, Top Glove" aria-label="Search industry analysis" autocomplete="off"><button type="button" class="btn" id="indAll">Search all pages <kbd>/</kbd></button></div>
+    <div class="markets conn2" id="indTiles">
+      <a class="mk" href="malaysia-telcos/" data-k="telco telecom mobile broadband fibre 5g maxis celcomdigi celcom digi tm telekom unifi time axiata malaysia telcos maxis, celcomdigi, tm, time dotcom, axiata"><span class="k">Telcos</span><span class="v" style="font-size:20px">Malaysia Telcos</span><span class="s">Maxis, CelcomDigi, TM, TIME dotCom, Axiata</span></a>
+      <a class="mk" href="malaysia-banks/" data-k="bank banks finance roe nim dividend maybank public bank pbbank cimb rhb hong leong hlb hlbank ambank ammb malaysia banks maybank, public bank, cimb, rhb, hong leong, ambank"><span class="k">Banks</span><span class="v" style="font-size:20px">Malaysia Banks</span><span class="s">Maybank, Public Bank, CIMB, RHB, Hong Leong, AmBank</span></a>
+      <a class="mk" href="malaysia-plantations/" data-k="plantation plantations palm oil cpo ffb sd guthrie sime darby ioi klk kuala lumpur kepong genting plantations genp united plantations up malaysia plantations sd guthrie, ioi, klk, genting plantations, united plantations"><span class="k">Plantations</span><span class="v" style="font-size:20px">Malaysia Plantations</span><span class="s">SD Guthrie, IOI, KLK, Genting Plantations, United Plantations</span></a>
+      <a class="mk" href="malaysia-gloves/" data-k="glove gloves rubber nitrile top glove topglov hartalega harta kossan supermax supermx malaysia glove makers top glove, hartalega, kossan, supermax"><span class="k">Gloves</span><span class="v" style="font-size:20px">Malaysia Glove Makers</span><span class="s">Top Glove, Hartalega, Kossan, Supermax</span></a>
+      <a class="mk" href="malaysia-oil-gas/" data-k="oil gas o&g energy fpso rig drilling petronas dialog yinson bumi armada velesto malaysia oil &amp; gas services dialog, yinson, bumi armada, velesto"><span class="k">Oil &amp; gas</span><span class="v" style="font-size:20px">Malaysia Oil &amp; Gas Services</span><span class="s">Dialog, Yinson, Bumi Armada, Velesto</span></a>
+    </div>
+    <p id="indNone" class="isub" hidden>No industry page matches. Press Enter to search all pages.</p>
   </section>
 
   <section aria-labelledby="flag-h">
@@ -956,6 +975,24 @@ vs <u>buy-and-hold</u></span><span class="badge">Python</span></a>
     tile('mkCf', nf(net) + ' lots', nf(chg) + ' in week to ' + dS(a[0]), chg >= 0);
   }).catch(function () {});
 
+})();
+</script>
+<script>
+(function () {   // industry analysis quick search
+  var q = document.getElementById('indQ'), tiles = [].slice.call(document.querySelectorAll('#indTiles .mk')), none = document.getElementById('indNone');
+  var openAll = function () { var b = document.querySelector('.sb'); if (b) b.click(); };
+  var filt = function () {
+    var t = q.value.trim().toLowerCase(), n = 0;
+    tiles.forEach(function (a) { var ok = !t || t.split(/\s+/).every(function (w) { return a.getAttribute('data-k').indexOf(w) >= 0; }); a.hidden = !ok; if (ok) n++; });
+    none.hidden = n > 0; return n;
+  };
+  q.addEventListener('input', filt);
+  q.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return; e.preventDefault();
+    var vis = tiles.filter(function (a) { return !a.hidden; });
+    if (q.value.trim() && vis.length) location.href = vis[0].getAttribute('href'); else openAll();
+  });
+  document.getElementById('indAll').addEventListener('click', openAll);
 })();
 </script>
 </body>

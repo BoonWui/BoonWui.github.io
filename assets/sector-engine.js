@@ -49,7 +49,7 @@ function hbars(el, rows, opt) {   // rows: [label, [values...]]
     vals.forEach((v, j) => {
       const y = y0 + j * (bh + gap);
       if (v == null) { s += `<text class="ax" x="${x(Math.max(lo, 0)) + 4}" y="${y + bh - 4}">${opt.nullTxt || "n/a"}</text>`; return; }
-      const a = x(Math.min(0, v)), b = x(Math.max(0, v)), neg = v < 0 && opt.redNeg, col = neg ? "var(--dn)" : opt.colors[j];
+      const a = x(Math.min(0, v)), b = x(Math.max(0, v)), neg = v < 0 && opt.redNeg, col = opt.colorOf ? opt.colorOf(i, j, v) : neg ? "var(--dn)" : opt.colors[j];
       s += `<rect x="${Math.min(a, b)}" y="${y}" width="${Math.max(1, Math.abs(b - a))}" height="${bh}" rx="3" fill="${col}"${neg && n > 1 && j === 0 ? ' opacity=".6"' : ""}><title>${esc(lbl)}: ${opt.fmt(v)}</title></rect>`;
       const lx = v < 0 ? Math.min(a, b) - 4 : b + 4, anchor = v < 0 ? "end" : "start";
       s += `<text class="vl" x="${lx < left + 30 && v < 0 ? b + 4 : lx}" y="${y + bh / 2 + 4}" text-anchor="${lx < left + 30 && v < 0 ? "start" : anchor}"${neg ? ' style="fill:var(--dn)"' : ""}>${opt.fmt(v)}</text>`;
@@ -69,6 +69,12 @@ blocks.push(sec("chGrow", "Profit growth", "Change in net profit: the last full 
 if (hasRev) blocks.push(sec("chJaws", "Revenue growth against profit growth", "Latest full year. Profit growing faster than revenue means costs are under control or prices rose faster than costs.", `<div class="legend"><span><i style="background:var(--c3)"></i>Revenue growth</span><span><i style="background:var(--c4)"></i>Profit growth</span></div>`));
 P.metrics.filter(m => m.chart !== false).forEach(m => blocks.push(sec("m_" + m.key, m.title, m.sub)));
 if (P.priceSens) blocks.push(sec("chSens", P.priceSens.title, P.priceSens.sub));
+const PAL = ["#1e293b", "#2d64a8", "#9cc3ee", "#c9a96e", "#64748b", "#d6dde6"], LIGHT = [2, 3, 5];
+blocks.push(sec("chShare", hasRev ? "Share of revenue against share of profit" : "Share of combined profit", hasRev ? "Latest year of each company. A bigger slice of profit than of revenue means the company turns each ringgit into more profit than its rivals. Loss-makers are left out of the profit bar." : "Each bank's share of the six banks' combined net profit, the year before and the latest year.",
+  `<div class="legend">${T.map((t, i) => `<span><i style="background:${PAL[i]}"></i>${esc(t.short || t.name)}</span>`).join("")}</div>`));
+blocks.push(sec("chScat", hasRev ? "Size against profitability" : "Size against returns", hasRev ? "Revenue (across, log scale) against net margin (up). Bubble size is net profit. Top-right is big and profitable." : "Net profit (across) against return on equity (up). Top-right is big and earns well on its capital."));
+blocks.push(sec("chPace", "Where profit is heading: current pace", "Last full year's profit (grey) and what this year would be if the whole year grew at the same rate as the most recent period (blue). A simple pace check, not a forecast; single fourth-quarter results aren't used.",
+  `<div class="legend"><span><i style="background:var(--c3)"></i>Last full year</span><span><i style="background:var(--c4)"></i>At current pace</span><span><i style="background:var(--dn)"></i>Lower</span></div>`));
 const html = [];
 for (let i = 0; i < blocks.length; i += 2) html.push(blocks[i + 1] ? `<div class="two">${blocks[i]}${blocks[i + 1]}</div>` : `<div class="solo">${blocks[i]}</div>`);
 $("#charts").innerHTML = html.join("");
@@ -130,6 +136,81 @@ if (P.priceSens) (function () {
   hbars($("#chSens"), rows.map(r => [r[0], r[1]]), { ...nice(0, Math.max(...rows.map(r => r[1][0] ?? 0)) * 1.1, 5), unit: "%", colors: ["var(--c4)"], fmt: v => "+" + v.toFixed(0) + "%", nullTxt: "loss-making: see note", aria: P.priceSens.title });
   $("#chSens").insertAdjacentHTML("beforeend", `<p class="note">${rows.map(([n, , add, t]) => `<b>${esc(n)}</b> +RM${f0(add)}m${t.np[1] <= 0 ? ` (loss of RM${f0(-t.np[1])}m would become ${t.np[1] + add >= 0 ? "a profit of RM" + f0(t.np[1] + add) + "m" : "RM" + f0(-(t.np[1] + add)) + "m"})` : ""}`).join(" · ")}. ${P.priceSens.note || ""}</p>`);
 })();
+
+// ---------- share of revenue and profit ----------
+(function () {
+  const W = 560, left = 96, right = 8, bh = 34, rowsDef = hasRev ? [["Revenue", t => t.rev[1]], ["Net profit", t => Math.max(0, t.np[1])]] : [["Year before", t => Math.max(0, t.np[0])], ["Latest year", t => Math.max(0, t.np[1])]];
+  const H = rowsDef.length * 56 + 24, x = v => left + v / 100 * (W - left - right);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Share of revenue and profit">`;
+  rowsDef.forEach(([lbl, fn], r) => {
+    const y = 8 + r * 56, tot = T.reduce((a, t) => a + fn(t), 0); let acc = 0;
+    s += `<text class="lb" x="${left - 8}" y="${y + 22}" text-anchor="end">${lbl}</text>`;
+    T.forEach((t, i) => {
+      const v = fn(t) / tot * 100; if (!v) return; const x0 = x(acc), w = x(acc + v) - x0;
+      s += `<rect x="${x0}" y="${y}" width="${w}" height="${bh}" fill="${PAL[i]}" stroke="var(--surface)" stroke-width="1.5"><title>${esc(t.name)}: ${v.toFixed(1)}% of ${lbl.toLowerCase()}</title></rect>`;
+      if (w > 28) s += `<text class="in" x="${x0 + w / 2}" y="${y + 21}" text-anchor="middle" style="fill:${LIGHT.includes(i) ? "#1e293b" : "#fff"}">${v.toFixed(0)}%</text>`;
+      acc += v;
+    });
+  });
+  for (let v = 0; v <= 100; v += 25) s += `<text class="ax" x="${x(v)}" y="${H - 4}" text-anchor="${v === 0 ? "start" : v === 100 ? "end" : "middle"}">${v}%</text>`;
+  $("#chShare").innerHTML = s + "</svg>";
+  const tr = hasRev ? T.reduce((a, t) => a + t.rev[1], 0) : 0, tp = T.reduce((a, t) => a + Math.max(0, t.np[1]), 0);
+  $("#chShare").insertAdjacentHTML("beforeend", `<p class="note">${T.map(t => `<b>${esc(t.short || t.name)}</b> ${hasRev ? (t.rev[1] / tr * 100).toFixed(1) + "% of revenue, " : ""}${(Math.max(0, t.np[1]) / tp * 100).toFixed(1)}% of profit`).join(" · ")}</p>`);
+})();
+
+// ---------- size against profitability ----------
+(function () {
+  const W = 560, H = 330, L = 52, R = 20, Tp = 16, B = 40;
+  const pts = T.map(t => hasRev ? { t, x: t.rev[1], y: margin(t, 1), z: Math.abs(t.np[1]) } : { t, x: t.np[1], y: t.m.roe, z: t.np[1] }).filter(p => p.y != null);
+  const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+  const lx = hasRev ? Math.log10 : (v => v), x0 = lx(Math.min(...xs)) - (hasRev ? 0.15 : 800), x1 = lx(Math.max(...xs)) + (hasRev ? 0.15 : 800);
+  const ny = nice(Math.min(0, ...ys), Math.max(...ys) * 1.15, 5), zmax = Math.max(...pts.map(p => p.z));
+  const X = v => L + (lx(v) - x0) / (x1 - x0) * (W - L - R), Y = v => Tp + (ny.max - v) / (ny.max - ny.min) * (H - Tp - B);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Size against profitability">`;
+  for (let v = ny.min; v <= ny.max + 1e-9; v += ny.step) s += `<line class="grid" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${+v.toFixed(1)}%</text>`;
+  const ticks = hasRev ? [500, 1000, 2000, 5000, 10000, 20000, 50000].filter(v => lx(v) >= x0 && lx(v) <= x1) : (() => { const n = nice(Math.min(...xs) - 800, Math.max(...xs) + 800, 5), a = []; for (let v = n.min; v <= n.max; v += n.step) if (v >= x0 && v <= x1) a.push(v); return a; })();
+  ticks.forEach(v => s += `<line class="grid" x1="${X(v)}" x2="${X(v)}" y1="${Tp}" y2="${H - B}"/><text class="ax" x="${X(v)}" y="${H - B + 16}" text-anchor="middle">${v >= 1000 ? "RM" + v / 1000 + "bn" : "RM" + v + "m"}</text>`);
+  s += `<text class="ax" x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">${hasRev ? "Revenue" : "Net profit"}</text>`;
+  if (ny.min < 0) s += `<line x1="${L}" x2="${W - R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--ink-2)"/>`;
+  pts.forEach(p => {
+    const r = 6 + 16 * Math.sqrt(p.z / zmax), cx = X(p.x), cy = Y(p.y), right = cx > W - 140;
+    s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${p.t.np[1] < 0 ? "var(--dn)" : "var(--c4)"}" opacity=".7"><title>${esc(p.t.name)}: ${hasRev ? "revenue " + rm(p.x) + ", margin " : "profit " + rm(p.x) + ", ROE "}${p.y.toFixed(1)}%</title></circle>`;
+    const above = pts.some(q => q !== p && Math.abs(X(q.x) - cx) < 90 && Y(q.y) > cy);   // a neighbour sits below: label above
+    s += `<text class="vl" x="${cx}" y="${above || cy > H - B - 30 ? cy - r - 5 : cy + r + 13}" text-anchor="middle" style="paint-order:stroke;stroke:var(--surface);stroke-width:3px">${esc(p.t.short || p.t.name)}</text>`;
+  });
+  $("#chScat").innerHTML = s + "</svg>";
+})();
+
+// ---------- current pace ----------
+(function () {
+  const rows = T.map(t => {
+    const L = t.latest, g = gLatest(t), ok = L && g != null && !/^4Q/.test(L.lbl) && t.np[1] > 0;
+    return { t, ok, pace: ok ? t.np[1] * (1 + g / 100) : null, g, why: !L || /^4Q/.test(L.lbl) ? "only a single fourth quarter reported" : "loss or no comparable period" };
+  });
+  const vals = rows.flatMap(r => [r.t.np[1], r.pace]).filter(v => v != null), nn = nice(Math.min(0, ...vals), Math.max(...vals) * 1.1, 5);
+  hbars($("#chPace"), rows.map(r => [r.t.short || r.t.name, [r.t.np[1], r.pace]]), { ...nn, colors: ["var(--c3)", "var(--c4)"], colorOf: (i, j, v) => j === 1 && v < rows[i].t.np[1] ? "var(--dn)" : ["var(--c3)", "var(--c4)"][j], fmt: v => f0(v), nullTxt: "n/a", tick: v => (v / 1000).toFixed(v % 1000 ? 1 : 0) + "bn", aria: "Profit at current pace" });
+  $("#chPace").insertAdjacentHTML("beforeend", `<p class="note">${rows.map(r => r.ok ? `<b>${esc(r.t.short || r.t.name)}</b> RM${f0(r.pace)}m (<span class="${r.g >= 0 ? "up" : "down"}">${pctTxt(r.g)}</span>, pace from ${esc(r.t.latest.lbl)})` : `<b>${esc(r.t.short || r.t.name)}</b> n/a: ${r.why}`).join(" · ")}</p>`);
+})();
+
+// ---------- price what-if slider ----------
+if (P.priceSens) (function () {
+  $("#charts").insertAdjacentHTML("beforeend", `<section class="card"><h2>What-if: change the selling price</h2><p class="sub">Move the slider to see each company's profit if selling prices were higher or lower on the same volume (24% tax, costs unchanged). ${P.priceSens.what || ""}</p>
+    <label class="slide"><span>Selling price change <b id="vPx">0%</b></span><input type="range" id="sPx" min="-15" max="15" step="1" value="0"></label><div class="scroll"><table id="tPx"></table></div><p class="note" id="nPx"></p></section>`);
+  const run = () => {
+    const k = +$("#sPx").value; $("#vPx").textContent = (k > 0 ? "+" : "") + k + "%";
+    $("#tPx").innerHTML = `<thead><tr><th>Company</th><th>Profit, latest year</th><th>Change</th><th>Profit at new price</th><th>Change</th></tr></thead><tbody>` + T.map(t => {
+      const d = t.rev[1] * k / 100 * (1 - TAX), np = t.np[1] + d;
+      return `<tr><td>${esc(t.name)}</td><td class="${t.np[1] < 0 ? "n down" : "n"}">${f0(t.np[1])}</td><td class="${cls(d)}">${d > 0 ? "+" : ""}${f0(d)}</td><td class="${np < 0 ? "n down" : "n"}">${f0(np)}</td><td class="${cls(np - t.np[1])}">${t.np[1] > 0 ? pctTxt(pct(np, t.np[1])) : np >= 0 ? "back to profit" : "still a loss"}</td></tr>`;
+    }).join("") + `</tbody>`;
+    const be = T.filter(t => t.np[1] < 0).map(t => `${esc(t.name)} would need prices about ${(-t.np[1] / (t.rev[1] * (1 - TAX)) * 100).toFixed(0)}% higher to break even`);
+    const wipe = T.filter(t => t.np[1] > 0).map(t => [t, t.np[1] / (t.rev[1] * (1 - TAX)) * 100]).sort((a, b) => a[1] - b[1])[0];
+    $("#nPx").innerHTML = (be.length ? be.join("; ") + ". " : "") + (wipe ? `A price fall of about ${wipe[1].toFixed(0)}% would wipe out ${esc(wipe[0].name)}'s profit, the most exposed of the profitable companies.` : "");
+  };
+  $("#sPx").addEventListener("input", run); run();
+})();
+
+// ---------- extra tables ----------
+if (P.tables) $("#tables").innerHTML = P.tables.map(tb => `<section class="card"><h2>${tb.title}</h2><p class="sub">${tb.sub}</p><div class="scroll"><table class="${tb.wrap ? "risk" : ""}"><thead><tr>${tb.head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${tb.rows.map(r => `<tr>${r.map((c, i) => `<td class="${i && !tb.wrap ? (c === "–" ? "na" : "n") : ""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${tb.note ? `<p class="note">${tb.note}</p>` : ""}</section>`).join("");
 
 // ---------- scorecard ----------
 (function () {
