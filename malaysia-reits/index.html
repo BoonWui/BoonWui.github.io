@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Malaysia REITs: Revenue, Costs & Profit</title>
+<meta name="description" content="KLCC Property, IGB REIT, Pavilion REIT and Sunway REIT compared: revenue, profit, margins, 2026 growth, rent sensitivity, distributions, a scorecard, levers and risks.">
+<link rel="canonical" href="https://boonwui.github.io/malaysia-reits/">
+<meta name="theme-color" content="#334155">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/site.js"></script>
+<style>
+  :root { --up: #2d64a8; --dn: #c0392b; --c1: #334155; --c2: #64748b; --c3: #94a3b8; --c4: #2d64a8; }
+  .wrap { display: grid; gap: 22px; }
+  .wrap > * { min-width: 0; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+  .tile { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); display: grid; gap: 4px; align-content: start; }
+  .tile .k { font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .tile .v { font: 800 28px/1.1 var(--display); }
+  .tile p { margin: 0; font-size: 14px; color: var(--ink-2); }
+  .up { color: var(--up); } .down { color: var(--dn); }
+  .card { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); min-width: 0; }
+  .card h2 { margin: 0 0 4px; font: 800 19px var(--display); }
+  .card .sub { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font: 500 13px var(--mono); color: var(--ink-2); margin-bottom: 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .chart svg { width: 100%; height: auto; display: block; }
+  .chart .ax { font: 500 12px var(--mono); fill: var(--muted); }
+  .chart .lb { font: 600 13px var(--mono); fill: var(--ink); }
+  .chart .vl { font: 600 12px var(--mono); fill: var(--ink-2); }
+  .chart .in { font: 600 11.5px var(--mono); fill: #fff; }
+  .chart .grid { stroke: var(--line); stroke-width: 1; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font: 600 12px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  td.n { font-family: var(--mono); }
+  td.na { color: var(--muted); font-family: var(--mono); }
+  tr.grp td { font: 700 13px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; background: color-mix(in srgb, var(--line) 35%, transparent); }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 14px; }
+  .note { font-size: 14px; color: var(--ink-2); line-height: 1.6; }
+  .note a, .card a { color: var(--accent); }
+  .scroll { overflow-x: auto; }
+  .take { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+  .take b { color: var(--ink); }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .seg button { font: 600 13px var(--mono); padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--c1); color: #fff; border-color: var(--c1); }
+  .who { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; }
+  .who div { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; color: var(--ink-2); }
+  .who b { display: block; color: var(--ink); font: 700 15px var(--display); margin-bottom: 2px; }
+  sup { font-size: 10px; color: var(--muted); }
+  .sim { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; align-items: start; }
+  .sl { display: grid; gap: 12px; }
+  .sl label { display: grid; gap: 4px; font-size: 14px; color: var(--ink-2); }
+  .sl label span { display: flex; justify-content: space-between; font: 600 13px var(--mono); }
+  .sl input[type=range] { width: 100%; accent-color: var(--c4); }
+  .res { display: grid; gap: 8px; }
+  .res .big { font: 800 30px/1.1 var(--display); }
+  .lev { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+  .lev div { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
+  .lev h3 { margin: 0 0 6px; font: 700 16px var(--display); }
+  .lev ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+  .lev .q { font: 600 12.5px var(--mono); color: var(--muted); margin: 8px 0 0; }
+  .rk { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6px; font: 700 12.5px var(--mono); text-align: center; }
+  .rk1 { background: var(--c4); color: #fff; } .rk2 { background: color-mix(in srgb, var(--c4) 55%, transparent); color: #fff; }
+  .risk td { font-family: "Source Sans 3", system-ui, sans-serif; font-size: 14.5px; white-space: normal; text-align: left; vertical-align: top; line-height: 1.45; }
+  .risk td:first-child { white-space: nowrap; font-weight: 600; }
+  .who .fy { display: block; font: 600 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+  #charts { display: grid; gap: 22px; }
+  .solo .chart svg { max-width: 620px; }
+  .solo .note { max-width: 900px; }
+  .slide { display: grid; gap: 4px; max-width: 520px; margin-bottom: 12px; }
+  .slide span { display: flex; justify-content: space-between; font: 600 13px var(--mono); color: var(--ink-2); }
+  .slide input { width: 100%; accent-color: var(--c4); }
+  #tables { display: grid; gap: 22px; }
+
+</style>
+<link rel="stylesheet" href="../assets/palm-neutral.css">
+</head>
+<body>
+<div class="app"><div class="wrap">
+  <div class="top"><a href="../">← BoonWui portfolio</a><span><a href="../malaysia-telcos/">Malaysia Telcos</a> · <a href="../bursa-monitor/">Bursa Malaysia Monitor</a></span></div>
+  <header style="display:grid;gap:8px">
+    <h1>Malaysia REITs: Revenue, Costs &amp; Profit</h1>
+    <p class="lede">How four of Malaysia's biggest mall and office REITs are doing: rental revenue, profit, how much of each ringgit of rent they keep, how fast profit is growing in 2026, and what a small rise in rents is worth.</p>
+  </header>
+
+  <div class="tiles" id="tiles"></div>
+
+  <section class="card">
+    <h2>Who they are</h2>
+    <p class="sub">All four are listed on Bursa Malaysia and pay out most of their income to unitholders. All have financial years ending in December.</p>
+    <div class="who" id="who"></div>
+  </section>
+
+  <div id="charts" class="wrap"></div>
+
+  <div id="tables"></div>
+
+  <section class="card">
+    <h2>Scorecard</h2>
+    <p class="sub">Rank 1 (best) on each measure, from the figures on this page. Overall is the average rank; a dash means the figure isn't published.</p>
+    <div class="scroll"><table id="tScore"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Full figures</h2>
+    <p class="sub">RM million. Each company's latest full financial year against the year before, and its latest reported period against the same period a year earlier.</p>
+    <div class="scroll"><table id="tFull"></table></div>
+    <p class="note" id="fullNotes"></p>
+  </section>
+
+  <section class="card">
+    <h2>What the numbers say</h2>
+    <ul class="take"><li><b>REITs keep a lot of each ringgit:</b> IGB REIT about RM62 per RM100 of revenue and Sunway REIT about RM60 (including revaluation), against RM40 at Pavilion, which carries more debt and hotel costs.</li><li><b>Acquisitions drive growth:</b> IGB REIT's 51% jump in 2026 comes mainly from adding Mid Valley Southkey; Pavilion grew by buying two hotels.</li><li><b>Watch revaluation gains.</b> KLCC's and Sunway REIT's full-year profits include property revaluations; realised profit is what pays distributions.</li><li><b>Prime malls are resilient:</b> Pavilion and IGB report steady occupancy, while KLCC is flat on higher costs and hotel refurbishment.</li><li><b>Interest rates matter:</b> financing is one of the biggest costs, so lower rates lift distributable income directly.</li></ul>
+  </section>
+
+  <section class="card">
+    <h2>Ways to optimise the business</h2>
+    <p class="sub">The levers each company has, sized from its own numbers where possible (24% tax).</p>
+    <div class="lev" id="lev"></div>
+    <h3 style="margin:18px 0 8px;font:700 16px var(--display)">Levers for the whole industry</h3>
+    <ul class="take"><li><b>Tenant mix:</b> food, entertainment and experiences draw footfall that online shopping can't replace.</li><li><b>Rent reversions</b> on renewal are the main organic growth.</li><li><b>Energy efficiency:</b> solar and chiller upgrades cut the biggest property expense.</li><li><b>Buy assets</b> only when the yield beats the cost of funding.</li><li><b>Refinance</b> when rates fall; keep gearing well below the 50% limit.</li></ul>
+  </section>
+
+  <section class="card">
+    <h2>Risks to watch</h2>
+    <p class="sub">What could knock each company's profit, and the number in its next results that shows whether it's happening.</p>
+    <div class="scroll"><table class="risk" id="tRisk"></table></div>
+  </section>
+
+  <section class="card note">
+    <h2>Notes and sources</h2>
+    <p>Profit is profit attributable to unitholders. IGB REIT and Pavilion REIT full-year figures are core profit (excluding revaluation); KLCC and Sunway REIT full-year figures are reported and include revaluation gains. IGB REIT's and Pavilion REIT's 2024 core profit is worked back from their reported growth. Latest periods are the nine months to September 2026.</p>
+    <p>Sources: <a href="https://www.nst.com.my/amp/business/corporate/2026/01/1367418/klccp-stapled-groups-net-profit-rises-rm128bil-fy25">KLCC FY2025</a> · <a href="https://bernama.com/en/news.php?id=2638344">KLCC 9M2026</a> · <a href="https://www.businesstoday.com.my/2026/01/28/igb-reit-fy25-profit-up-14-to-rm660-million-declares-2-97-sen-for-distribution/">IGB REIT FY2025</a> · <a href="https://www.thestar.com.my/business/business-news/2026/10/30/igb-reit-posts-51-rise-in-3q-profit-declares-351-sen-distribution">IGB REIT 9M2026</a> · <a href="https://www.thestar.com.my/business/business-news/2026/01/29/pavilion-reit-records-higher-4q25-earnings">Pavilion REIT FY2025</a> · <a href="https://www.businesstoday.com.my/2026/10/23/rhb-lowers-pavilion-reit-target-price-after-softer-3q-revenue/">Pavilion REIT 9M2026</a> · <a href="https://www.thestar.com.my/business/business-news/2026/01/29/sunway-reit-outlook-resilient-buoyed-by-better-fy25">Sunway REIT FY2025</a> · <a href="https://theedgemalaysia.com/node/825194">Sunway REIT 9M2026</a></p>
+    <p>Figures checked on 17 December 2026. Financial years differ between companies, so each company's own latest year is used. Not investment advice.</p>
+  </section>
+</div></div>
+<script>window.SECTOR = {"cos": [{"id": "klcc", "name": "KLCC Property", "fy": "FY Dec 2025", "what": "Petronas Twin Towers and other KLCC offices, Suria KLCC mall and the Mandarin Oriental hotel (stapled REIT and company).", "np": [1020, 1280], "latest": {"lbl": "9M 2026", "np": [611.1, 612.5]}, "m": {}, "note": "Full-year profit includes property revaluation gains booked in the fourth quarter; the nine-month figures don't. Dividend a record 47 sen. 2026 flat: higher costs and hotel refurbishment.", "rev": [1710, 1740], "short": "KLCC"}, {"id": "igb", "name": "IGB REIT", "fy": "FY Dec 2025", "what": "Mid Valley Megamall and The Gardens Mall in Kuala Lumpur, and since 2025 Mid Valley Southkey in Johor Bahru.", "np": [368.8, 435.5], "latest": {"lbl": "9M 2026", "np": [294.7, 446.2]}, "m": {}, "note": "Full-year figures are core profit (excluding revaluation): +18%. 2026 jumped 51% mainly from adding Mid Valley Southkey. Distribution 11.75 sen for 2025.", "rev": [626.1, 705.1]}, {"id": "pav", "name": "Pavilion REIT", "fy": "FY Dec 2025", "what": "Pavilion Kuala Lumpur and Pavilion Bukit Jalil malls, Da Men mall, an office tower and, since mid-2025, two hotels.", "np": [309.9, 359.5], "latest": {"lbl": "9M 2026", "np": [263.7, 287.7]}, "m": {}, "note": "Core profit +16% in 2025 and +9% in nine months of 2026; hotel rents and Pavilion Bukit Jalil helped. Higher financing costs weighed on the third quarter. Distribution 10 sen for 2025.", "rev": [845.9, 901.5], "short": "Pavilion"}, {"id": "sunreit", "name": "Sunway REIT", "fy": "FY Dec 2025", "what": "Sunway Pyramid and other malls, hotels, offices, a hospital and industrial property, mostly in Sunway City.", "np": [524.8, 539.4], "latest": {"lbl": "9M 2026", "np": [338.7, 331.7]}, "m": {}, "note": "Full-year profit is reported (including revaluation); the nine-month figure is realised profit, down 2% without last year's disposal gain. Distribution per unit +10.6% in nine months of 2026.", "rev": [767.1, 894.3]}], "metrics": [], "levers": [["KLCC Property", ["<b>Hotel refurbishment</b> to lift room rates at Mandarin Oriental.", "<b>Suria KLCC rents</b> on renewal.", "<b>Lower financing costs</b> after refinancing its sukuk."], "Biggest lever: retail and hotel"], ["IGB REIT", ["<b>Fill Mid Valley Southkey</b> and lift its rents.", "<b>Rent reversions</b> at Mid Valley and The Gardens.", "<b>Asset injections</b> from its parent IGB."], "Biggest lever: Southkey"], ["Pavilion REIT", ["<b>Replace Parkson</b> at Pavilion KL with higher-paying tenants.", "<b>Grow Pavilion Bukit Jalil</b> footfall.", "<b>Cut financing costs</b>."], "Biggest lever: tenant mix"], ["Sunway REIT", ["<b>New assets</b> from the Sunway group pipeline.", "<b>Hotel performance</b> recovery.", "<b>Diversify</b> into industrial and healthcare property."], "Biggest lever: acquisitions"]], "risks": [["KLCC Property", "Office demand; hotel refurbishment downtime.", "Office occupancy; hotel occupancy"], ["IGB REIT", "Southkey taking longer to mature.", "Southkey occupancy and rents"], ["Pavilion REIT", "Anchor-tenant changes; higher financing costs.", "Occupancy; finance cost"], ["Sunway REIT", "Hotel weakness; service-tax costs.", "Realised profit; hotel revenue"], ["Whole industry", "Higher interest rates; weaker consumer spending; new mall supply in the Klang Valley.", "Overnight policy rate; retail sales"]], "priceSens": {"pct": 3, "title": "If rents were 3% higher", "sub": "Extra profit from 3% higher rental revenue across the portfolio, as a share of last year's profit (24% tax applied for comparison; REITs that distribute most income pay little tax, so the real gain is higher).", "note": "Rents reprice only when leases renew, usually every three years, so a portfolio-wide rise takes time.", "what": "Rents reprice only when leases renew."}, "tables": [{"title": "Distributions", "sub": "REITs must pay out at least 90% of taxable income to avoid tax, so distributions track realised profit closely.", "head": ["REIT", "Latest full year", "2026 so far", "Comment"], "rows": [["KLCC Property", "47 sen (record)", "9.30 sen a quarter", "Stapled: includes hotel and management income"], ["IGB REIT", "11.75 sen", "3.51 sen in the third quarter", "Mid Valley Southkey lifting income"], ["Pavilion REIT", "10 sen", "–", "Higher financing costs"], ["Sunway REIT", "–", "6.28 sen for 9 months (+10.6%)", "Growth from new assets"]], "note": "Unit prices differ, so sen per unit doesn't compare value between REITs.", "wrap": true}], "tree": {"var": 0.3, "varLbl": "Variable costs (utilities, cleaning, marketing)", "fixLbl": "Fixed costs (maintenance, assessment, financing, management fees)", "sub": "Pick a company and a move size. Each bar is the extra net profit from improving one lever by that much, ranked from most to least valuable.", "note": "Each lever on its own, others unchanged; 24% tax. Costs are revenue minus pre-tax profit. Selling more lifts revenue but also the costs that rise with volume; a higher price lifts revenue with no extra cost. The variable share of costs is a rough industry estimate."}, "playbook": {"revenue": ["<b>Rent reversions:</b> raise rents on renewal using footfall and tenant-sales data.", "<b>Occupancy:</b> every empty unit is lost rent; fill fast with pop-ups and short leases.", "<b>Turnover rent</b> from tenants whose sales grow.", "<b>Car parks, advertising and events</b> as extra income."], "cost": ["<b>Energy:</b> chiller upgrades, LED lighting and rooftop solar cut the biggest bill.", "<b>Service contracts:</b> tender cleaning, security and maintenance together.", "<b>Financing:</b> refinance when rates fall; mix fixed and floating debt."], "capital": ["<b>Buy assets</b> only where the yield beats the funding cost.", "<b>Asset enhancement:</b> refurbish to lift rents (KLCC's hotel).", "<b>Recycle capital:</b> sell mature, low-growth assets."], "find": ["<b>Income per square foot</b> by floor and zone of each mall.", "<b>Track monthly:</b> footfall, tenant sales, occupancy, rent reversions, cost per square foot.", "<b>Tenant health:</b> rent as a share of each tenant's sales."], "traps": ["Overpaying for acquisitions with cheap debt.", "Pushing rents so high that good tenants leave.", "Delaying refurbishment until the mall loses footfall."]}};</script>
+<script src="../assets/sector-engine.js"></script>
+</body>
+</html>

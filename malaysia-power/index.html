@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Malaysia Power & Utilities: Revenue, Costs & Profit</title>
+<meta name="description" content="Tenaga Nasional, YTL Power, Petronas Gas and Malakoff compared: revenue, net profit, margins, 2026 growth, data-centre demand, a scorecard, levers and risks.">
+<link rel="canonical" href="https://boonwui.github.io/malaysia-power/">
+<meta name="theme-color" content="#334155">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/site.js"></script>
+<style>
+  :root { --up: #2d64a8; --dn: #c0392b; --c1: #334155; --c2: #64748b; --c3: #94a3b8; --c4: #2d64a8; }
+  .wrap { display: grid; gap: 22px; }
+  .wrap > * { min-width: 0; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+  .tile { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); display: grid; gap: 4px; align-content: start; }
+  .tile .k { font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .tile .v { font: 800 28px/1.1 var(--display); }
+  .tile p { margin: 0; font-size: 14px; color: var(--ink-2); }
+  .up { color: var(--up); } .down { color: var(--dn); }
+  .card { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); min-width: 0; }
+  .card h2 { margin: 0 0 4px; font: 800 19px var(--display); }
+  .card .sub { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font: 500 13px var(--mono); color: var(--ink-2); margin-bottom: 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .chart svg { width: 100%; height: auto; display: block; }
+  .chart .ax { font: 500 12px var(--mono); fill: var(--muted); }
+  .chart .lb { font: 600 13px var(--mono); fill: var(--ink); }
+  .chart .vl { font: 600 12px var(--mono); fill: var(--ink-2); }
+  .chart .in { font: 600 11.5px var(--mono); fill: #fff; }
+  .chart .grid { stroke: var(--line); stroke-width: 1; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font: 600 12px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  td.n { font-family: var(--mono); }
+  td.na { color: var(--muted); font-family: var(--mono); }
+  tr.grp td { font: 700 13px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; background: color-mix(in srgb, var(--line) 35%, transparent); }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 14px; }
+  .note { font-size: 14px; color: var(--ink-2); line-height: 1.6; }
+  .note a, .card a { color: var(--accent); }
+  .scroll { overflow-x: auto; }
+  .take { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+  .take b { color: var(--ink); }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .seg button { font: 600 13px var(--mono); padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--c1); color: #fff; border-color: var(--c1); }
+  .who { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; }
+  .who div { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; color: var(--ink-2); }
+  .who b { display: block; color: var(--ink); font: 700 15px var(--display); margin-bottom: 2px; }
+  sup { font-size: 10px; color: var(--muted); }
+  .sim { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; align-items: start; }
+  .sl { display: grid; gap: 12px; }
+  .sl label { display: grid; gap: 4px; font-size: 14px; color: var(--ink-2); }
+  .sl label span { display: flex; justify-content: space-between; font: 600 13px var(--mono); }
+  .sl input[type=range] { width: 100%; accent-color: var(--c4); }
+  .res { display: grid; gap: 8px; }
+  .res .big { font: 800 30px/1.1 var(--display); }
+  .lev { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+  .lev div { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
+  .lev h3 { margin: 0 0 6px; font: 700 16px var(--display); }
+  .lev ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+  .lev .q { font: 600 12.5px var(--mono); color: var(--muted); margin: 8px 0 0; }
+  .rk { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6px; font: 700 12.5px var(--mono); text-align: center; }
+  .rk1 { background: var(--c4); color: #fff; } .rk2 { background: color-mix(in srgb, var(--c4) 55%, transparent); color: #fff; }
+  .risk td { font-family: "Source Sans 3", system-ui, sans-serif; font-size: 14.5px; white-space: normal; text-align: left; vertical-align: top; line-height: 1.45; }
+  .risk td:first-child { white-space: nowrap; font-weight: 600; }
+  .who .fy { display: block; font: 600 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+  #charts { display: grid; gap: 22px; }
+  .solo .chart svg { max-width: 620px; }
+  .solo .note { max-width: 900px; }
+  .slide { display: grid; gap: 4px; max-width: 520px; margin-bottom: 12px; }
+  .slide span { display: flex; justify-content: space-between; font: 600 13px var(--mono); color: var(--ink-2); }
+  .slide input { width: 100%; accent-color: var(--c4); }
+  #tables { display: grid; gap: 22px; }
+
+</style>
+<link rel="stylesheet" href="../assets/palm-neutral.css">
+</head>
+<body>
+<div class="app"><div class="wrap">
+  <div class="top"><a href="../">← BoonWui portfolio</a><span><a href="../malaysia-telcos/">Malaysia Telcos</a> · <a href="../bursa-monitor/">Bursa Malaysia Monitor</a></span></div>
+  <header style="display:grid;gap:8px">
+    <h1>Malaysia Power &amp; Utilities: Revenue, Costs &amp; Profit</h1>
+    <p class="lede">How Malaysia's biggest power and gas utilities are doing as data centres push up electricity demand: revenue, profit, how much they keep, how they are paid, and how fast profit is moving in 2026.</p>
+  </header>
+
+  <div class="tiles" id="tiles"></div>
+
+  <section class="card">
+    <h2>Who they are</h2>
+    <p class="sub">All four are listed on Bursa Malaysia. Their financial years end in different months, shown on each card.</p>
+    <div class="who" id="who"></div>
+  </section>
+
+  <div id="charts" class="wrap"></div>
+
+  <div id="tables"></div>
+
+  <section class="card">
+    <h2>Scorecard</h2>
+    <p class="sub">Rank 1 (best) on each measure, from the figures on this page. Overall is the average rank; a dash means the figure isn't published.</p>
+    <div class="scroll"><table id="tScore"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Full figures</h2>
+    <p class="sub">RM million. Each company's latest full financial year against the year before, and its latest reported period against the same period a year earlier.</p>
+    <div class="scroll"><table id="tFull"></table></div>
+    <p class="note" id="fullNotes"></p>
+  </section>
+
+  <section class="card">
+    <h2>What the numbers say</h2>
+    <ul class="take"><li><b>Petronas Gas keeps the most</b> by far, about RM27 per RM100 of revenue, because its pipelines and plants earn regulated tariffs. TNB and YTL Power keep RM7–8.</li><li><b>TNB is the biggest, by a long way:</b> RM68bn of revenue and RM4.8bn of profit, more than half of the four companies' combined profit. Data-centre demand is lifting its grid investment.</li><li><b>YTL Power's profit is falling back</b> (−34%) as Singapore electricity margins normalise from very high levels.</li><li><b>Malakoff shows the cost of plant outages:</b> its profit fell 64% in 2025 and another 36% in nine months of 2026 because of breakdowns.</li><li><b>Petronas Gas' 2026 rise is partly one-off:</b> RM150m of its third-quarter profit was a reversed provision.</li></ul>
+  </section>
+
+  <section class="card">
+    <h2>Ways to optimise the business</h2>
+    <p class="sub">The levers each company has, sized from its own numbers where possible (24% tax).</p>
+    <div class="lev" id="lev"></div>
+    <h3 style="margin:18px 0 8px;font:700 16px var(--display)">Levers for the whole industry</h3>
+    <ul class="take"><li><b>Reliability first:</b> availability decides capacity payments.</li><li><b>Data-centre demand</b> is the biggest new source of electricity growth.</li><li><b>Move from coal to gas and renewables</b> under the national energy transition plan.</li><li><b>Hedge fuel and currency</b> where costs aren't passed through.</li><li><b>Efficient capital spending</b>: regulated returns reward building on time and on budget.</li></ul>
+  </section>
+
+  <section class="card">
+    <h2>Risks to watch</h2>
+    <p class="sub">What could knock each company's profit, and the number in its next results that shows whether it's happening.</p>
+    <div class="scroll"><table class="risk" id="tRisk"></table></div>
+  </section>
+
+  <section class="card note">
+    <h2>Notes and sources</h2>
+    <p>Net profit is profit attributable to shareholders. Figures are reported, not core: TNB's and Petronas Gas' include currency and one-off items. YTL Power's 1Q FY2027 figures are as reported by Bernama/NST; other outlets give slightly different numbers. Latest periods are the most recent quarter or year-to-date reported.</p>
+    <p>Sources: <a href="https://www.nst.com.my/amp/business/home/2026/02/1385923/tnbs-fy2025-growth-returns-value-rakyat">TNB FY2025</a> · <a href="https://theedgemalaysia.com/node/827507">TNB 9M2026</a> · <a href="https://theedgemalaysia.com/node/815313">YTL Power FY2026</a> · <a href="https://www.nst.com.my/amp/business/corporate/2026/11/1581467/ytl-power-q1-net-profit-slips-rm46061mil">YTL Power 1Q FY2027</a> · <a href="https://www.thestar.com.my/business/business-news/2026/02/25/petgas-fy25-profit-falls-but-dividend-policy-intact">Petronas Gas FY2025</a> · <a href="https://www.thestar.com.my/business/business-news/2026/11/19/petronas-gas-reports-3q-earnings-jump-to-rm63054mil">Petronas Gas 9M2026</a> · <a href="https://www.businesstoday.com.my/2026/02/25/malakoff-saw-profit-decline-64-in-fy25-to-rm96-million/">Malakoff FY2025</a> · <a href="https://www.businesstoday.com.my/2026/11/28/malakoff-9m-net-profit-down-36-to-rm79-million/">Malakoff 9M2026</a></p>
+    <p>Figures checked on 17 December 2026. Financial years differ between companies, so each company's own latest year is used. Not investment advice.</p>
+  </section>
+</div></div>
+<script>window.SECTOR = {"cos": [{"id": "tnb", "name": "Tenaga Nasional", "fy": "FY Dec 2025", "what": "National electricity company: power plants, the national grid and supply to about 10 million customers in Peninsular Malaysia and Sabah.", "np": [3980, 4770], "latest": {"lbl": "9M 2026", "np": [3090, 2850]}, "m": {}, "note": "Profit +20% as the Manjung 4 coal plant returned after an outage. Nine-month 2026 profit −8% on currency losses; analysts' core profit is roughly flat. Dividends about RM3.1bn.", "rev": [56740, 67720], "short": "TNB"}, {"id": "ytlp", "name": "YTL Power International", "fy": "FY Jun 2026", "what": "Power in Singapore (PowerSeraya), water in the UK (Wessex Water), Malaysian data centres and the Yes mobile network.", "np": [2550, 1690], "latest": {"lbl": "1Q FY2027", "np": [500.6, 460.6]}, "m": {}, "note": "Profit fell 34% as Singapore power margins normalised. First-quarter FY2027 profit −8%. Sources differ slightly on the figures (RM1.69bn net profit vs RM1.76bn after tax).", "rev": [21800, 22020], "short": "YTL Power"}, {"id": "petgas", "name": "Petronas Gas", "fy": "FY Dec 2025", "what": "Gas processing, the Peninsular gas pipeline network, LNG regasification terminals and utilities, on regulated tariffs.", "np": [1840, 1730], "latest": {"lbl": "9M 2026", "np": [1360, 1520]}, "m": {}, "note": "Profit fell 6% after a lower pipeline tariff and Putra Heights fire costs. Nine-month 2026 profit +12% on higher tariffs, but includes a one-off RM150m reversal of a joint-venture provision.", "rev": [6540, 6370], "short": "PetGas"}, {"id": "malakoff", "name": "Malakoff", "fy": "FY Dec 2025", "what": "Malaysia's largest independent power producer: coal and gas plants (Tanjung Bin, Prai), plus waste management (Alam Flora).", "np": [268.7, 96.1], "latest": {"lbl": "9M 2026", "np": [125.0, 79.6]}, "m": {}, "note": "Profit fell 64% on lower plant despatch and capacity payments; fourth-quarter 2025 a RM29m loss. 2026 hit by a Tanjung Bin turbine failure; recovery expected in the fourth quarter.", "rev": [8970, 7209]}], "metrics": [], "levers": [["Tenaga Nasional", ["<b>Grid investment</b> earns a regulated return: more data centres mean a bigger asset base.", "<b>Renewables</b> (solar, hydro) to replace coal.", "<b>Hedge currency</b> to avoid foreign exchange swings."], "Biggest lever: regulated asset growth"], ["YTL Power", ["<b>Data centres in Johor</b>, including its AI cloud.", "<b>Lock in Singapore power contracts</b> before margins fall further.", "<b>Wessex Water</b> investment under UK regulation."], "Biggest lever: data centres"], ["Petronas Gas", ["<b>Uptime</b> of plants and pipelines.", "<b>New regasification and utilities capacity</b> for data centres and industry.", "<b>Tariff reviews</b> at each regulatory period."], "Biggest lever: tariff resets"], ["Malakoff", ["<b>Plant availability:</b> fewer breakdowns at Tanjung Bin.", "<b>Extend or replace expiring contracts</b> (Prai extension).", "<b>Grow waste and renewables</b> businesses."], "Biggest lever: plant reliability"]], "risks": [["Tenaga Nasional", "A lower allowed return in the next regulatory period; currency swings.", "Regulatory decisions; demand growth"], ["YTL Power", "Singapore power margins falling further; UK water penalties.", "Singapore margin; Wessex Water results"], ["Petronas Gas", "Lower tariffs at the next reset; gas supply problems.", "Tariff decisions; uptime"], ["Malakoff", "More breakdowns; plant contracts ending.", "Plant availability; new contracts"], ["Whole industry", "Tariff and subsidy changes; coal and gas prices; slower data-centre build-out.", "Electricity tariff; data-centre power demand"]], "tables": [{"title": "How each one earns", "sub": "Utilities' profit depends on how they are paid: regulated returns are steady, market power prices swing.", "wrap": true, "head": ["Company", "How it is paid", "What moves profit"], "rows": [["Tenaga Nasional", "Regulated return on grid assets (incentive-based regulation); fuel costs passed through", "Allowed return; demand growth; currency"], ["YTL Power", "Singapore power at market prices; UK water regulated by Ofwat", "Singapore power margins; UK regulation"], ["Petronas Gas", "Regulated pipeline and processing tariffs; long-term contracts", "Tariff resets; plant uptime"], ["Malakoff", "Power purchase agreements: capacity payments plus energy payments", "Plant availability; contracts expiring"]]}], "tree": {"var": 0.6, "varLbl": "Variable costs (fuel, purchased power and gas)", "fixLbl": "Fixed costs (staff, maintenance, depreciation)", "sub": "Pick a company and a move size. Each bar is the extra net profit from improving one lever by that much, ranked from most to least valuable. For regulated utilities the regulator sets the price, so cost and volume are the levers management controls.", "note": "Each lever on its own, others unchanged; 24% tax. Costs are revenue minus pre-tax profit. Selling more lifts revenue but also the costs that rise with volume; a higher price lifts revenue with no extra cost. The variable share of costs is a rough industry estimate."}, "playbook": {"revenue": ["<b>Grow the regulated asset base:</b> new grid, pipeline and plant capacity earns the allowed return.", "<b>Data-centre and industrial customers:</b> long-term supply contracts.", "<b>Availability:</b> capacity payments depend on plants being ready to run.", "<b>New services:</b> renewables, energy storage, EV charging, green energy tariffs."], "cost": ["<b>Fuel efficiency:</b> modern gas turbines use less fuel per unit of power.", "<b>Predictive maintenance</b> to avoid costly breakdowns (Malakoff's lesson).", "<b>Smart meters and grid automation</b> cut losses and field work."], "capital": ["<b>Build on time and on budget</b>: regulators may not allow overruns.", "<b>Long-dated, fixed-rate debt</b> to match long-lived assets.", "<b>Retire old coal plants</b> as contracts end."], "find": ["<b>Return per asset</b> against the allowed or contracted return.", "<b>Track monthly:</b> plant availability, outage hours, fuel cost per unit, demand growth.", "<b>Regulatory calendar:</b> what each tariff reset is worth."], "traps": ["Running plants hard and skipping maintenance to hit short-term numbers.", "Building capacity on a demand forecast that doesn't arrive.", "Leaving currency exposure on imported fuel and foreign debt unhedged."]}};</script>
+<script src="../assets/sector-engine.js"></script>
+</body>
+</html>
