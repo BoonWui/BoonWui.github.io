@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Malaysia Glove Makers: Revenue, Costs & Profit</title>
+<meta name="description" content="Top Glove, Hartalega, Kossan and Supermax compared: revenue, net profit, margins, the 2026 recovery, glove price sensitivity, a scorecard, levers and risks.">
+<link rel="canonical" href="https://boonwui.github.io/malaysia-gloves/">
+<meta name="theme-color" content="#334155">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/site.js"></script>
+<style>
+  :root { --up: #2d64a8; --dn: #c0392b; --c1: #334155; --c2: #64748b; --c3: #94a3b8; --c4: #2d64a8; }
+  .wrap { display: grid; gap: 22px; }
+  .wrap > * { min-width: 0; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+  .tile { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); display: grid; gap: 4px; align-content: start; }
+  .tile .k { font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .tile .v { font: 800 28px/1.1 var(--display); }
+  .tile p { margin: 0; font-size: 14px; color: var(--ink-2); }
+  .up { color: var(--up); } .down { color: var(--dn); }
+  .card { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); min-width: 0; }
+  .card h2 { margin: 0 0 4px; font: 800 19px var(--display); }
+  .card .sub { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font: 500 13px var(--mono); color: var(--ink-2); margin-bottom: 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .chart svg { width: 100%; height: auto; display: block; }
+  .chart .ax { font: 500 12px var(--mono); fill: var(--muted); }
+  .chart .lb { font: 600 13px var(--mono); fill: var(--ink); }
+  .chart .vl { font: 600 12px var(--mono); fill: var(--ink-2); }
+  .chart .in { font: 600 11.5px var(--mono); fill: #fff; }
+  .chart .grid { stroke: var(--line); stroke-width: 1; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font: 600 12px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  td.n { font-family: var(--mono); }
+  td.na { color: var(--muted); font-family: var(--mono); }
+  tr.grp td { font: 700 13px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; background: color-mix(in srgb, var(--line) 35%, transparent); }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 14px; }
+  .note { font-size: 14px; color: var(--ink-2); line-height: 1.6; }
+  .note a, .card a { color: var(--accent); }
+  .scroll { overflow-x: auto; }
+  .take { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+  .take b { color: var(--ink); }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .seg button { font: 600 13px var(--mono); padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--c1); color: #fff; border-color: var(--c1); }
+  .who { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; }
+  .who div { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; color: var(--ink-2); }
+  .who b { display: block; color: var(--ink); font: 700 15px var(--display); margin-bottom: 2px; }
+  sup { font-size: 10px; color: var(--muted); }
+  .sim { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; align-items: start; }
+  .sl { display: grid; gap: 12px; }
+  .sl label { display: grid; gap: 4px; font-size: 14px; color: var(--ink-2); }
+  .sl label span { display: flex; justify-content: space-between; font: 600 13px var(--mono); }
+  .sl input[type=range] { width: 100%; accent-color: var(--c4); }
+  .res { display: grid; gap: 8px; }
+  .res .big { font: 800 30px/1.1 var(--display); }
+  .lev { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+  .lev div { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
+  .lev h3 { margin: 0 0 6px; font: 700 16px var(--display); }
+  .lev ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+  .lev .q { font: 600 12.5px var(--mono); color: var(--muted); margin: 8px 0 0; }
+  .rk { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6px; font: 700 12.5px var(--mono); text-align: center; }
+  .rk1 { background: var(--c4); color: #fff; } .rk2 { background: color-mix(in srgb, var(--c4) 55%, transparent); color: #fff; }
+  .risk td { font-family: "Source Sans 3", system-ui, sans-serif; font-size: 14.5px; white-space: normal; text-align: left; vertical-align: top; line-height: 1.45; }
+  .risk td:first-child { white-space: nowrap; font-weight: 600; }
+  .who .fy { display: block; font: 600 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+  #charts { display: grid; gap: 22px; }
+  .solo .chart svg { max-width: 620px; }
+  .solo .note { max-width: 900px; }
+
+</style>
+<link rel="stylesheet" href="../assets/palm-neutral.css">
+</head>
+<body>
+<div class="app"><div class="wrap">
+  <div class="top"><a href="../">← BoonWui portfolio</a><span><a href="../malaysia-telcos/">Malaysia Telcos</a> · <a href="../bursa-monitor/">Bursa Malaysia Monitor</a></span></div>
+  <header style="display:grid;gap:8px">
+    <h1>Malaysia Glove Makers: Revenue, Costs &amp; Profit</h1>
+    <p class="lede">How Malaysia's four big rubber glove makers are recovering from the post-COVID bust: revenue, profit, how much they keep, how fast profit is growing in 2026, and how much a change in glove prices moves their profit.</p>
+  </header>
+
+  <div class="tiles" id="tiles"></div>
+
+  <section class="card">
+    <h2>Who they are</h2>
+    <p class="sub">All four are listed on Bursa Malaysia. Their financial years end in different months, shown on each card.</p>
+    <div class="who" id="who"></div>
+  </section>
+
+  <div id="charts" class="wrap"></div>
+
+  <section class="card">
+    <h2>Scorecard</h2>
+    <p class="sub">Rank 1 (best) on each measure, from the figures on this page. Overall is the average rank; a dash means the figure isn't published.</p>
+    <div class="scroll"><table id="tScore"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Full figures</h2>
+    <p class="sub">RM million. Each company's latest full financial year against the year before, and its latest reported period against the same period a year earlier.</p>
+    <div class="scroll"><table id="tFull"></table></div>
+    <p class="note" id="fullNotes"></p>
+  </section>
+
+  <section class="card">
+    <h2>What the numbers say</h2>
+    <ul class="take"><li><b>The recovery is real.</b> Top Glove's profit almost tripled to RM308m, Kossan's nine-month profit rose 83%, and Hartalega's first-half profit more than tripled. Higher selling prices and fuller factories did most of the work.</li><li><b>Margins are still thin.</b> The best, Kossan, keeps about RM9 per RM100 of revenue, Top Glove RM7 and Hartalega RM5, far below the boom years. That is why price changes move profit so much.</li><li><b>Hartalega and Kossan grew profit while revenue fell,</b> by running plants fuller and automating. Revenue is now rising again (Kossan +31% in nine months).</li><li><b>US tariffs on Chinese gloves help, but not enough yet.</b> Tariffs on Chinese medical gloves were reported to have doubled to 100% in January 2026, yet Malaysian makers have not won back much market share, and Chinese makers are building plants in Southeast Asia.</li><li><b>Supermax is the laggard:</b> still loss-making for the year (RM154m loss), though its last quarter was in profit.</li></ul>
+  </section>
+
+  <section class="card">
+    <h2>Ways to optimise the business</h2>
+    <p class="sub">The levers each company has, sized from its own numbers where possible (24% tax).</p>
+    <div class="lev" id="lev"></div>
+    <h3 style="margin:18px 0 8px;font:700 16px var(--display)">Levers for the whole industry</h3>
+    <ul class="take"><li><b>Automation:</b> fewer workers per line cuts costs and the risk from labour rules.</li><li><b>Sell to the US</b> while Chinese gloves face high tariffs, and lock in long-term contracts.</li><li><b>Close old, inefficient lines</b> so industry supply matches demand and prices hold.</li><li><b>Energy and raw-material efficiency:</b> natural gas and nitrile latex are the biggest costs.</li><li><b>Specialty gloves</b> (surgical, cleanroom, chemical-resistant) earn higher margins than basic examination gloves.</li></ul>
+  </section>
+
+  <section class="card">
+    <h2>Risks to watch</h2>
+    <p class="sub">What could knock each company's profit, and the number in its next results that shows whether it's happening.</p>
+    <div class="scroll"><table class="risk" id="tRisk"></table></div>
+  </section>
+
+  <section class="card note">
+    <h2>Notes and sources</h2>
+    <p>Net profit is profit attributable to shareholders. Top Glove's FY2025 revenue is worked back from its reported 21% growth. Supermax's year-earlier loss is reported variously as RM145m–160m. Latest periods are the most recent quarter or year-to-date reported.</p>
+    <p>Sources: <a href="https://www.thestar.com.my/business/business-news/2026/10/06/top-glove-posts-earnings-surge-in-fy26-declares-15c-divshare">Top Glove FY2026</a> · <a href="https://www.thestar.com.my/business/business-news/2026/05/06/hartalega-profit-jumps-in-fy26">Hartalega FY2026</a> · <a href="https://www.thestar.com.my/business/business-news/2026/11/12/hartalega039s-2q-net-profit-jumps-79-to-rm328mil">Hartalega 2Q FY2027</a> · <a href="https://www.thestar.com.my/business/business-news/2026/02/23/kossan-rubber-industries-net-profit-jumps-to-rm15131mil-in-fy25">Kossan FY2025</a> · <a href="https://www.thestar.com.my/business/business-news/2026/11/19/kossan-rubbers-third-quarter-net-profit-jumps-to-rm8741mil">Kossan 9M2026</a> · <a href="https://www.businesstoday.com.my/2026/08/26/supermax-swings-to-black-in-4q-however-full-year-loss-swells-to-rm154-million/">Supermax FY2026</a> · <a href="https://theedgemalaysia.com/node/815243">US tariffs (The Edge)</a></p>
+    <p>Figures checked on 17 December 2026. Financial years differ between companies, so each company's own latest year is used. Not investment advice.</p>
+  </section>
+</div></div>
+<script>window.SECTOR = {"cos": [{"id": "top", "name": "Top Glove", "fy": "FY Aug 2026", "what": "World's largest glove maker by capacity: nitrile, latex and vinyl gloves, plus condoms and other products.", "np": [105.3, 308.0], "latest": {"lbl": "4Q FY2026", "np": [34.8, 157.6]}, "m": {}, "note": "Sales volume +28%. Net cash RM141m (FY2025: net debt RM267m). Final dividend 1.5 sen. Fourth-quarter selling prices +19% on the previous quarter.", "rev": [3496, 4230]}, {"id": "harta", "name": "Hartalega", "fy": "FY Mar 2026", "what": "Nitrile glove specialist known for automated, high-efficiency plants.", "np": [74.5, 103.0], "latest": {"lbl": "1H FY2027", "np": [30.9, 102.8]}, "m": {}, "note": "Revenue fell 17.4% on lower selling prices and a stronger ringgit, but profit rose 38% on higher plant use and automation. Second-quarter FY2027 profit +79%.", "rev": [2590, 2140]}, {"id": "kossan", "name": "Kossan Rubber", "fy": "FY Dec 2025", "what": "Gloves (about 80% of revenue), technical rubber products and cleanroom products.", "np": [118.3, 151.3], "latest": {"lbl": "9M 2026", "np": [104.6, 191.4]}, "m": {}, "note": "Glove revenue RM1.46bn. Third-quarter 2026 profit RM87.4m, its highest since early 2022, on revenue +53%.", "rev": [1920, 1750], "short": "Kossan"}, {"id": "smx", "name": "Supermax", "fy": "FY Jun 2026", "what": "Glove maker with its own distribution arms in the US, Europe and elsewhere; building a plant in the US.", "np": [-145, -153.9], "latest": {"lbl": "4Q FY2026", "np": [-51.65, 80.3]}, "m": {}, "note": "The fourth quarter returned to profit (RM80.3m), helped by recognising deferred tax assets. Analysts expect losses in FY2027–28 because of high costs and the slow US ramp-up.", "rev": [779.6, 737.1]}], "metrics": [], "levers": [["Top Glove", ["<b>Fill capacity:</b> volume rose 28%; more volume spreads fixed costs.", "<b>Automation:</b> it has halved labour intensity, cutting the biggest controllable cost.", "<b>Price discipline:</b> a 5% higher selling price would add about half of last year's profit."], "Biggest lever: volume and price"], ["Hartalega", ["<b>Win back revenue</b> after a 17% fall, now that prices are rising.", "<b>Keep its efficiency lead</b> through automation.", "<b>Hedge the ringgit:</b> a stronger ringgit cut its revenue."], "Biggest lever: volume recovery"], ["Kossan", ["<b>Keep plants full</b> as client inventories normalise.", "<b>Technical rubber and cleanroom products</b> give steadier margins.", "<b>Pass on costs</b> quickly; analysts expect pricing adjustments to hit the fourth quarter."], "Biggest lever: utilisation"], ["Supermax", ["<b>Cut costs:</b> its cost base is the highest of the four.", "<b>Ramp up the US plant</b> to benefit from tariffs on Chinese gloves.", "<b>Close or sell inefficient lines.</b>"], "Biggest lever: cost cutting"]], "risks": [["Top Glove", "Oversupply and rising costs squeezing margins.", "Selling price and volume; utilisation"], ["Hartalega", "Stronger ringgit and price competition.", "Revenue growth; average selling price"], ["Kossan", "Price cuts hitting the fourth quarter.", "Quarterly margin"], ["Supermax", "Continued losses and US plant delays.", "Quarterly profit excluding tax credits"], ["Whole industry", "Chinese capacity moving to Southeast Asia; any easing of US tariffs on China; gas and latex costs.", "US tariff decisions; nitrile latex price; industry utilisation"]], "priceSens": {"pct": 5, "title": "If glove prices were 5% higher", "sub": "Extra net profit from a 5% higher average selling price on the same volume, as a share of last year's profit (24% tax, no extra cost).", "note": "This is why glove profits swing so much: margins are thin, so a small change in price moves profit a lot, in both directions."}};</script>
+<script src="../assets/sector-engine.js"></script>
+</body>
+</html>

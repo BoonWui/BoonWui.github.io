@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Malaysia Banks: Profit, Returns & Dividends</title>
+<meta name="description" content="Maybank, Public Bank, CIMB, RHB, Hong Leong Bank and AmBank compared: net profit, return on equity, net interest margin, dividend payout, 2026 growth, a scorecard, levers and risks.">
+<link rel="canonical" href="https://boonwui.github.io/malaysia-banks/">
+<meta name="theme-color" content="#334155">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/site.js"></script>
+<style>
+  :root { --up: #2d64a8; --dn: #c0392b; --c1: #334155; --c2: #64748b; --c3: #94a3b8; --c4: #2d64a8; }
+  .wrap { display: grid; gap: 22px; }
+  .wrap > * { min-width: 0; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+  .tile { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); display: grid; gap: 4px; align-content: start; }
+  .tile .k { font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .tile .v { font: 800 28px/1.1 var(--display); }
+  .tile p { margin: 0; font-size: 14px; color: var(--ink-2); }
+  .up { color: var(--up); } .down { color: var(--dn); }
+  .card { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); min-width: 0; }
+  .card h2 { margin: 0 0 4px; font: 800 19px var(--display); }
+  .card .sub { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font: 500 13px var(--mono); color: var(--ink-2); margin-bottom: 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .chart svg { width: 100%; height: auto; display: block; }
+  .chart .ax { font: 500 12px var(--mono); fill: var(--muted); }
+  .chart .lb { font: 600 13px var(--mono); fill: var(--ink); }
+  .chart .vl { font: 600 12px var(--mono); fill: var(--ink-2); }
+  .chart .in { font: 600 11.5px var(--mono); fill: #fff; }
+  .chart .grid { stroke: var(--line); stroke-width: 1; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font: 600 12px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  td.n { font-family: var(--mono); }
+  td.na { color: var(--muted); font-family: var(--mono); }
+  tr.grp td { font: 700 13px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; background: color-mix(in srgb, var(--line) 35%, transparent); }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 14px; }
+  .note { font-size: 14px; color: var(--ink-2); line-height: 1.6; }
+  .note a, .card a { color: var(--accent); }
+  .scroll { overflow-x: auto; }
+  .take { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+  .take b { color: var(--ink); }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .seg button { font: 600 13px var(--mono); padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--c1); color: #fff; border-color: var(--c1); }
+  .who { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; }
+  .who div { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; color: var(--ink-2); }
+  .who b { display: block; color: var(--ink); font: 700 15px var(--display); margin-bottom: 2px; }
+  sup { font-size: 10px; color: var(--muted); }
+  .sim { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; align-items: start; }
+  .sl { display: grid; gap: 12px; }
+  .sl label { display: grid; gap: 4px; font-size: 14px; color: var(--ink-2); }
+  .sl label span { display: flex; justify-content: space-between; font: 600 13px var(--mono); }
+  .sl input[type=range] { width: 100%; accent-color: var(--c4); }
+  .res { display: grid; gap: 8px; }
+  .res .big { font: 800 30px/1.1 var(--display); }
+  .lev { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+  .lev div { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
+  .lev h3 { margin: 0 0 6px; font: 700 16px var(--display); }
+  .lev ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+  .lev .q { font: 600 12.5px var(--mono); color: var(--muted); margin: 8px 0 0; }
+  .rk { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6px; font: 700 12.5px var(--mono); text-align: center; }
+  .rk1 { background: var(--c4); color: #fff; } .rk2 { background: color-mix(in srgb, var(--c4) 55%, transparent); color: #fff; }
+  .risk td { font-family: "Source Sans 3", system-ui, sans-serif; font-size: 14.5px; white-space: normal; text-align: left; vertical-align: top; line-height: 1.45; }
+  .risk td:first-child { white-space: nowrap; font-weight: 600; }
+  .who .fy { display: block; font: 600 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+  #charts { display: grid; gap: 22px; }
+  .solo .chart svg { max-width: 620px; }
+  .solo .note { max-width: 900px; }
+
+</style>
+<link rel="stylesheet" href="../assets/palm-neutral.css">
+</head>
+<body>
+<div class="app"><div class="wrap">
+  <div class="top"><a href="../">← BoonWui portfolio</a><span><a href="../malaysia-telcos/">Malaysia Telcos</a> · <a href="../bursa-monitor/">Bursa Malaysia Monitor</a></span></div>
+  <header style="display:grid;gap:8px">
+    <h1>Malaysia Banks: Profit, Returns &amp; Dividends</h1>
+    <p class="lede">How Malaysia's six biggest listed banks compare: how much they earn, how well they use shareholders' money (return on equity), how much they make on lending (net interest margin), how much they pay out, and how profit is moving in 2026. Banks don't report revenue like other companies, so profit and returns are compared instead.</p>
+  </header>
+
+  <div class="tiles" id="tiles"></div>
+
+  <section class="card">
+    <h2>Who they are</h2>
+    <p class="sub">All six are listed on Bursa Malaysia. Hong Leong Bank's year ends in June and AmBank's in March; the others in December.</p>
+    <div class="who" id="who"></div>
+  </section>
+
+  <div id="charts" class="wrap"></div>
+
+  <section class="card">
+    <h2>Scorecard</h2>
+    <p class="sub">Rank 1 (best) on each measure, from the figures on this page. Overall is the average rank; a dash means the figure isn't published.</p>
+    <div class="scroll"><table id="tScore"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Full figures</h2>
+    <p class="sub">RM million. Each company's latest full financial year against the year before, and its latest reported period against the same period a year earlier.</p>
+    <div class="scroll"><table id="tFull"></table></div>
+    <p class="note" id="fullNotes"></p>
+  </section>
+
+  <section class="card">
+    <h2>What the numbers say</h2>
+    <ul class="take"><li><b>Profit is growing slowly.</b> Full-year growth ranged from +1.1% (Public Bank) to +7.8% (RHB). In 2026 it has flattened: Maybank +1.1%, Public Bank flat, RHB +0.3%, CIMB −3.5% over nine months.</li><li><b>Margins are being squeezed.</b> After Bank Negara cut rates, the eight listed banks' average net interest margin fell to 1.96% in the third quarter of 2026 from 2.01% in the second, and competition for deposits is keen.</li><li><b>Public Bank earns the best return on equity</b> (about 12.3–12.8%) thanks to low costs and very few bad loans; Maybank (11.7%) and CIMB (11.3%) follow.</li><li><b>Maybank is the giant:</b> RM10.5bn of profit, more than Public Bank and CIMB, and it pays out the most (72%).</li><li><b>Payouts are high across the board</b> (50–72% of profit), so banks are among the biggest dividend payers on Bursa Malaysia.</li><li><b>Trading income fell in 2026.</b> Weaker treasury and market income pulled down CIMB's and RHB's third-quarter profit, while loan provisions rose at Public Bank.</li></ul>
+  </section>
+
+  <section class="card">
+    <h2>Ways to optimise the business</h2>
+    <p class="sub">The levers each company has, sized from its own numbers where possible (24% tax).</p>
+    <div class="lev" id="lev"></div>
+    <h3 style="margin:18px 0 8px;font:700 16px var(--display)">Levers for the whole industry</h3>
+    <ul class="take"><li><b>Cheaper deposits (CASA).</b> Current and savings accounts cost far less than fixed deposits; winning them is the best defence for margins when rates fall.</li><li><b>Fee income:</b> wealth management, bancassurance, cards and payments grow profit without using much capital.</li><li><b>Digital banking</b> lowers cost-to-income and wins younger customers before the new digital banks do.</li><li><b>Careful lending:</b> keep bad loans low as rates fall and SMEs face higher costs.</li><li><b>Return excess capital</b> through dividends and buybacks when CET1 is well above requirements.</li></ul>
+  </section>
+
+  <section class="card">
+    <h2>Risks to watch</h2>
+    <p class="sub">What could knock each company's profit, and the number in its next results that shows whether it's happening.</p>
+    <div class="scroll"><table class="risk" id="tRisk"></table></div>
+  </section>
+
+  <section class="card note">
+    <h2>Notes and sources</h2>
+    <p>Net profit is profit attributable to shareholders. ROE is as each bank reports it. Dividend payout is the bank's reported ratio; CIMB's is RM5.1bn of dividends ÷ RM7.86bn of profit. The year-before profit for Maybank, Public Bank and RHB is worked back from the reported growth rates. Latest periods are the most recent quarter or year-to-date reported.</p>
+    <p>Sources: <a href="https://www.thestar.com.my/business/business-news/2026/02/26/maybank039s-net-profit-rises-to-rm1051bil-in-fy25-declares-33c-divshare">Maybank FY2025</a> · <a href="https://www.thestar.com.my/business/business-news/2026/11/23/maybank-registers-higher-net-profit-of-rm274bil-in-3q">Maybank 3Q2026</a> · <a href="https://www.businesstoday.com.my/2026/02/25/public-bank-net-profit-for-fy25-up-1-1-to-rm7-22-billion-declares-12-sen-dividend/">Public Bank FY2025</a> · <a href="https://www.thestar.com.my/business/business-news/2026/11/06/public-bank-records-resilient-performance-amid-headwinds">Public Bank 9M2026</a> · <a href="https://www.cimb.com/en/newsroom/2026/cimb-delivers-net-profit-of-rm7-9-billion-with-roe-at-11-3-percent-strengthens-long-term-value-creation-for-shareholders.html">CIMB FY2025</a> · <a href="https://www.thestar.com.my/business/business-news/2026/11/25/cimb-records-rm188bil-net-profit-in-3q-55c-divshare">CIMB 3Q2026</a> · <a href="https://www.rhbgroup.com/-/media/Files/others/highlights/media-release/M20260227-1.pdf">RHB FY2025</a> · <a href="https://www.nst.com.my/amp/business/corporate/2026/11/1586974/rhb-bank-net-profit-falls-rm80039mil-q3">RHB 3Q2026</a> · <a href="https://www.hlb.com.my/en/personal-banking/news-updates/hlb-announces-fy2026-results.html">Hong Leong Bank FY2026</a> · <a href="https://www.businesstoday.com.my/2026/11/26/hong-leong-banks-1q27-net-profit-rises-5-to-rm1-15-billion-on-strong-loan-growth/">Hong Leong Bank 1Q FY2027</a> · <a href="https://www.ambank.com.my/announcements/2026/ambank-group-delivers-record-patmi-of-rm2.1-billion-for-fy26.--total-dividend-declared-increased-by-16--to-35.0-sen-per-share">AmBank FY2026</a> · <a href="https://www.businesstoday.com.my/2026/11/26/ammb-1h-2027-profit-up-marginally-to-rm1-06-billion-declares-15-sen-dividend/">AmBank 1H FY2027</a> · <a href="https://www.businesstoday.com.my/2026/12/03/ram-stays-positive-on-banking-sector-despite-softer-quarterly-profitability/">RAM sector review</a></p>
+    <p>Figures checked on 17 December 2026. Financial years differ between companies, so each company's own latest year is used. Not investment advice.</p>
+  </section>
+</div></div>
+<script>window.SECTOR = {"cos": [{"id": "may", "name": "Maybank", "fy": "FY Dec 2025", "what": "Malaysia's largest bank, with big operations in Singapore and Indonesia, and insurance (Etiqa).", "np": [10087, 10510], "latest": {"lbl": "9M 2026", "np": [7830, 7920]}, "m": {"roe": 11.7, "nim": 2.05, "payout": 72.4}, "note": "Cost-to-income 48.8%. Dividend 63 sen. 9M 2026 ROE 12.0%; 2026 target ROE at least 11.8%."}, {"id": "pbb", "name": "Public Bank", "fy": "FY Dec 2025", "what": "Retail and small-business lender known for low costs and very few bad loans; also unit trusts (Public Mutual).", "np": [7142, 7220], "latest": {"lbl": "9M 2026", "np": [5348, 5349]}, "m": {"roe": 12.8, "payout": 60.5}, "note": "ROE as the bank reports it (The Edge calculates 12.3%). Loans RM445.8bn (+5.1%). Dividend 22.5 sen. Third-quarter 2026 profit −3.8% on higher loan provisions; analysts flag a possible RM1bn Hong Kong goodwill write-down."}, {"id": "cimb", "name": "CIMB Group", "fy": "FY Dec 2025", "what": "Second-largest bank, with big operations in Indonesia (CIMB Niaga), Thailand and Singapore; strong in investment banking.", "np": [7730, 7860], "latest": {"lbl": "9M 2026", "np": [5940, 5730]}, "m": {"roe": 11.3, "nim": 2.13, "payout": 64.9}, "note": "NIM 2.13% (2024: 2.21%). CET1 capital 14.3%. Record dividend of 47.1 sen (RM5.1bn). 9M 2026 cost-to-income 46.3%, ROE 11.0%.", "short": "CIMB"}, {"id": "rhb", "name": "RHB Bank", "fy": "FY Dec 2025", "what": "Fourth-largest bank; retail, business and Islamic banking, plus investment banking across ASEAN.", "np": [3117, 3360], "latest": {"lbl": "9M 2026", "np": [2453, 2460]}, "m": {"roe": 10.5, "payout": 65}, "note": "Dividend 50 sen. NIM fell to 1.77% in 3Q 2026 (2Q: 1.80%). 2026 target ROE 10.8–11%.", "short": "RHB"}, {"id": "hlb", "name": "Hong Leong Bank", "fy": "FY Jun 2026", "what": "Consumer and business bank in the Hong Leong group; also owns a stake in Bank of Chengdu in China.", "np": [4270, 4530], "latest": {"lbl": "1Q FY2027", "np": [1095, 1150]}, "m": {"roe": 11.2, "nim": 1.84, "payout": 50.4}, "note": "Loans RM226.3bn (+7.7%). NIM 1.84% (−6 basis points). FY2027 guidance: ROE 11–11.5%, cost-to-income below 39%.", "short": "Hong Leong"}, {"id": "amb", "name": "AMMB (AmBank)", "fy": "FY Mar 2026", "what": "Sixth-largest banking group: retail, business, investment banking and insurance.", "np": [2000, 2100], "latest": {"lbl": "1H FY2027", "np": [1051, 1060]}, "m": {"roe": 10.0, "nim": 1.98, "payout": 55}, "note": "Record profit. Dividend 35 sen (+16%).", "short": "AmBank"}], "metrics": [{"key": "roe", "label": "ROE", "title": "Return on equity", "sub": "Net profit ÷ shareholders' equity, latest year: the main measure of how well a bank uses its capital.", "fmt": "pct", "dp": 1, "dir": 1, "range": [0, 14, 2], "tile": "Highest return on equity"}, {"key": "nim", "label": "NIM", "title": "Net interest margin", "sub": "Interest earned minus interest paid, as a share of loans and other earning assets. Public Bank's and RHB's full-year figures weren't in the sources.", "fmt": "pct", "dp": 2, "dir": 1, "range": [0, 2.5, 0.5]}, {"key": "payout", "label": "Dividend payout", "title": "Dividend payout", "sub": "Share of the latest year's profit paid out as dividends.", "fmt": "pct", "dp": 1, "dir": 1, "range": [0, 80, 20]}], "levers": [["Maybank", ["<b>Grow fees</b> (wealth, insurance, cross-border payments) to rely less on interest income.", "<b>Cut costs</b> below its 49% cost-to-income target.", "<b>Regional corridors:</b> Singapore and Indonesia add growth."], "Biggest lever: fees and regional growth"], ["Public Bank", ["<b>Hold its cost and credit-quality edge</b> while rivals catch up.", "<b>Fix Hong Kong:</b> a possible RM1bn goodwill write-down there.", "<b>Unit trust fees</b> through Public Mutual."], "Biggest lever: keep the efficiency edge"], ["CIMB", ["<b>Forward30 plan:</b> it cut operating costs 4.2% in 2026 despite Thai restructuring.", "<b>Fix Thailand</b> and keep Indonesia's CIMB Niaga growing.", "<b>Capital return:</b> CET1 of 14.3% leaves room for special dividends."], "Biggest lever: costs and Thailand"], ["RHB", ["<b>Defend margin:</b> NIM fell to 1.77%; cheaper current-account deposits would help most.", "<b>Islamic banking</b> drove its record 2025.", "<b>Lower credit costs.</b>"], "Biggest lever: funding costs"], ["Hong Leong Bank", ["<b>Keep loan growth</b> (7.7%) without loosening credit.", "<b>Lowest cost base</b> target below 39% cost-to-income.", "<b>Bank of Chengdu</b> stake adds to profit, but ties results partly to China."], "Biggest lever: loan growth and costs"], ["AmBank", ["<b>Close the ROE gap:</b> at 10% it lags the leaders; higher-margin SME lending helps.", "<b>Payout rose to 55%;</b> excess capital could fund more.", "<b>Digital and cost efficiency.</b>"], "Biggest lever: ROE improvement"]], "risks": [["Maybank", "Margin pressure in Malaysia and Singapore as rates fall.", "NIM against 2.05–2.10% guidance"], ["Public Bank", "Rising loan provisions; Hong Kong write-down.", "Credit cost; gross impaired loans"], ["CIMB", "Weak trading income; Thai restructuring costs.", "Non-interest income; ROE against 11–11.5%"], ["RHB", "Deposit competition squeezing NIM.", "Quarterly NIM (1.77% in 3Q 2026)"], ["Hong Leong Bank", "China exposure through Bank of Chengdu.", "Associate contribution; NIM against 1.80–1.90%"], ["AmBank", "Smaller scale and lower returns.", "ROE; loan growth"], ["Whole industry", "Further rate cuts, weak trading income, rising SME bad loans, and new digital banks.", "Overnight policy rate; sector NIM; impaired-loan ratio"]], "tileMetric": "roe"};</script>
+<script src="../assets/sector-engine.js"></script>
+</body>
+</html>
