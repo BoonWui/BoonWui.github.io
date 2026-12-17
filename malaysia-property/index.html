@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Malaysia Property Developers: Revenue, Costs & Profit</title>
+<meta name="description" content="SP Setia, Sime Darby Property, Mah Sing and EcoWorld compared: revenue, net profit, margins, sales, land deals, 2026 growth, a profit tree, levers and risks.">
+<link rel="canonical" href="https://boonwui.github.io/malaysia-property/">
+<meta name="theme-color" content="#334155">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/site.js"></script>
+<style>
+  :root { --up: #2d64a8; --dn: #c0392b; --c1: #334155; --c2: #64748b; --c3: #94a3b8; --c4: #2d64a8; }
+  .wrap { display: grid; gap: 22px; }
+  .wrap > * { min-width: 0; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+  .tile { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); display: grid; gap: 4px; align-content: start; }
+  .tile .k { font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .tile .v { font: 800 28px/1.1 var(--display); }
+  .tile p { margin: 0; font-size: 14px; color: var(--ink-2); }
+  .up { color: var(--up); } .down { color: var(--dn); }
+  .card { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); min-width: 0; }
+  .card h2 { margin: 0 0 4px; font: 800 19px var(--display); }
+  .card .sub { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font: 500 13px var(--mono); color: var(--ink-2); margin-bottom: 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .chart svg { width: 100%; height: auto; display: block; }
+  .chart .ax { font: 500 12px var(--mono); fill: var(--muted); }
+  .chart .lb { font: 600 13px var(--mono); fill: var(--ink); }
+  .chart .vl { font: 600 12px var(--mono); fill: var(--ink-2); }
+  .chart .in { font: 600 11.5px var(--mono); fill: #fff; }
+  .chart .grid { stroke: var(--line); stroke-width: 1; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font: 600 12px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  td.n { font-family: var(--mono); }
+  td.na { color: var(--muted); font-family: var(--mono); }
+  tr.grp td { font: 700 13px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; background: color-mix(in srgb, var(--line) 35%, transparent); }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 14px; }
+  .note { font-size: 14px; color: var(--ink-2); line-height: 1.6; }
+  .note a, .card a { color: var(--accent); }
+  .scroll { overflow-x: auto; }
+  .take { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+  .take b { color: var(--ink); }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .seg button { font: 600 13px var(--mono); padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--c1); color: #fff; border-color: var(--c1); }
+  .who { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; }
+  .who div { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; color: var(--ink-2); }
+  .who b { display: block; color: var(--ink); font: 700 15px var(--display); margin-bottom: 2px; }
+  sup { font-size: 10px; color: var(--muted); }
+  .sim { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; align-items: start; }
+  .sl { display: grid; gap: 12px; }
+  .sl label { display: grid; gap: 4px; font-size: 14px; color: var(--ink-2); }
+  .sl label span { display: flex; justify-content: space-between; font: 600 13px var(--mono); }
+  .sl input[type=range] { width: 100%; accent-color: var(--c4); }
+  .res { display: grid; gap: 8px; }
+  .res .big { font: 800 30px/1.1 var(--display); }
+  .lev { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+  .lev div { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
+  .lev h3 { margin: 0 0 6px; font: 700 16px var(--display); }
+  .lev ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+  .lev .q { font: 600 12.5px var(--mono); color: var(--muted); margin: 8px 0 0; }
+  .rk { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6px; font: 700 12.5px var(--mono); text-align: center; }
+  .rk1 { background: var(--c4); color: #fff; } .rk2 { background: color-mix(in srgb, var(--c4) 55%, transparent); color: #fff; }
+  .risk td { font-family: "Source Sans 3", system-ui, sans-serif; font-size: 14.5px; white-space: normal; text-align: left; vertical-align: top; line-height: 1.45; }
+  .risk td:first-child { white-space: nowrap; font-weight: 600; }
+  .who .fy { display: block; font: 600 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+  #charts { display: grid; gap: 22px; }
+  .solo .chart svg { max-width: 620px; }
+  .solo .note { max-width: 900px; }
+  .slide { display: grid; gap: 4px; max-width: 520px; margin-bottom: 12px; }
+  .slide span { display: flex; justify-content: space-between; font: 600 13px var(--mono); color: var(--ink-2); }
+  .slide input { width: 100%; accent-color: var(--c4); }
+  #tables { display: grid; gap: 22px; }
+
+</style>
+<link rel="stylesheet" href="../assets/palm-neutral.css">
+</head>
+<body>
+<div class="app"><div class="wrap">
+  <div class="top"><a href="../">← BoonWui portfolio</a><span><a href="../malaysia-telcos/">Malaysia Telcos</a> · <a href="../bursa-monitor/">Bursa Malaysia Monitor</a></span></div>
+  <header style="display:grid;gap:8px">
+    <h1>Malaysia Property Developers: Revenue, Costs &amp; Profit</h1>
+    <p class="lede">How four of Malaysia's biggest listed developers are doing: what they sell, how much they keep, how much comes from one-off land sales, and how profit is moving in 2026 as industrial land and data-centre sites become the hot product.</p>
+  </header>
+
+  <div class="tiles" id="tiles"></div>
+
+  <section class="card">
+    <h2>Who they are</h2>
+    <p class="sub">All four are listed on Bursa Malaysia. EcoWorld's year ends in October; the others in December.</p>
+    <div class="who" id="who"></div>
+  </section>
+
+  <div id="charts" class="wrap"></div>
+
+  <div id="tables"></div>
+
+  <section class="card">
+    <h2>Scorecard</h2>
+    <p class="sub">Rank 1 (best) on each measure, from the figures on this page. Overall is the average rank; a dash means the figure isn't published.</p>
+    <div class="scroll"><table id="tScore"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Full figures</h2>
+    <p class="sub">RM million. Each company's latest full financial year against the year before, and its latest reported period against the same period a year earlier.</p>
+    <div class="scroll"><table id="tFull"></table></div>
+    <p class="note" id="fullNotes"></p>
+  </section>
+
+  <section class="card">
+    <h2>What the numbers say</h2>
+    <ul class="take"><li><b>Land sales flatter profit.</b> SP Setia's 2025 profit leaned on about RM420m of land-sale gains, and SimeProp's 2026 profit is +39% reported but only +9% core. Look at core profit and sales, not headline profit.</li><li><b>EcoWorld is the growth story:</b> profit +22% to about RM535m and sales above RM5bn, driven by industrial land and Johor.</li><li><b>Industrial land is the new hot product.</b> Data-centre and factory buyers pay quickly and in bulk, so every developer here is pushing industrial parks.</li><li><b>SP Setia is the weak spot:</b> nine-month profit −31% and analysts cut forecasts; overseas projects and debt reduction take management time.</li><li><b>Mah Sing is the steady one:</b> profit grows in small steps and its quarterly profit barely moves, built on affordable homes.</li></ul>
+  </section>
+
+  <section class="card">
+    <h2>Ways to optimise the business</h2>
+    <p class="sub">The levers each company has, sized from its own numbers where possible (24% tax).</p>
+    <div class="lev" id="lev"></div>
+    <h3 style="margin:18px 0 8px;font:700 16px var(--display)">Levers for the whole industry</h3>
+    <ul class="take"><li><b>Launch what sells:</b> affordable homes near transport, and industrial land.</li><li><b>Build faster</b> with prefabrication to recognise revenue sooner and cut costs.</li><li><b>Sell land at the right time</b>, but don't depend on it for profit.</li><li><b>Recurring income</b> from leasing industrial and commercial property smooths the cycle.</li><li><b>Keep debt in check:</b> land banks tie up a lot of capital.</li></ul>
+  </section>
+
+  <section class="card">
+    <h2>Risks to watch</h2>
+    <p class="sub">What could knock each company's profit, and the number in its next results that shows whether it's happening.</p>
+    <div class="scroll"><table class="risk" id="tRisk"></table></div>
+  </section>
+
+  <section class="card note">
+    <h2>Notes and sources</h2>
+    <p>Net profit is profit attributable to shareholders. SP Setia's 2024 profit is worked back from its reported 11.5% fall. EcoWorld's FY2026 revenue and profit are the sum of its four quarters as reported to Bursa (via stockanalysis.com). Latest periods are the most recent quarter or year-to-date reported.</p>
+    <p>Sources: <a href="https://www.businesstoday.com.my/2026/02/27/s-p-setia-reports-lower-fy25-earnings-with-pat-down-11-to-rm509-million/">SP Setia FY2025</a> · <a href="https://www.nst.com.my/amp/business/corporate/2026/11/1575652/s-p-setia-posts-rm3261mil-net-profit-q3">SP Setia 9M2026</a> · <a href="https://www.thestar.com.my/business/business-news/2026/02/26/sime-darby-property-charts-record-sales-and-profit-for-fy25">SimeProp FY2025</a> · <a href="https://www.nst.com.my/amp/business/corporate/2026/11/1586487/sd-propertys-profit-dips-q3-nine-month-performance-still-strong">SimeProp 9M2026</a> · <a href="https://www.thestar.com.my/business/business-news/2026/02/27/mah-sing-registers-decade-high-sales-of-rm251bil-in-2025">Mah Sing FY2025</a> · <a href="https://www.thestar.com.my/business/business-news/2026/11/30/mah-sing-registers-new-property-sales-of-rm19bil-in-9m26">Mah Sing 9M2026</a> · <a href="https://www.thestar.com.my/business/business-news/2025/12/10/ecoworld-achieves-record-sales-and-profit-in-fy25">EcoWorld FY2025</a> · <a href="https://www.edgeprop.my/content/1917548/ecoworld’s-3q-net-profit-rises-11-sales-top-rm5b">EcoWorld 3Q FY2026</a></p>
+    <p>Figures checked on 17 December 2026. Financial years differ between companies, so each company's own latest year is used. Not investment advice.</p>
+  </section>
+</div></div>
+<script>window.SECTOR = {"cos": [{"id": "setia", "name": "S P Setia", "fy": "FY Dec 2025", "what": "Large township developer (Setia Alam, Setia Eco Park), with projects in Australia, the UK (Battersea stake), Vietnam and Japan; growing industrial parks.", "np": [576.2, 509.9], "latest": {"lbl": "9M 2026", "np": [234.9, 161.8]}, "m": {}, "note": "Sales RM5.11bn, above target. Profit helped by about RM420m of land-sale gains and hit by a RM189m inventory write-down (Kenanga). 2026 nine-month profit −31%; analysts cut forecasts.", "rev": [5290, 4220], "short": "SP Setia"}, {"id": "simeprop", "name": "Sime Darby Property", "fy": "FY Dec 2025", "what": "Township developer (City of Elmina, Bandar Bukit Raja, Serenia City) and owner of industrial parks leased to tech and data-centre tenants.", "np": [502.2, 517.7], "latest": {"lbl": "9M 2026", "np": [430.2, 599.7]}, "m": {}, "note": "Record pre-tax profit RM803m and sales above RM4bn for a second year. Nine-month 2026 profit +39% reported, +8.6% core (HLIB): one-off gains helped.", "rev": [4250, 4180], "short": "SimeProp"}, {"id": "mahsing", "name": "Mah Sing", "fy": "FY Dec 2025", "what": "Affordable and mid-market homes in the Klang Valley, Johor and Penang; moving into industrial parks and a data-centre site.", "np": [240.8, 260.1], "latest": {"lbl": "9M 2026", "np": [198.3, 208.9]}, "m": {}, "note": "Sales a decade-high RM2.51bn; 2026 target RM2.76bn (RM1.9bn in nine months). Unbilled sales RM3.57bn. Dividend 5 sen, about half of profit.", "rev": [2520, 2516]}, {"id": "ecoworld", "name": "Eco World Development", "fy": "FY Oct 2026", "what": "Townships in the Klang Valley, Johor (Iskandar) and Penang; large industrial (Eco Business Parks) sales, including land to Microsoft.", "np": [438.1, 534.5], "latest": {"lbl": "4Q FY2026", "np": [126.7, 136.8]}, "m": {}, "note": "Sales above RM5bn for the first time. FY2026 figures are the sum of its four reported quarters. FY2025 revenue included a RM402m land sale to Microsoft.", "rev": [2930, 4302], "short": "EcoWorld"}], "metrics": [], "levers": [["S P Setia", ["<b>Sell non-core land</b> to cut debt.", "<b>Grow industrial parks</b> for steadier, faster sales.", "<b>Finish overseas projects</b> and bring cash home."], "Biggest lever: debt reduction and industrial sales"], ["Sime Darby Property", ["<b>Industrial leasing</b> for recurring income.", "<b>Keep sales above RM4bn</b> from its large land bank.", "<b>Data-centre land</b> deals at premium prices."], "Biggest lever: recurring industrial income"], ["Mah Sing", ["<b>Hit the RM2.76bn sales target</b> with affordable launches.", "<b>Industrial and data-centre land</b> as a second engine.", "<b>Keep costs per square foot</b> low with standardised designs."], "Biggest lever: sales volume"], ["EcoWorld", ["<b>Convert record sales</b> into revenue on time.", "<b>Johor industrial land</b> for data centres.", "<b>Keep gearing low</b> (net 0.21 times)."], "Biggest lever: industrial land"]], "risks": [["S P Setia", "Overseas exposure; write-downs; debt.", "Core profit; net gearing"], ["Sime Darby Property", "Reliance on one-off land deals.", "Core profit; sales"], ["Mah Sing", "Weaker demand for mid-market homes.", "Sales against target; take-up rates"], ["EcoWorld", "Industrial demand slowing; Johor oversupply.", "Sales; unbilled sales"], ["Whole industry", "Higher interest rates; loan rejections; unsold homes; data-centre slowdown.", "Bank lending to buyers; overhang of unsold units"]], "tables": [{"title": "Sales and future revenue", "sub": "Developers book revenue as homes are built, so this year's sales become the next two to three years' revenue.", "wrap": true, "head": ["Developer", "Latest sales", "Unbilled sales / target", "Hot products"], "rows": [["S P Setia", "RM5.11bn (2025)", "–", "Industrial parks; Setia Alam"], ["Sime Darby Property", "Above RM4bn (2025)", "Target about RM4bn a year", "Industrial and logistics parks; data-centre land"], ["Mah Sing", "RM2.51bn (2025); RM1.9bn in 9M 2026", "Unbilled RM3.57bn; 2026 target RM2.76bn", "Affordable homes; industrial; data-centre site"], ["EcoWorld", "Above RM5bn (FY2026)", "Future revenue RM4.89bn (Oct 2025)", "Eco Business Parks; data-centre land"]]}], "tree": {"var": 0.75, "varLbl": "Variable costs (construction, land cost, sales commissions)", "fixLbl": "Fixed costs (staff, marketing, overheads)", "sub": "Pick a company and a move size. Each bar is the extra net profit from improving one lever by that much, ranked from most to least valuable.", "note": "Each lever on its own, others unchanged; 24% tax. Costs are revenue minus pre-tax profit. Selling more lifts revenue but also the costs that rise with volume; a higher price lifts revenue with no extra cost. The variable share of costs is a rough industry estimate."}, "playbook": {"revenue": ["<b>Product-market fit:</b> launch the size and price buyers can get loans for.", "<b>Speed of sale:</b> quick take-up lowers holding and marketing costs.", "<b>Industrial and data-centre land:</b> bulk sales to well-funded buyers.", "<b>Recurring income:</b> lease factories, warehouses and malls."], "cost": ["<b>Standard designs and prefabrication</b> cut building cost per square foot.", "<b>Buy land cheaply</b> and early, ahead of new roads and rail.", "<b>Fewer, bigger launches</b> to spread marketing costs."], "capital": ["<b>Land bank turnover:</b> sell or develop idle land.", "<b>Joint ventures with landowners</b> instead of buying land outright.", "<b>Keep gearing low</b> to survive a downturn."], "find": ["<b>Margin per project</b> and per township.", "<b>Track monthly:</b> sales, take-up rate, unbilled sales, unsold completed units, net gearing.", "<b>Core profit</b> excluding land-sale gains."], "traps": ["Relying on land sales to meet profit targets.", "Launching too many expensive homes into a weak market.", "Holding large idle land banks on borrowed money."]}};</script>
+<script src="../assets/sector-engine.js"></script>
+<script>window.QTR = {"items": [{"name": "SP Setia", "d": ["2024-12-31", "2025-03-31", "2025-06-30", "2025-09-30", "2025-12-31", "2026-03-31", "2026-06-30", "2026-09-30"], "rev": [1064, 770.7, 943.7, 872.3, 1631, 826.5, 821.4, 672.6], "ni": [103.6, 67, 99.8, 68, 275.1, 31.1, 98.1, 32.6], "unit": "RM m"}, {"name": "Sime Darby Prop.", "d": ["2024-12-31", "2025-03-31", "2025-06-30", "2025-09-30", "2025-12-31", "2026-03-31", "2026-06-30", "2026-09-30"], "rev": [977, 871.6, 1062, 1212, 1038, 799.2, 1161, 1070], "ni": [88.4, 118.4, 143.5, 168.2, 87.6, 158.8, 322, 118.9], "unit": "RM m"}, {"name": "Mah Sing", "d": ["2024-12-31", "2025-03-31", "2025-06-30", "2025-09-30", "2025-12-31", "2026-03-31", "2026-06-30", "2026-09-30"], "rev": [744.4, 649.7, 565.9, 635.9, 665, 563.1, 656.3, 706], "ni": [60.4, 66, 66, 66.3, 61.8, 68.1, 72.5, 68.4], "unit": "RM m"}, {"name": "EcoWorld", "d": ["2025-01-31", "2025-04-30", "2025-07-31", "2025-10-31", "2026-01-31", "2026-04-30", "2026-07-31", "2026-10-31"], "rev": [539.6, 878.2, 761.9, 750.8, 1354, 797.4, 971.5, 1179], "ni": [80.3, 129.8, 101.2, 126.7, 156.4, 129.1, 112.2, 136.8], "unit": "RM m"}], "note": "Land sales make developers' quarters lumpy.", "after": "#charts"};</script>
+<script src="../assets/quarters.js"></script>
+</body>
+</html>

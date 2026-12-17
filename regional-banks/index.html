@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Malaysian vs Singapore Banks: Profit & Returns</title>
+<meta name="description" content="Maybank, Public Bank and CIMB against DBS, OCBC and UOB: net profit, return on equity, 2026 growth, quarterly momentum, a scorecard and what Malaysian banks could learn.">
+<link rel="canonical" href="https://boonwui.github.io/regional-banks/">
+<meta name="theme-color" content="#334155">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/site.js"></script>
+<style>
+  :root { --up: #2d64a8; --dn: #c0392b; --c1: #334155; --c2: #64748b; --c3: #94a3b8; --c4: #2d64a8; }
+  .wrap { display: grid; gap: 22px; }
+  .wrap > * { min-width: 0; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+  .tile { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); display: grid; gap: 4px; align-content: start; }
+  .tile .k { font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .tile .v { font: 800 28px/1.1 var(--display); }
+  .tile p { margin: 0; font-size: 14px; color: var(--ink-2); }
+  .up { color: var(--up); } .down { color: var(--dn); }
+  .card { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); min-width: 0; }
+  .card h2 { margin: 0 0 4px; font: 800 19px var(--display); }
+  .card .sub { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font: 500 13px var(--mono); color: var(--ink-2); margin-bottom: 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .chart svg { width: 100%; height: auto; display: block; }
+  .chart .ax { font: 500 12px var(--mono); fill: var(--muted); }
+  .chart .lb { font: 600 13px var(--mono); fill: var(--ink); }
+  .chart .vl { font: 600 12px var(--mono); fill: var(--ink-2); }
+  .chart .in { font: 600 11.5px var(--mono); fill: #fff; }
+  .chart .grid { stroke: var(--line); stroke-width: 1; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font: 600 12px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  td.n { font-family: var(--mono); }
+  td.na { color: var(--muted); font-family: var(--mono); }
+  tr.grp td { font: 700 13px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; background: color-mix(in srgb, var(--line) 35%, transparent); }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 14px; }
+  .note { font-size: 14px; color: var(--ink-2); line-height: 1.6; }
+  .note a, .card a { color: var(--accent); }
+  .scroll { overflow-x: auto; }
+  .take { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+  .take b { color: var(--ink); }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .seg button { font: 600 13px var(--mono); padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--c1); color: #fff; border-color: var(--c1); }
+  .who { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; }
+  .who div { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; color: var(--ink-2); }
+  .who b { display: block; color: var(--ink); font: 700 15px var(--display); margin-bottom: 2px; }
+  sup { font-size: 10px; color: var(--muted); }
+  .sim { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; align-items: start; }
+  .sl { display: grid; gap: 12px; }
+  .sl label { display: grid; gap: 4px; font-size: 14px; color: var(--ink-2); }
+  .sl label span { display: flex; justify-content: space-between; font: 600 13px var(--mono); }
+  .sl input[type=range] { width: 100%; accent-color: var(--c4); }
+  .res { display: grid; gap: 8px; }
+  .res .big { font: 800 30px/1.1 var(--display); }
+  .lev { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+  .lev div { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
+  .lev h3 { margin: 0 0 6px; font: 700 16px var(--display); }
+  .lev ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+  .lev .q { font: 600 12.5px var(--mono); color: var(--muted); margin: 8px 0 0; }
+  .rk { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6px; font: 700 12.5px var(--mono); text-align: center; }
+  .rk1 { background: var(--c4); color: #fff; } .rk2 { background: color-mix(in srgb, var(--c4) 55%, transparent); color: #fff; }
+  .risk td { font-family: "Source Sans 3", system-ui, sans-serif; font-size: 14.5px; white-space: normal; text-align: left; vertical-align: top; line-height: 1.45; }
+  .risk td:first-child { white-space: nowrap; font-weight: 600; }
+  .who .fy { display: block; font: 600 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+  #charts { display: grid; gap: 22px; }
+  .solo .chart svg { max-width: 620px; }
+  .solo .note { max-width: 900px; }
+  .slide { display: grid; gap: 4px; max-width: 520px; margin-bottom: 12px; }
+  .slide span { display: flex; justify-content: space-between; font: 600 13px var(--mono); color: var(--ink-2); }
+  .slide input { width: 100%; accent-color: var(--c4); }
+  #tables { display: grid; gap: 22px; }
+
+</style>
+<link rel="stylesheet" href="../assets/palm-neutral.css">
+</head>
+<body>
+<div class="app"><div class="wrap">
+  <div class="top"><a href="../">← BoonWui portfolio</a><span><a href="../malaysia-telcos/">Malaysia Telcos</a> · <a href="../bursa-monitor/">Bursa Malaysia Monitor</a></span></div>
+  <header style="display:grid;gap:8px">
+    <h1>Malaysian vs Singapore Banks: Profit &amp; Returns</h1>
+    <p class="lede">How Malaysia's three biggest banks compare with Singapore's three: how much they earn, how well they use shareholders' money, and how profit is moving in 2026. Singapore's banks are bigger and earn more on their capital; the gap shows what Malaysian banks could aim for.</p>
+  </header>
+
+  <div class="tiles" id="tiles"></div>
+
+  <section class="card">
+    <h2>Who they are</h2>
+    <p class="sub">Maybank, Public Bank and CIMB are listed on Bursa Malaysia; DBS, OCBC and UOB on the Singapore Exchange. All have financial years ending in December.</p>
+    <div class="who" id="who"></div>
+  </section>
+
+  <div id="charts" class="wrap"></div>
+
+  <div id="tables"></div>
+
+  <section class="card">
+    <h2>Scorecard</h2>
+    <p class="sub">Rank 1 (best) on each measure, from the figures on this page. Overall is the average rank; a dash means the figure isn't published.</p>
+    <div class="scroll"><table id="tScore"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Full figures</h2>
+    <p class="sub">RM million. Each company's latest full financial year against the year before, and its latest reported period against the same period a year earlier.</p>
+    <div class="scroll"><table id="tFull"></table></div>
+    <p class="note" id="fullNotes"></p>
+  </section>
+
+  <section class="card">
+    <h2>What the numbers say</h2>
+    <ul class="take"><li><b>Singapore banks earn more on their capital:</b> DBS made a 16.2% return on equity in 2025, against 11–13% at Maybank, Public Bank and CIMB. That gap is mostly wealth-management fees and lower costs (DBS cost-to-income 41% against Maybank's 49%).</li><li><b>Size:</b> DBS alone earns more than three times Maybank's profit. Malaysia's banks lend mainly at home; Singapore's earn across Asia and from rich clients.</li><li><b>2026 momentum favours Singapore:</b> OCBC's nine-month profit is a record (+10%) and UOB has recovered (+27%), while Maybank (+1%), Public Bank (flat) and CIMB (−3.5%) are stalling.</li><li><b>Both face falling margins</b> as interest rates come down; fee income is what separates the winners.</li><li><b>What Malaysian banks could copy:</b> bigger wealth and fee businesses, digital channels to cut cost-to-income, and selling more to existing customers.</li></ul>
+  </section>
+
+  <section class="card">
+    <h2>Ways to optimise the business</h2>
+    <p class="sub">The levers each company has, sized from its own numbers where possible (24% tax).</p>
+    <div class="lev" id="lev"></div>
+    <h3 style="margin:18px 0 8px;font:700 16px var(--display)">Levers for the whole industry</h3>
+    <ul class="take"><li><b>Fee income</b> from wealth, cards and payments needs little capital and lifts return on equity.</li><li><b>Digital banking</b> lowers the cost of serving each customer.</li><li><b>Capital discipline:</b> return what isn't needed for growth.</li><li><b>Credit quality:</b> provisions can wipe out a year's growth (UOB 2025).</li><li><b>Regional reach</b> diversifies away from one economy's rate cycle.</li></ul>
+  </section>
+
+  <section class="card">
+    <h2>Risks to watch</h2>
+    <p class="sub">What could knock each company's profit, and the number in its next results that shows whether it's happening.</p>
+    <div class="scroll"><table class="risk" id="tRisk"></table></div>
+  </section>
+
+  <section class="card note">
+    <h2>Notes and sources</h2>
+    <p>Net profit is profit attributable to shareholders. Converted to ringgit at rough rates (S$1 ≈ RM3.3, US$1 ≈ RM4.2, Rp1bn ≈ RM0.26m) only to show size; growth, margins and returns are in each company's own currency, so the exchange rate doesn't affect them. Singapore banks' nine-month figures are the sum of their reported quarters (via stockanalysis.com). UOB's 2024 profit is its reported S$6.05bn.</p>
+    <p>Sources: <a href="https://www.dbs.com/newsroom/Full_year_profit_before_tax_at_record_SGD_13_1_billion_net_profit_at_SGD_11_0_billion_with_ROE_at_16_2pct">DBS FY2025</a> · <a href="https://www.ocbc.com/group/media/release/2025/ocbc-group-full-year-2025.page">OCBC FY2025</a> · <a href="https://www.uob.com.sg/uobgroup/newsroom/news-releases/2026/uobgroup-fy25-financial-results.page">UOB FY2025</a> · <a href="https://www.thestar.com.my/business/business-news/2026/11/09/dbs-and-uob-shares-slide-after-weak-3q-results">DBS and UOB 3Q2026</a> · <a href="../malaysia-banks/">Malaysian bank figures and sources</a></p>
+    <p>Figures checked on 17 December 2026. Financial years differ between companies, so each company's own latest year is used. Not investment advice.</p>
+  </section>
+</div></div>
+<script>window.SECTOR = {"cos": [{"id": "may", "name": "Maybank", "fy": "FY Dec 2025", "what": "Malaysia's largest bank, with big operations in Singapore and Indonesia.", "np": [10087, 10510], "latest": {"lbl": "9M 2026", "np": [7830, 7920]}, "m": {"roe": 11.7}, "note": "Cost-to-income 48.8%; dividend payout 72%."}, {"id": "pbb", "name": "Public Bank", "fy": "FY Dec 2025", "what": "Malaysia's most efficient retail and small-business lender.", "np": [7142, 7220], "latest": {"lbl": "9M 2026", "np": [5348, 5349]}, "m": {"roe": 12.8}, "note": "Very low bad loans; nine-month 2026 profit flat."}, {"id": "cimb", "name": "CIMB", "fy": "FY Dec 2025", "what": "Malaysia's second-largest bank; Indonesia, Thailand, Singapore.", "np": [7730, 7860], "latest": {"lbl": "9M 2026", "np": [5940, 5730]}, "m": {"roe": 11.3}, "note": "Nine-month 2026 profit −3.5%."}, {"id": "dbs", "name": "DBS", "fy": "FY Dec 2025", "what": "Singapore's and Southeast Asia's largest bank; strong in wealth management and digital banking.", "np": [37620, 36300], "latest": {"lbl": "9M 2026", "np": [28628, 29113]}, "m": {"roe": 16.2}, "note": "Net profit S$11.0bn (2024: S$11.4bn); record pre-tax profit S$13.1bn. Third-quarter 2026 profit −5% on weaker trading; cost-to-income 41%."}, {"id": "ocbc", "name": "OCBC", "fy": "FY Dec 2025", "what": "Singapore's second-largest bank; owns Great Eastern insurance and Bank of Singapore (private banking).", "np": [25047, 24486], "latest": {"lbl": "9M 2026", "np": [18734, 20582]}, "m": {"roe": 12.6}, "note": "Net profit S$7.42bn (2024: S$7.59bn). Nine-month 2026 profit a record S$6.24bn (+10%)."}, {"id": "uob", "name": "UOB", "fy": "FY Dec 2025", "what": "Singapore's third bank, with a big ASEAN consumer business (bought Citi's in four countries).", "np": [19965, 15510], "latest": {"lbl": "9M 2026", "np": [10794, 13745]}, "m": {"roe": null}, "note": "Net profit S$4.7bn (−23%) after about S$1bn of extra provisions in the third quarter of 2025. Nine-month 2026 profit +27% from that low base. ROE not found in the sources."}], "metrics": [{"key": "roe", "label": "ROE", "title": "Return on equity", "sub": "Net profit ÷ shareholders' equity, latest year: the main measure of how well a bank uses its capital.", "fmt": "pct", "dp": 1, "dir": 1, "range": [0, 14, 2], "tile": "Highest return on equity"}], "levers": [["Malaysian banks", ["<b>Grow wealth and fee income</b> (Maybank, CIMB) as DBS and OCBC have.", "<b>Cut cost-to-income</b> towards 40–45% with digital banking.", "<b>Regional growth</b> in Indonesia and Singapore."], "Biggest lever: fees and costs"], ["Singapore banks", ["<b>Wealth inflows</b> to Singapore keep fees growing.", "<b>Capital returns</b>: special dividends and buybacks.", "<b>Manage falling margins</b> with hedging and fixed-rate assets."], "Biggest lever: wealth management"]], "risks": [["Malaysian banks", "Falling margins; slower loan growth; lower dividends if capital is tight.", "Net interest margin; loan growth"], ["Singapore banks", "Falling rates squeezing margins; Greater China property loans; wealth outflows.", "Net interest margin; fee growth; provisions"], ["All", "A regional slowdown; trade wars hitting borrowers.", "Impaired loans; credit costs"]], "tileMetric": "roe"};</script>
+<script src="../assets/sector-engine.js"></script>
+<script>window.QTR = {"items": [{"name": "Maybank", "d": ["2024-12-31", "2025-03-31", "2025-06-30", "2025-09-30", "2025-12-31", "2026-03-31", "2026-06-30", "2026-09-30"], "rev": [7030, 7306, 7190, 7110, 7292, 6888, 7284, 7285], "ni": [2532, 2589, 2628, 2621, 2676, 2481, 2690, 2745], "unit": "RM m"}, {"name": "Public Bank", "d": ["2024-12-31", "2025-03-31", "2025-06-30", "2025-09-30", "2025-12-31", "2026-03-31", "2026-06-30", "2026-09-30"], "rev": [3698, 3562, 3644, 3713, 3750, 3598, 3719, 3647], "ni": [1799, 1745, 1760, 1843, 1876, 1752, 1825, 1773], "unit": "RM m"}, {"name": "CIMB", "d": ["2024-12-31", "2025-03-31", "2025-06-30", "2025-09-30", "2025-12-31", "2026-03-31", "2026-06-30", "2026-09-30"], "rev": [4943, 5212, 5187, 5671, 5239, 5076, 5132, 5004], "ni": [1800, 1973, 1889, 2078, 1919, 1916, 1938, 1879], "unit": "RM m"}, {"name": "DBS", "d": ["2024-12-31", "2025-03-31", "2025-06-30", "2025-09-30", "2025-12-31", "2026-03-31", "2026-06-30", "2026-09-30"], "rev": [5296, 5580, 5599, 5808, 5122, 5758, 5978, 5670], "ni": [2419, 2897, 2824, 2954, 2223, 2930, 3079, 2813], "unit": "S$ m"}, {"name": "OCBC", "d": ["2024-12-31", "2025-03-31", "2025-06-30", "2025-09-30", "2025-12-31", "2026-03-31", "2026-06-30", "2026-09-30"], "rev": [3208, 3443, 3433, 3657, 3417, 3612, 4014, 3681], "ni": [1623, 1883, 1816, 1978, 1660, 1974, 2221, 2042], "unit": "S$ m"}, {"name": "UOB", "d": ["2024-12-31", "2025-03-31", "2025-06-30", "2025-09-30", "2025-12-31", "2026-03-31", "2026-06-30", "2026-09-30"], "rev": [3234, 3367, 3186, 2037, 3177, 3219, 3384, 3122], "ni": [1430, 1490, 1338, 443, 1318, 1437, 1478, 1250], "unit": "S$ m"}], "note": "Each bank is shown in its own currency, so compare the changes, not the sizes.", "after": "#charts"};</script>
+<script src="../assets/quarters.js"></script>
+</body>
+</html>
