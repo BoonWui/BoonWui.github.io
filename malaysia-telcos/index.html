@@ -602,7 +602,7 @@ sim();
 
 // ---------- market share: revenue vs profit ----------
 (function () {
-  const cols = ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c4)"];
+  const cols = ["#1e293b", "#2d64a8", "#9cc3ee", "#c9a96e"];   // dark slate, blue, light blue, sand: easy to tell apart
   $("#lgShare").innerHTML = D.map((t, i) => `<span><i style="background:${cols[i]}"></i>${esc(short(t.name))}</span>`).join("");
   const W = 560, left = 96, right = 8, bh = 34, H = 2 * 56 + 24, x = v => left + v / 100 * (W - left - right);
   let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Share of domestic revenue and profit">`;
@@ -612,7 +612,7 @@ sim();
     D.forEach((t, i) => {
       const v = t.y25[k] / tot * 100, x0 = x(acc), w = x(acc + v) - x0;
       s += `<rect x="${x0}" y="${y}" width="${w}" height="${bh}" fill="${cols[i]}" stroke="var(--surface)" stroke-width="1.5"><title>${t.name}: ${v.toFixed(1)}% of ${lbl.toLowerCase()}</title></rect>`;
-      if (w > 26) s += `<text class="in" x="${x0 + w / 2}" y="${y + 21}" text-anchor="middle"${i === 2 ? ' style="fill:var(--ink)"' : ""}>${v.toFixed(0)}%</text>`;
+      if (w > 26) s += `<text class="in" x="${x0 + w / 2}" y="${y + 21}" text-anchor="middle"${i >= 2 ? ' style="fill:#1e293b"' : ""}>${v.toFixed(0)}%</text>`;
       acc += v;
     });
   });
@@ -626,7 +626,7 @@ sim();
 
 // ---------- market share pies ----------
 (function () {
-  const C = { Maxis: "var(--c1)", CelcomDigi: "var(--c2)", TM: "var(--c3)", TIME: "var(--c4)" };
+  const C = { Maxis: "#1e293b", CelcomDigi: "#2d64a8", TM: "#9cc3ee", TIME: "#c9a96e" };
   $("#lgPie").innerHTML = Object.entries(C).map(([k, c]) => `<span><i style="background:${c}"></i>${k}</span>`).join("");
   const PIES = [
     ["Total revenue", [["Maxis", 10635], ["CelcomDigi", 12958], ["TM", 11870], ["TIME", 1792.8]], "All revenue, domestic four"],
@@ -645,7 +645,7 @@ sim();
     parts.forEach(([k, v]) => {
       const a1 = a + v / tot * 2 * Math.PI, mid = (a + a1) / 2, sh = v / tot * 100;
       s += `<path d="${arc(100, 100, 92, 54, a, a1 - 0.004)}" fill="${C[k]}" stroke="var(--surface)" stroke-width="1.5"><title>${k}: ${sh.toFixed(1)}% (RM${f0(v)}m)</title></path>`;
-      if (sh >= 6) s += `<text class="in" x="${100 + 73 * Math.sin(mid)}" y="${100 - 73 * Math.cos(mid) + 4}" text-anchor="middle" fill="${k === "TM" ? "var(--ink)" : "#fff"}">${sh.toFixed(0)}%</text>`;
+      if (sh >= 6) s += `<text class="in" x="${100 + 73 * Math.sin(mid)}" y="${100 - 73 * Math.cos(mid) + 4}" text-anchor="middle" fill="${k === "TM" || k === "TIME" ? "#1e293b" : "#fff"}">${sh.toFixed(0)}%</text>`;
       a = a1;
     });
     s += `<text class="tot" x="100" y="100" text-anchor="middle">RM${(tot / 1000).toFixed(1)}bn</text><text class="tl" x="100" y="116" text-anchor="middle">2025</text></svg>`;
