@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Malaysia Telcos: Revenue, Costs & Profit</title>
+<meta name="description" content="Maxis, CelcomDigi, Telekom Malaysia, TIME dotCom and Axiata compared: revenue, where the money goes (operating costs, depreciation, interest and tax), net profit, margins, capex, debt, dividends and 2026 results so far.">
+<link rel="canonical" href="https://boonwui.github.io/malaysia-telcos/">
+<meta name="theme-color" content="#334155">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/site.js"></script>
+<style>
+  :root { --up: #2d64a8; --dn: #c0392b; --c1: #334155; --c2: #64748b; --c3: #94a3b8; --c4: #2d64a8; }
+  .wrap { display: grid; gap: 22px; }
+  .wrap > * { min-width: 0; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+  .tile { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); display: grid; gap: 4px; align-content: start; }
+  .tile .k { font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .tile .v { font: 800 28px/1.1 var(--display); }
+  .tile p { margin: 0; font-size: 14px; color: var(--ink-2); }
+  .up { color: var(--up); } .down { color: var(--dn); }
+  .card { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); min-width: 0; }
+  .card h2 { margin: 0 0 4px; font: 800 19px var(--display); }
+  .card .sub { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font: 500 13px var(--mono); color: var(--ink-2); margin-bottom: 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .chart svg { width: 100%; height: auto; display: block; }
+  .chart .ax { font: 500 12px var(--mono); fill: var(--muted); }
+  .chart .lb { font: 600 13px var(--mono); fill: var(--ink); }
+  .chart .vl { font: 600 12px var(--mono); fill: var(--ink-2); }
+  .chart .in { font: 600 11.5px var(--mono); fill: #fff; }
+  .chart .grid { stroke: var(--line); stroke-width: 1; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font: 600 12px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  td.n { font-family: var(--mono); }
+  td.na { color: var(--muted); font-family: var(--mono); }
+  tr.grp td { font: 700 13px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; background: color-mix(in srgb, var(--line) 35%, transparent); }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 14px; }
+  .note { font-size: 14px; color: var(--ink-2); line-height: 1.6; }
+  .note a, .card a { color: var(--accent); }
+  .scroll { overflow-x: auto; }
+  .take { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+  .take b { color: var(--ink); }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .seg button { font: 600 13px var(--mono); padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--c1); color: #fff; border-color: var(--c1); }
+  .who { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; }
+  .who div { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; color: var(--ink-2); }
+  .who b { display: block; color: var(--ink); font: 700 15px var(--display); margin-bottom: 2px; }
+  sup { font-size: 10px; color: var(--muted); }
+</style>
+<link rel="stylesheet" href="../assets/palm-neutral.css">
+</head>
+<body>
+<div class="app"><div class="wrap">
+  <div class="top"><a href="../">← BoonWui portfolio</a><span><a href="../bursa-monitor/">Bursa Malaysia Monitor</a></span></div>
+  <header style="display:grid;gap:8px">
+    <h1>Malaysia Telcos: Revenue, Costs &amp; Profit</h1>
+    <p class="lede">How much the five listed Malaysian telcos earn, where each ringgit of revenue goes (running the network and shops, depreciation of the network, interest and tax) and how much is left as profit. The figures come from each company's full-year 2025 results and 2026 quarterly reports up to September.</p>
+  </header>
+
+  <div class="tiles" id="tiles"></div>
+
+  <section class="card">
+    <h2>Who they are</h2>
+    <p class="sub">All five are listed on Bursa Malaysia. U Mobile and Yes (part of YTL Power) aren't listed on their own and don't publish comparable accounts, so they aren't included.</p>
+    <div class="who" id="who"></div>
+  </section>
+
+  <div class="two">
+    <section class="card">
+      <h2>Revenue and net profit, 2025</h2>
+      <p class="sub">RM billion. Net profit is profit after tax (Axiata and TM: profit attributable to shareholders).</p>
+      <div class="legend"><span><i style="background:var(--c3)"></i>Revenue</span><span><i style="background:var(--c4)"></i>Net profit</span></div>
+      <div class="chart" id="chRev"></div>
+    </section>
+    <section class="card">
+      <h2>Where each RM100 of revenue goes, 2025</h2>
+      <p class="sub">Revenue split into costs and profit. Where a company doesn't report a line, two parts are shown together.</p>
+      <div class="legend"><span><i style="background:var(--c1)"></i>Operating costs</span><span><i style="background:var(--c2)"></i>Depreciation &amp; amortisation</span><span><i style="background:var(--c3)"></i>Interest, tax &amp; other</span><span><i style="background:var(--c4)"></i>Net profit</span></div>
+      <div class="chart" id="chSplit"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Margins and spending</h2>
+    <p class="sub">All as a share of total revenue, so the companies compare on the same basis (Maxis quotes its EBITDA margin on service revenue instead: 48.6% in 2025).</p>
+    <div class="scroll"><table id="tMargin"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Full figures, 2024 and 2025</h2>
+    <p class="sub">RM million. Choose a company. “Change” is 2025 against 2024. A dash means the company didn't publish that line in its results release.</p>
+    <div class="seg" id="seg"></div>
+    <div class="scroll"><table id="tFull"></table></div>
+    <p class="note" id="fullNote"></p>
+  </section>
+
+  <div class="two">
+    <section class="card">
+      <h2>2026 so far: nine months to September</h2>
+      <p class="sub">Against the same nine months of 2025.</p>
+      <div class="scroll"><table id="t9m"></table></div>
+      <p class="note">TM's reported profit is down mainly because 2025 included a one-off fair-value gain and lower tax; its underlying profit rose 1.0% to RM1.29 billion. Axiata's third quarter included a RM366 million Linknet goodwill impairment.</p>
+    </section>
+    <section class="card">
+      <h2>Debt and dividends, 2025</h2>
+      <p class="sub">Net debt to EBITDA: years of operating earnings needed to repay net debt. Below 2× is comfortable for a telco.</p>
+      <div class="scroll"><table id="tDebt"></table></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>What the numbers say</h2>
+    <ul class="take">
+      <li><b>Revenue barely grows.</b> The three big domestic operators grew 1–2% in 2025 (Maxis +0.9%, TM +1.4%, CelcomDigi +2.2%). Malaysia's mobile market is full, prepaid users are moving to postpaid, and price competition is heavy. Prepaid revenue fell at both Maxis (−4.7%) and CelcomDigi (−4.6%).</li>
+      <li><b>Profit grows by cutting costs.</b> Maxis lifted EBITDA 5.0% on revenue up only 0.9%. CelcomDigi's EBIT rose 15.7% while its EBITDA fell, because depreciation dropped as its post-merger network rebuild winds down. Most of the profit growth comes from efficiency and synergies, not from customers paying more.</li>
+      <li><b>TIME dotCom is the most profitable.</b> It is the smallest, but it keeps about RM24 of every RM100 of revenue as profit, against RM12–15 for the big three. It is also the fastest grower (+6.1%), selling fibre and data-centre connectivity to businesses, with no consumer mobile network to run.</li>
+      <li><b>TM's profit fall is mostly accounting.</b> Reported 2025 profit fell 15%, because 2024 was lifted by RM377.5 million of tax credits. Underlying profit rose 10.4%. TM also has the least debt (net debt only 0.37× EBITDA) and paid its highest dividend since 2018 (31 sen).</li>
+      <li><b>Axiata is a different kind of company.</b> Most of its revenue comes from outside Malaysia (Dialog in Sri Lanka, Robi in Bangladesh, Smart in Cambodia, plus the EDOTCO towers). It also owns about a third of CelcomDigi and a stake in XLSMART in Indonesia. A stronger ringgit cut its reported revenue 6.3%, and impairments plus XLSMART losses left only about RM3 of profit per RM100 of revenue.</li>
+      <li><b>Capex is moving in opposite directions.</b> CelcomDigi cut capex 34% as its network integration nears completion (90% done). Maxis raised capex 46% to upgrade its network. TM spends the most relative to its size (16% of revenue) on fibre and data centres.</li>
+      <li><b>2026 so far:</b> Maxis (+10.1%) and TIME (+13.5%) are growing profit fastest. CelcomDigi is up 5.2% and raised its EBIT guidance. TM and Axiata are down on a reported basis because of one-offs.</li>
+    </ul>
+  </section>
+
+  <section class="card note">
+    <h2>Notes and sources</h2>
+    <p>Operating costs = revenue minus EBITDA. Depreciation &amp; amortisation = EBITDA minus EBIT, and for Maxis and Axiata includes impairments (Axiata's 2025 figure includes the RM397 million Linknet goodwill impairment). Interest, tax &amp; other = EBIT minus net profit, and for Axiata also includes its share of associates' losses and minority interests. TM doesn't publish EBITDA in its results release, so its operating costs include depreciation. TIME's results release doesn't give EBIT, so its depreciation, interest and tax are shown together. CelcomDigi's 2024 EBITDA is worked back from its reported 5.6% fall; Maxis's 2024 dividend and TM's 2024 debt amount weren't given.</p>
+    <p>Sources: <a href="https://www.insage.com.my/interactiveAR/MAXIS/interactiveAR2025/">Maxis Integrated Annual Report 2025 (Financial Review)</a> · <a href="https://www.maxis.com.my/en/about-maxis/newsroom/2026/february/maxis-delivers-healthy-fy2025-performance-with-11-8-profit-growth/">Maxis FY2025 release</a> · <a href="https://theedgemalaysia.com/node/824819">Maxis 3Q2026 (The Edge)</a> · <a href="https://celcomdigi.listedcompany.com/misc/PressRelease/PressRelease_4Q25.pdf">CelcomDigi FY2025 press release</a> · <a href="https://www.minichart.com.sg/2026/11/19/celcomdigi-q3-fy2026-service-revenue-up-1-5-third-interim-dividend-of-3-4-sen-declared/">CelcomDigi 3Q2026</a> · <a href="https://tm.com.my/news/tm_higher_profits_fy2024">TM FY2024 release</a> · <a href="https://www.malaysianwireless.com/2026/02/tm-4q25-profit-rises-million/">TM FY2025 (MalaysianWireless)</a> · <a href="https://www.tm.com.my/news/tm_sustains_revenue_growth_in_9m_2026">TM 9M2026 release</a> · <a href="https://www.time.com.my/?p=13527">TIME FY2024 release</a> · <a href="https://corporate.time.com.my/news/time-delivers-steady-growth-for-fy2025/">TIME FY2025 release</a> · <a href="https://www.businesstoday.com.my/2026/11/28/time-dotcom-9m-profit-rises-13-to-rm366-million-revenue-hits-rm1-4-billion/">TIME 9M2026 (Business Today)</a> · <a href="https://www.axiata.com/2025IAR/documents/Axiata-Integrated-Annual-Report-2025-Financial-Review.pdf">Axiata Annual Report 2025 (Financial Review)</a> · <a href="https://axiata.listedcompany.com/misc/Axiata_media_release_4Q25.pdf">Axiata FY2025 release</a> · <a href="https://www.thestar.com.my/business/business-news/2026/11/27/axiata-returns-to-black-with-3q-net-profit-of-rm3571mil">Axiata 3Q2026 (The Star)</a>.</p>
+    <p>Figures checked on 17 December 2026. Next update: full-year 2026 results, due in late February 2027. Not investment advice.</p>
+  </section>
+</div></div>
+
+<script>
+(function () {
+"use strict";
+// RM million. null = not published in the results release.
+const T = [
+  { id: "maxis", name: "Maxis", what: "Mobile (prepaid and postpaid), home fibre and wireless broadband, and enterprise solutions.",
+    y24: { rev: 10536, svc: 8868, ebitda: 4122, ebit: 2324, pat: 1396, capex: 674, fcf: 3057, nd: 8825, nde: 2.14, dps: null },
+    y25: { rev: 10635, svc: 8912, ebitda: 4329, ebit: 2499, pat: 1561, capex: 986, fcf: 3583, nd: 8522, nde: 1.97, dps: 17.5, payout: 87.8 },
+    m9: { rev: [8071, 7759], pat: [1300, 1181], ebitda: [3365, 3251] },
+    fcfLbl: "Operating free cash flow", note: "Depreciation includes amortisation and other items. 2025 dividend includes a one-time 1.5 sen. Payout ratio 87.8% of profit (2024: 95.4%)." },
+  { id: "cdb", name: "CelcomDigi", what: "Malaysia's largest mobile operator (20.6 million subscribers), formed from the Celcom and Digi merger in 2022. Owned about a third each by Axiata and Telenor.",
+    y24: { rev: 12679, svc: 10792, ebitda: 5798, ebit: 2310, pat: 1390, capex: 2372, fcf: null, nd: null, nde: null, dps: null },
+    y25: { rev: 12958, svc: 10906, ebitda: 5473, ebit: 2672, pat: 1530, capex: 1574, fcf: null, nd: null, nde: null, dps: 14.7 },
+    m9: { rev: [9700, 9510], pat: [1224, 1163], ebitda: null },
+    note: "2024 EBITDA is worked back from the reported 5.6% fall. EBIT rose while EBITDA fell because depreciation dropped as the merger network rebuild winds down. 9-month profit is profit attributable to owners." },
+  { id: "tm", name: "Telekom Malaysia", what: "Fixed-line and fibre (Unifi), enterprise (TM One), wholesale (TM Global), data centres and Unifi Mobile. Government-linked.",
+    y24: { rev: 11710, svc: null, ebitda: null, ebit: 2330, pat: 2010, capex: null, fcf: 2200, nd: null, nde: 0.64, dps: null },
+    y25: { rev: 11870, svc: null, ebitda: null, ebit: 2030, pat: 1710, capex: 1920, fcf: 1600, nd: null, nde: 0.37, dps: 31.0, payout: 70 },
+    m9: { rev: [8900, 8615], pat: [1180, 1490], ebitda: null },
+    fcfLbl: "Free cash flow", note: "Net profit = PATAMI. 2024 included RM377.5 million of tax credits. Underlying 2025: EBIT RM2,470m, PATAMI RM1,750m (+10.4%). 2025 dividend 31 sen includes a 4 sen special." },
+  { id: "time", name: "TIME dotCom", what: "Fibre broadband, business connectivity, submarine cables and data centres (AIMS). No mobile network.",
+    y24: { rev: 1690.2, svc: null, ebitda: 635.0, ebit: null, pat: 385.5, capex: null, fcf: null, nd: null, nde: null, dps: null },
+    y25: { rev: 1792.8, svc: null, ebitda: 705.8, ebit: null, pat: 427.1, capex: null, fcf: null, nd: null, nde: null, dps: 27.05 },
+    m9: { rev: [1430, null], pat: [366.2, 322.6], ebitda: null },
+    note: "Adjusted EBITDA RM803.8m in 2025 (RM728.2m in 2024). 2025 dividend 27.05 sen = 17.32 sen ordinary + 9.73 sen special (RM500.1 million in total). Payout policy raised to 50–75% of normalised profit." },
+  { id: "axiata", name: "Axiata", what: "Regional group: Dialog (Sri Lanka), Robi (Bangladesh), Smart (Cambodia), EDOTCO towers, Linknet, Boost; stakes in CelcomDigi and XLSMART (Indonesia).",
+    y24: { rev: 12542, svc: null, ebitda: 5688, ebit: 1936, pat: 947, capex: null, fcf: null, nd: null, nde: 2.74, dps: null },
+    y25: { rev: 11758, svc: null, ebitda: 5460, ebit: 1567, pat: 365, capex: null, fcf: 1600, nd: 13414, nde: 2.46, dps: 10.0 },
+    m9: { rev: null, pat: [352, 403], ebitda: null },
+    fcfLbl: "Free cash flow", note: "Net profit = PATAMI (profit after tax and minority interests). Normalised PATAMI RM646m in 2025 (RM852m in 2024). Revenue fell 6.3% in ringgit but rose 2.2% at constant currency. 2025 EBIT includes the RM397m Linknet goodwill impairment." }
+];
+
+const $ = s => document.querySelector(s);
+const f0 = v => v == null ? "–" : Math.round(v).toLocaleString("en-US");
+const f1 = v => v == null ? "–" : v.toFixed(1);
+const pct = (a, b) => (a == null || b == null || !b) ? null : (a / b - 1) * 100;
+const pctTxt = v => v == null ? "–" : (v > 0 ? "+" : "") + v.toFixed(1) + "%";
+const cls = v => v == null ? "na" : v >= 0 ? "n up" : "n down";
+const share = (a, b) => (a == null || !b) ? null : a / b * 100;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// tiles
+const D = T.filter(t => t.id !== "axiata");   // domestic four: Axiata is mostly overseas and owns a third of CelcomDigi
+const tot25 = D.reduce((s, t) => s + t.y25.rev, 0), tot24 = D.reduce((s, t) => s + t.y24.rev, 0);
+const pat25 = D.reduce((s, t) => s + t.y25.pat, 0), pat24 = D.reduce((s, t) => s + t.y24.pat, 0);
+const best = T.slice().sort((a, b) => b.y25.pat / b.y25.rev - a.y25.pat / a.y25.rev)[0];
+const fastest = T.slice().sort((a, b) => pct(b.y25.rev, b.y24.rev) - pct(a.y25.rev, a.y24.rev))[0];
+const g = pct(tot25, tot24), gp = pct(pat25, pat24);
+$("#tiles").innerHTML = [
+  ["Domestic four: revenue 2025", "RM" + (tot25 / 1000).toFixed(1) + "bn", `<span class="${g >= 0 ? "up" : "down"}">${pctTxt(g)}</span> on 2024 (Maxis, CelcomDigi, TM, TIME; Axiata is mostly overseas)`],
+  ["Domestic four: net profit 2025", "RM" + (pat25 / 1000).toFixed(2) + "bn", `<span class="${gp >= 0 ? "up" : "down"}">${pctTxt(gp)}</span>: RM${(pat25 / tot25 * 100).toFixed(1)} kept per RM100 of revenue`],
+  ["Most profitable", best.name, `RM${(best.y25.pat / best.y25.rev * 100).toFixed(1)} profit per RM100 of revenue`],
+  ["Fastest revenue growth", fastest.name, `${pctTxt(pct(fastest.y25.rev, fastest.y24.rev))} in 2025`]
+].map(([k, v, p]) => `<div class="tile"><span class="k">${k}</span><span class="v">${esc(v)}</span><p>${p}</p></div>`).join("");
+
+$("#who").innerHTML = T.map(t => `<div><b>${esc(t.name)}</b>${esc(t.what)}</div>`).join("");
+
+// chart 1: revenue and profit bars
+(function () {
+  const W = 560, rowH = 54, top = 8, left = 112, right = 70, H = top + T.length * rowH + 22;
+  const max = 14000, x = v => left + v / max * (W - left - right);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Revenue and net profit by company, 2025">`;
+  for (let v = 0; v <= max; v += 2000) s += `<line class="grid" x1="${x(v)}" x2="${x(v)}" y1="${top}" y2="${H - 20}"/><text class="ax" x="${x(v)}" y="${H - 5}" text-anchor="middle">${v / 1000}</text>`;
+  T.forEach((t, i) => {
+    const y = top + i * rowH + 6;
+    s += `<text class="lb" x="${left - 8}" y="${y + 22}" text-anchor="end">${esc(t.name.replace("Telekom Malaysia", "TM"))}</text>`;
+    s += `<rect x="${left}" y="${y}" width="${x(t.y25.rev) - left}" height="18" rx="3" fill="var(--c3)"><title>${t.name} revenue RM${f0(t.y25.rev)}m</title></rect>`;
+    s += `<text class="vl" x="${x(t.y25.rev) + 5}" y="${y + 13}">${(t.y25.rev / 1000).toFixed(2)}</text>`;
+    s += `<rect x="${left}" y="${y + 21}" width="${Math.max(1, x(t.y25.pat) - left)}" height="18" rx="3" fill="var(--c4)"><title>${t.name} net profit RM${f0(t.y25.pat)}m</title></rect>`;
+    s += `<text class="vl" x="${x(t.y25.pat) + 5}" y="${y + 34}">${(t.y25.pat / 1000).toFixed(2)}</text>`;
+  });
+  $("#chRev").innerHTML = s + "</svg>";
+})();
+
+// chart 2: where RM100 goes
+function split(t) {
+  const y = t.y25, r = y.rev, parts = [];
+  if (y.ebitda != null) {
+    parts.push(["Operating costs", r - y.ebitda, "var(--c1)"]);
+    if (y.ebit != null) { parts.push(["Depreciation & amortisation", y.ebitda - y.ebit, "var(--c2)"]); parts.push(["Interest, tax & other", y.ebit - y.pat, "var(--c3)"]); }
+    else parts.push(["Depreciation, interest & tax", y.ebitda - y.pat, "var(--c2)"]);
+  } else {
+    parts.push(["Operating costs incl. depreciation", r - y.ebit, "var(--c1)"]);
+    parts.push(["Interest, tax & other", y.ebit - y.pat, "var(--c3)"]);
+  }
+  parts.push(["Net profit", y.pat, "var(--c4)"]);
+  return parts.map(([k, v, c]) => [k, v / r * 100, c]);
+}
+(function () {
+  const W = 560, rowH = 46, top = 6, left = 112, right = 8, H = top + T.length * rowH + 22;
+  const x = v => left + v / 100 * (W - left - right);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Revenue split into costs and profit, 2025">`;
+  for (let v = 0; v <= 100; v += 25) s += `<text class="ax" x="${x(v)}" y="${H - 5}" text-anchor="${v === 0 ? "start" : v === 100 ? "end" : "middle"}">RM${v}</text>`;
+  T.forEach((t, i) => {
+    const y = top + i * rowH + 6; let acc = 0;
+    s += `<text class="lb" x="${left - 8}" y="${y + 19}" text-anchor="end">${esc(t.name.replace("Telekom Malaysia", "TM"))}</text>`;
+    split(t).forEach(([k, v, c]) => {
+      const x0 = x(acc), w = x(acc + v) - x0;
+      s += `<rect x="${x0}" y="${y}" width="${Math.max(0, w)}" height="28" fill="${c}"><title>${t.name}: ${k} RM${v.toFixed(1)} of every RM100</title></rect>`;
+      if (w > 30) s += `<text class="in" x="${x0 + w / 2}" y="${y + 18}" text-anchor="middle">${v.toFixed(0)}</text>`;
+      acc += v;
+    });
+  });
+  $("#chSplit").innerHTML = s + "</svg>";
+})();
+
+// margins table
+(function () {
+  const rows = T.map(t => {
+    const a = t.y25, b = t.y24;
+    return `<tr><td>${esc(t.name)}</td>
+      <td class="${cls(pct(a.rev, b.rev))}">${pctTxt(pct(a.rev, b.rev))}</td>
+      <td class="${a.ebitda == null ? "na" : "n"}">${a.ebitda == null ? "–" : f1(share(a.ebitda, a.rev)) + "%"}</td>
+      <td class="${a.ebit == null ? "na" : "n"}">${a.ebit == null ? "–" : f1(share(a.ebit, a.rev)) + "%"}</td>
+      <td class="n">${f1(share(a.pat, a.rev))}%</td>
+      <td class="n">${f1(share(b.pat, b.rev))}%</td>
+      <td class="${cls(pct(a.pat, b.pat))}">${pctTxt(pct(a.pat, b.pat))}</td>
+      <td class="${a.capex == null ? "na" : "n"}">${a.capex == null ? "–" : f1(share(a.capex, a.rev)) + "%"}</td></tr>`;
+  }).join("");
+  $("#tMargin").innerHTML = `<thead><tr><th>Company</th><th>Revenue growth</th><th>EBITDA margin</th><th>EBIT margin</th><th>Net margin 2025</th><th>Net margin 2024</th><th>Profit growth</th><th>Capex / revenue</th></tr></thead><tbody>${rows}</tbody>`;
+})();
+
+// full table with company picker
+function full(id) {
+  const t = T.find(x => x.id === id), a = t.y25, b = t.y24;
+  const line = (lbl, k, fmt = f0, noChg) => {
+    const v5 = a[k], v4 = b[k], c = noChg ? null : pct(v5, v4);
+    if (v5 == null && v4 == null) return "";
+    return `<tr><td>${lbl}</td><td class="${v4 == null ? "na" : "n"}">${fmt(v4)}</td><td class="${v5 == null ? "na" : "n"}">${fmt(v5)}</td><td class="${noChg ? "na" : cls(c)}">${noChg ? "" : pctTxt(c)}</td></tr>`;
+  };
+  const calc = (lbl, fa, fb) => {
+    const v5 = fa(a), v4 = fb(b), c = pct(v5, v4);
+    if (v5 == null && v4 == null) return "";
+    return `<tr><td>${lbl}</td><td class="${v4 == null ? "na" : "n"}">${f0(v4)}</td><td class="${v5 == null ? "na" : "n"}">${f0(v5)}</td><td class="${cls(c)}">${pctTxt(c)}</td></tr>`;
+  };
+  const opex = y => y.ebitda != null ? y.rev - y.ebitda : null;
+  const da = y => y.ebitda != null && y.ebit != null ? y.ebitda - y.ebit : null;
+  const it = y => y.ebit != null ? y.ebit - y.pat : null;
+  const pctRow = (lbl, fa) => {
+    const v5 = fa(a), v4 = fa(b);
+    if (v5 == null && v4 == null) return "";
+    const d = v5 != null && v4 != null ? v5 - v4 : null;
+    return `<tr><td>${lbl}</td><td class="${v4 == null ? "na" : "n"}">${v4 == null ? "–" : v4.toFixed(1) + "%"}</td><td class="${v5 == null ? "na" : "n"}">${v5 == null ? "–" : v5.toFixed(1) + "%"}</td><td class="${cls(d)}">${d == null ? "–" : (d > 0 ? "+" : "") + d.toFixed(1) + " pts"}</td></tr>`;
+  };
+  let h = `<thead><tr><th>${esc(t.name)}</th><th>2024</th><th>2025</th><th>Change</th></tr></thead><tbody>`;
+  h += `<tr class="grp"><td colspan="4">Revenue</td></tr>` + line("Total revenue", "rev") + line("Service revenue", "svc") +
+    (a.svc != null ? calc("Device and other revenue", y => y.svc != null ? y.rev - y.svc : null, y => y.svc != null ? y.rev - y.svc : null) : "");
+  h += `<tr class="grp"><td colspan="4">Costs</td></tr>` + calc("Operating costs (revenue − EBITDA)", opex, opex) +
+    calc("Depreciation &amp; amortisation", da, da) + calc("Interest, tax &amp; other", it, it);
+  h += `<tr class="grp"><td colspan="4">Profit</td></tr>` + line("EBITDA", "ebitda") + line("EBIT (operating profit)", "ebit") + line("Net profit", "pat");
+  h += pctRow("Net margin", y => share(y.pat, y.rev)) + pctRow("EBITDA margin", y => share(y.ebitda, y.rev));
+  h += `<tr class="grp"><td colspan="4">Cash, debt and dividend</td></tr>` + line("Capex", "capex") + line(t.fcfLbl || "Free cash flow", "fcf") +
+    line("Net debt", "nd") + line("Net debt / EBITDA (×)", "nde", v => v == null ? "–" : v.toFixed(2) + "×") + line("Dividend per share (sen)", "dps", v => v == null ? "–" : v.toFixed(2).replace(/\.?0+$/, ""), true);
+  $("#tFull").innerHTML = h + "</tbody>";
+  $("#fullNote").textContent = t.note;
+  document.querySelectorAll("#seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === id));
+}
+$("#seg").innerHTML = T.map(t => `<button type="button" data-id="${t.id}">${esc(t.name)}</button>`).join("");
+$("#seg").addEventListener("click", e => { const b = e.target.closest("button"); if (b) full(b.dataset.id); });
+full("maxis");
+
+// nine months
+$("#t9m").innerHTML = `<thead><tr><th>Company</th><th>Revenue</th><th>Change</th><th>Net profit</th><th>Change</th></tr></thead><tbody>` +
+  T.map(t => {
+    const m = t.m9, r = m.rev, p = m.pat, cr = r ? pct(r[0], r[1]) : null, cp = pct(p[0], p[1]);
+    return `<tr><td>${esc(t.name)}</td><td class="${r ? "n" : "na"}">${r ? f0(r[0]) : "–"}</td><td class="${cls(cr)}">${pctTxt(cr)}</td><td class="n">${f0(p[0])}</td><td class="${cls(cp)}">${pctTxt(cp)}</td></tr>`;
+  }).join("") + `</tbody>`;
+
+// debt and dividends
+$("#tDebt").innerHTML = `<thead><tr><th>Company</th><th>Net debt / EBITDA</th><th>2024</th><th>Dividend 2025</th></tr></thead><tbody>` +
+  T.map(t => `<tr><td>${esc(t.name)}</td><td class="${t.y25.nde == null ? "na" : "n"}">${t.y25.nde == null ? "–" : t.y25.nde.toFixed(2) + "×"}</td><td class="${t.y24.nde == null ? "na" : "n"}">${t.y24.nde == null ? "–" : t.y24.nde.toFixed(2) + "×"}</td><td class="n">${t.y25.dps} sen</td></tr>`).join("") + `</tbody>`;
+})();
+</script>
+</body>
+</html>
