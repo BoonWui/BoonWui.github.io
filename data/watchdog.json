@@ -1,20 +1,6 @@
 {
  "restarts": [
   {
-   "at": "2026-12-17 14:52 UTC",
-   "workflow": "update-stock-odds.yml",
-   "slot": "2026-12-17 12:50 UTC",
-   "cron": "50 12 * * 1-5",
-   "ok": true
-  },
-  {
-   "at": "2026-12-17 14:52 UTC",
-   "workflow": "update-us-live.yml",
-   "slot": "2026-12-17 13:25 UTC",
-   "cron": "25 13 * * 1-5",
-   "ok": true
-  },
-  {
    "at": "2026-12-17 15:52 UTC",
    "workflow": "cloudflare-deploy.yml",
    "slot": "2026-12-17 14:07 UTC",
@@ -419,7 +405,21 @@
    "slot": "2026-12-19 00:40 UTC",
    "cron": "40 0 * * *",
    "ok": true
+  },
+  {
+   "at": "2026-12-19 04:52 UTC",
+   "workflow": "update-cftc.yml",
+   "slot": "2026-12-19 03:00 UTC",
+   "cron": "0 3 * * 6",
+   "ok": true
+  },
+  {
+   "at": "2026-12-19 04:52 UTC",
+   "workflow": "update-fcpo-model.yml",
+   "slot": "2026-12-19 03:30 UTC",
+   "cron": "30 3 * * 6",
+   "ok": true
   }
  ],
- "updated": "2026-12-19 02:44 UTC"
+ "updated": "2026-12-19 04:52 UTC"
 }
