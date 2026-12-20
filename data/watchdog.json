@@ -1,20 +1,6 @@
 {
  "restarts": [
   {
-   "at": "2026-12-18 05:52 UTC",
-   "workflow": "update-us-trend.yml",
-   "slot": "2026-12-18 04:30 UTC",
-   "cron": "30 4 * * 2-6",
-   "ok": true
-  },
-  {
-   "at": "2026-12-18 07:22 UTC",
-   "workflow": "cloudflare-deploy.yml",
-   "slot": "2026-12-18 06:07 UTC",
-   "cron": "7 */2 * * *",
-   "ok": true
-  },
-  {
    "at": "2026-12-18 08:52 UTC",
    "workflow": "update-sea-daily.yml",
    "slot": "2026-12-18 07:30 UTC",
@@ -419,7 +405,21 @@
    "slot": "2026-12-20 10:07 UTC",
    "cron": "7 */2 * * *",
    "ok": true
+  },
+  {
+   "at": "2026-12-20 13:50 UTC",
+   "workflow": "cloudflare-deploy.yml",
+   "slot": "2026-12-20 12:07 UTC",
+   "cron": "7 */2 * * *",
+   "ok": true
+  },
+  {
+   "at": "2026-12-20 13:50 UTC",
+   "workflow": "update-market-news.yml",
+   "slot": "2026-12-20 12:30 UTC",
+   "cron": "30 12 * * *",
+   "ok": true
   }
  ],
- "updated": "2026-12-20 11:52 UTC"
+ "updated": "2026-12-20 13:50 UTC"
 }
