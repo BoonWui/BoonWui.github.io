@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18 19:44 UTC",
+ "updated": "2026-12-21 12:54 UTC",
  "asOf": "2026-12-18",
  "levyPct": 12.5,
  "duty": [
@@ -117,7 +117,7 @@
    "daysDone": 21,
    "daysLeft": 0,
    "fcpoUsdSoFar": 1035.5,
-   "fcpoUsdAssumed": 1088.7,
+   "fcpoUsdAssumed": 1089.2,
    "fcpoUsdWindow": 1035.5,
    "est": 900.8,
    "lo": 884.8,
