@@ -1,13 +1,6 @@
 {
  "restarts": [
   {
-   "at": "2026-12-18 12:52 UTC",
-   "workflow": "update-palm-notes.yml",
-   "slot": "2026-12-18 11:30 UTC",
-   "cron": "30 11 * * 1-5",
-   "ok": true
-  },
-  {
    "at": "2026-12-18 13:52 UTC",
    "workflow": "update-market-news.yml",
    "slot": "2026-12-18 12:30 UTC",
@@ -419,7 +412,14 @@
    "slot": "2026-12-21 00:40 UTC",
    "cron": "40 0 * * *",
    "ok": true
+  },
+  {
+   "at": "2026-12-21 02:52 UTC",
+   "workflow": "update-fcpo-live.yml",
+   "slot": "2026-12-21 02:20 UTC",
+   "cron": "20 2 * * 1-5",
+   "ok": true
   }
  ],
- "updated": "2026-12-21 02:44 UTC"
+ "updated": "2026-12-21 02:52 UTC"
 }
