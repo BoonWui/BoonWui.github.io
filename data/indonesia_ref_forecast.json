@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-21 12:54 UTC",
- "asOf": "2026-12-18",
+ "updated": "2026-12-21 16:54 UTC",
+ "asOf": "2026-12-21",
  "levyPct": 12.5,
  "duty": [
   0,
@@ -117,7 +117,7 @@
    "daysDone": 21,
    "daysLeft": 0,
    "fcpoUsdSoFar": 1035.5,
-   "fcpoUsdAssumed": 1089.2,
+   "fcpoUsdAssumed": 1117.6,
    "fcpoUsdWindow": 1035.5,
    "est": 900.8,
    "lo": 884.8,
@@ -150,6 +150,65 @@
      "p": 0.032,
      "duty": 124,
      "total": 240.4
+    }
+   ]
+  },
+  {
+   "m": "2027-02",
+   "from": "2026-12-20",
+   "to": "2027-01-19",
+   "daysDone": 1,
+   "daysLeft": 21,
+   "fcpoUsdSoFar": 1117.6,
+   "fcpoUsdAssumed": 1117.6,
+   "fcpoUsdWindow": 1117.6,
+   "est": 972.2,
+   "lo": 925.8,
+   "hi": 1018.5,
+   "bracket": 7,
+   "levy": 121.5,
+   "duty": 124,
+   "total": 245.5,
+   "probs": [
+    {
+     "bracket": 5,
+     "lo": 831,
+     "hi": 880,
+     "p": 0.023,
+     "duty": 52,
+     "total": 162.0
+    },
+    {
+     "bracket": 6,
+     "lo": 881,
+     "hi": 930,
+     "p": 0.16,
+     "duty": 74,
+     "total": 190.2
+    },
+    {
+     "bracket": 7,
+     "lo": 931,
+     "hi": 980,
+     "p": 0.387,
+     "duty": 124,
+     "total": 245.5
+    },
+    {
+     "bracket": 8,
+     "lo": 981,
+     "hi": 1030,
+     "p": 0.325,
+     "duty": 148,
+     "total": 270.6
+    },
+    {
+     "bracket": 9,
+     "lo": 1031,
+     "hi": 1080,
+     "p": 0.094,
+     "duty": 178,
+     "total": 306.9
     }
    ]
   }
