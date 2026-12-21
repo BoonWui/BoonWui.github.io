@@ -1,20 +1,6 @@
 {
  "restarts": [
   {
-   "at": "2026-12-18 11:52 UTC",
-   "workflow": "update-bursa-monitor.yml",
-   "slot": "2026-12-18 10:30 UTC",
-   "cron": "30 10 * * 1-5",
-   "ok": true
-  },
-  {
-   "at": "2026-12-18 11:52 UTC",
-   "workflow": "update-dce-positions.yml",
-   "slot": "2026-12-18 10:30 UTC",
-   "cron": "30 10,13 * * 1-5",
-   "ok": true
-  },
-  {
    "at": "2026-12-18 12:52 UTC",
    "workflow": "update-agents.yml",
    "slot": "2026-12-18 11:30 UTC",
@@ -419,7 +405,21 @@
    "slot": "2026-12-20 20:07 UTC",
    "cron": "7 */2 * * *",
    "ok": true
+  },
+  {
+   "at": "2026-12-21 00:52 UTC",
+   "workflow": "update-commodity-data.yml",
+   "slot": "2026-12-20 23:15 UTC",
+   "cron": "15 23 * * *",
+   "ok": true
+  },
+  {
+   "at": "2026-12-21 00:52 UTC",
+   "workflow": "update-market-news.yml",
+   "slot": "2026-12-20 23:30 UTC",
+   "cron": "30 23 * * *",
+   "ok": true
   }
  ],
- "updated": "2026-12-20 21:52 UTC"
+ "updated": "2026-12-21 00:52 UTC"
 }
