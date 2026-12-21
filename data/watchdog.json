@@ -1,27 +1,6 @@
 {
  "restarts": [
   {
-   "at": "2026-12-19 02:44 UTC",
-   "workflow": "update-market-signals.yml",
-   "slot": "2026-12-19 00:40 UTC",
-   "cron": "40 0 * * *",
-   "ok": true
-  },
-  {
-   "at": "2026-12-19 04:52 UTC",
-   "workflow": "update-cftc.yml",
-   "slot": "2026-12-19 03:00 UTC",
-   "cron": "0 3 * * 6",
-   "ok": true
-  },
-  {
-   "at": "2026-12-19 04:52 UTC",
-   "workflow": "update-fcpo-model.yml",
-   "slot": "2026-12-19 03:30 UTC",
-   "cron": "30 3 * * 6",
-   "ok": true
-  },
-  {
    "at": "2026-12-19 06:52 UTC",
    "workflow": "update-market-news.yml",
    "slot": "2026-12-19 04:30 UTC",
@@ -419,7 +398,28 @@
    "slot": "2026-12-21 21:30 UTC",
    "cron": "30 21 * * 1-5",
    "ok": true
+  },
+  {
+   "at": "2026-12-21 23:52 UTC",
+   "workflow": "update-agents.yml",
+   "slot": "2026-12-21 22:30 UTC",
+   "cron": "30 22 * * 1-5",
+   "ok": true
+  },
+  {
+   "at": "2026-12-21 23:52 UTC",
+   "workflow": "update-stock-bot.yml",
+   "slot": "2026-12-21 21:45 UTC",
+   "cron": "45 21 * * 1-5",
+   "ok": true
+  },
+  {
+   "at": "2026-12-21 23:52 UTC",
+   "workflow": "update-us-trend.yml",
+   "slot": "2026-12-21 21:45 UTC",
+   "cron": "45 21 * * 1-5",
+   "ok": true
   }
  ],
- "updated": "2026-12-21 22:52 UTC"
+ "updated": "2026-12-21 23:52 UTC"
 }
