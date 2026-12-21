@@ -1,27 +1,6 @@
 {
  "restarts": [
   {
-   "at": "2026-12-18 16:52 UTC",
-   "workflow": "update-palm-notes.yml",
-   "slot": "2026-12-18 15:10 UTC",
-   "cron": "10 15 * * 1-5",
-   "ok": true
-  },
-  {
-   "at": "2026-12-18 16:52 UTC",
-   "workflow": "update-putwrite.yml",
-   "slot": "2026-12-18 14:45 UTC",
-   "cron": "45 14 * * 1-5",
-   "ok": true
-  },
-  {
-   "at": "2026-12-18 17:52 UTC",
-   "workflow": "cloudflare-deploy.yml",
-   "slot": "2026-12-18 16:07 UTC",
-   "cron": "7 */2 * * *",
-   "ok": true
-  },
-  {
    "at": "2026-12-18 21:52 UTC",
    "workflow": "cloudflare-deploy.yml",
    "slot": "2026-12-18 20:07 UTC",
@@ -419,7 +398,28 @@
    "slot": "2026-12-21 08:07 UTC",
    "cron": "7 */2 * * *",
    "ok": true
+  },
+  {
+   "at": "2026-12-21 11:52 UTC",
+   "workflow": "cloudflare-deploy.yml",
+   "slot": "2026-12-21 10:07 UTC",
+   "cron": "7 */2 * * *",
+   "ok": true
+  },
+  {
+   "at": "2026-12-21 11:52 UTC",
+   "workflow": "update-bursa-monitor.yml",
+   "slot": "2026-12-21 10:30 UTC",
+   "cron": "30 10 * * 1-5",
+   "ok": true
+  },
+  {
+   "at": "2026-12-21 11:52 UTC",
+   "workflow": "update-dce-positions.yml",
+   "slot": "2026-12-21 10:30 UTC",
+   "cron": "30 10,13 * * 1-5",
+   "ok": true
   }
  ],
- "updated": "2026-12-21 09:47 UTC"
+ "updated": "2026-12-21 11:52 UTC"
 }
