@@ -2,20 +2,6 @@
  "restarts": [
   {
    "at": "2026-12-18 12:52 UTC",
-   "workflow": "update-bmd-fcpo.yml",
-   "slot": "2026-12-18 10:50 UTC",
-   "cron": "50 10,14 * * 1-5",
-   "ok": true
-  },
-  {
-   "at": "2026-12-18 12:52 UTC",
-   "workflow": "update-market-signals.yml",
-   "slot": "2026-12-18 10:40 UTC",
-   "cron": "40 10 * * 1-5",
-   "ok": true
-  },
-  {
-   "at": "2026-12-18 12:52 UTC",
    "workflow": "update-palm-notes.yml",
    "slot": "2026-12-18 11:30 UTC",
    "cron": "30 11 * * 1-5",
@@ -419,7 +405,21 @@
    "slot": "2026-12-21 00:07 UTC",
    "cron": "7 */2 * * *",
    "ok": true
+  },
+  {
+   "at": "2026-12-21 02:44 UTC",
+   "workflow": "health-check.yml",
+   "slot": "2026-12-21 01:00 UTC",
+   "cron": "0 1 * * *",
+   "ok": true
+  },
+  {
+   "at": "2026-12-21 02:44 UTC",
+   "workflow": "update-market-signals.yml",
+   "slot": "2026-12-21 00:40 UTC",
+   "cron": "40 0 * * *",
+   "ok": true
   }
  ],
- "updated": "2026-12-21 01:52 UTC"
+ "updated": "2026-12-21 02:44 UTC"
 }
