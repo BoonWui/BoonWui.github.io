@@ -2,27 +2,6 @@
  "restarts": [
   {
    "at": "2026-12-19 00:52 UTC",
-   "workflow": "update-etf-trend.yml",
-   "slot": "2026-12-18 22:40 UTC",
-   "cron": "40 22 * * 1-5",
-   "ok": true
-  },
-  {
-   "at": "2026-12-19 00:52 UTC",
-   "workflow": "update-market-news.yml",
-   "slot": "2026-12-18 23:30 UTC",
-   "cron": "30 23 * * *",
-   "ok": true
-  },
-  {
-   "at": "2026-12-19 00:52 UTC",
-   "workflow": "update-putwrite.yml",
-   "slot": "2026-12-18 22:50 UTC",
-   "cron": "50 22 * * 1-5",
-   "ok": true
-  },
-  {
-   "at": "2026-12-19 00:52 UTC",
    "workflow": "update-stock-bot.yml",
    "slot": "2026-12-18 23:30 UTC",
    "cron": "30 23 * * 1-5",
@@ -419,7 +398,28 @@
    "slot": "2026-12-21 13:25 UTC",
    "cron": "25 13 * * 1-5",
    "ok": true
+  },
+  {
+   "at": "2026-12-21 16:52 UTC",
+   "workflow": "update-bmd-fcpo.yml",
+   "slot": "2026-12-21 14:50 UTC",
+   "cron": "50 10,14 * * 1-5",
+   "ok": true
+  },
+  {
+   "at": "2026-12-21 16:52 UTC",
+   "workflow": "update-palm-notes.yml",
+   "slot": "2026-12-21 15:10 UTC",
+   "cron": "10 15 * * 1-5",
+   "ok": true
+  },
+  {
+   "at": "2026-12-21 16:52 UTC",
+   "workflow": "update-putwrite.yml",
+   "slot": "2026-12-21 14:45 UTC",
+   "cron": "45 14 * * 1-5",
+   "ok": true
   }
  ],
- "updated": "2026-12-21 14:52 UTC"
+ "updated": "2026-12-21 16:52 UTC"
 }
