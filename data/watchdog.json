@@ -2,13 +2,6 @@
  "restarts": [
   {
    "at": "2026-12-20 00:52 UTC",
-   "workflow": "update-commodity-data.yml",
-   "slot": "2026-12-19 23:15 UTC",
-   "cron": "15 23 * * *",
-   "ok": true
-  },
-  {
-   "at": "2026-12-20 00:52 UTC",
    "workflow": "update-market-news.yml",
    "slot": "2026-12-19 23:30 UTC",
    "cron": "30 23 * * *",
@@ -419,7 +412,14 @@
    "slot": "2026-12-22 04:30 UTC",
    "cron": "30 4 * * 2-6",
    "ok": true
+  },
+  {
+   "at": "2026-12-22 08:53 UTC",
+   "workflow": "update-sea-daily.yml",
+   "slot": "2026-12-22 07:30 UTC",
+   "cron": "30 7,13 * * 1-6",
+   "ok": true
   }
  ],
- "updated": "2026-12-22 05:52 UTC"
+ "updated": "2026-12-22 08:53 UTC"
 }
