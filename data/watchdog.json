@@ -2,13 +2,6 @@
  "restarts": [
   {
    "at": "2026-12-22 05:52 UTC",
-   "workflow": "update-market-news.yml",
-   "slot": "2026-12-22 04:30 UTC",
-   "cron": "30 4 * * *",
-   "ok": true
-  },
-  {
-   "at": "2026-12-22 05:52 UTC",
    "workflow": "update-us-trend.yml",
    "slot": "2026-12-22 04:30 UTC",
    "cron": "30 4 * * 2-6",
@@ -419,7 +412,14 @@
    "slot": "2026-12-23 14:45 UTC",
    "cron": "45 14 * * 1-5",
    "ok": true
+  },
+  {
+   "at": "2026-12-23 17:52 UTC",
+   "workflow": "cloudflare-deploy.yml",
+   "slot": "2026-12-23 16:07 UTC",
+   "cron": "7 */2 * * *",
+   "ok": true
   }
  ],
- "updated": "2026-12-23 16:52 UTC"
+ "updated": "2026-12-23 17:52 UTC"
 }
