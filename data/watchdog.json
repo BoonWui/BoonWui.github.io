@@ -2,20 +2,6 @@
  "restarts": [
   {
    "at": "2026-12-22 12:52 UTC",
-   "workflow": "update-dce-positions.yml",
-   "slot": "2026-12-22 10:30 UTC",
-   "cron": "30 10,13 * * 1-5",
-   "ok": true
-  },
-  {
-   "at": "2026-12-22 12:52 UTC",
-   "workflow": "update-market-signals.yml",
-   "slot": "2026-12-22 10:40 UTC",
-   "cron": "40 10 * * 1-5",
-   "ok": true
-  },
-  {
-   "at": "2026-12-22 12:52 UTC",
    "workflow": "update-palm-notes.yml",
    "slot": "2026-12-22 11:30 UTC",
    "cron": "30 11 * * 1-5",
@@ -419,7 +405,21 @@
    "slot": "2026-12-23 21:45 UTC",
    "cron": "45 21 * * 1-5",
    "ok": true
+  },
+  {
+   "at": "2026-12-23 23:52 UTC",
+   "workflow": "update-agents.yml",
+   "slot": "2026-12-23 22:30 UTC",
+   "cron": "30 22 * * 1-5",
+   "ok": true
+  },
+  {
+   "at": "2026-12-23 23:52 UTC",
+   "workflow": "update-sp500.yml",
+   "slot": "2026-12-23 22:30 UTC",
+   "cron": "30 22 * * 1-5",
+   "ok": true
   }
  ],
- "updated": "2026-12-23 23:33 UTC"
+ "updated": "2026-12-23 23:52 UTC"
 }
