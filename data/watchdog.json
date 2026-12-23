@@ -1,27 +1,6 @@
 {
  "restarts": [
   {
-   "at": "2026-12-21 14:52 UTC",
-   "workflow": "update-stock-odds.yml",
-   "slot": "2026-12-21 12:50 UTC",
-   "cron": "50 12 * * 1-5",
-   "ok": true
-  },
-  {
-   "at": "2026-12-21 14:52 UTC",
-   "workflow": "update-us-live.yml",
-   "slot": "2026-12-21 13:25 UTC",
-   "cron": "25 13 * * 1-5",
-   "ok": true
-  },
-  {
-   "at": "2026-12-21 16:52 UTC",
-   "workflow": "update-bmd-fcpo.yml",
-   "slot": "2026-12-21 14:50 UTC",
-   "cron": "50 10,14 * * 1-5",
-   "ok": true
-  },
-  {
    "at": "2026-12-21 16:52 UTC",
    "workflow": "update-palm-notes.yml",
    "slot": "2026-12-21 15:10 UTC",
@@ -419,7 +398,28 @@
    "slot": "2026-12-23 00:40 UTC",
    "cron": "40 0 * * *",
    "ok": true
+  },
+  {
+   "at": "2026-12-23 05:52 UTC",
+   "workflow": "cloudflare-deploy.yml",
+   "slot": "2026-12-23 04:07 UTC",
+   "cron": "7 */2 * * *",
+   "ok": true
+  },
+  {
+   "at": "2026-12-23 05:52 UTC",
+   "workflow": "update-market-news.yml",
+   "slot": "2026-12-23 04:30 UTC",
+   "cron": "30 4 * * *",
+   "ok": true
+  },
+  {
+   "at": "2026-12-23 05:52 UTC",
+   "workflow": "update-us-trend.yml",
+   "slot": "2026-12-23 04:30 UTC",
+   "cron": "30 4 * * 2-6",
+   "ok": true
   }
  ],
- "updated": "2026-12-23 02:52 UTC"
+ "updated": "2026-12-23 05:52 UTC"
 }
