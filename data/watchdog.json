@@ -1,27 +1,6 @@
 {
  "restarts": [
   {
-   "at": "2026-12-22 14:52 UTC",
-   "workflow": "update-sea-daily.yml",
-   "slot": "2026-12-22 13:30 UTC",
-   "cron": "30 7,13 * * 1-6",
-   "ok": true
-  },
-  {
-   "at": "2026-12-22 14:52 UTC",
-   "workflow": "update-stock-odds.yml",
-   "slot": "2026-12-22 12:50 UTC",
-   "cron": "50 12 * * 1-5",
-   "ok": true
-  },
-  {
-   "at": "2026-12-22 14:52 UTC",
-   "workflow": "update-us-live.yml",
-   "slot": "2026-12-22 13:25 UTC",
-   "cron": "25 13 * * 1-5",
-   "ok": true
-  },
-  {
    "at": "2026-12-22 16:52 UTC",
    "workflow": "update-bmd-fcpo.yml",
    "slot": "2026-12-22 14:50 UTC",
@@ -419,7 +398,28 @@
    "slot": "2026-12-23 22:50 UTC",
    "cron": "50 22 * * 1-5",
    "ok": true
+  },
+  {
+   "at": "2026-12-24 02:52 UTC",
+   "workflow": "health-check.yml",
+   "slot": "2026-12-24 01:00 UTC",
+   "cron": "0 1 * * *",
+   "ok": true
+  },
+  {
+   "at": "2026-12-24 02:52 UTC",
+   "workflow": "update-fcpo-live.yml",
+   "slot": "2026-12-24 02:20 UTC",
+   "cron": "20 2 * * 1-5",
+   "ok": true
+  },
+  {
+   "at": "2026-12-24 02:52 UTC",
+   "workflow": "update-market-signals.yml",
+   "slot": "2026-12-24 00:40 UTC",
+   "cron": "40 0 * * *",
+   "ok": true
   }
  ],
- "updated": "2026-12-24 00:52 UTC"
+ "updated": "2026-12-24 02:52 UTC"
 }
