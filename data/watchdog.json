@@ -2,13 +2,6 @@
  "restarts": [
   {
    "at": "2026-12-23 02:52 UTC",
-   "workflow": "update-fcpo-live.yml",
-   "slot": "2026-12-23 02:20 UTC",
-   "cron": "20 2 * * 1-5",
-   "ok": true
-  },
-  {
-   "at": "2026-12-23 02:52 UTC",
    "workflow": "update-market-signals.yml",
    "slot": "2026-12-23 00:40 UTC",
    "cron": "40 0 * * *",
@@ -419,7 +412,14 @@
    "slot": "2026-12-24 14:45 UTC",
    "cron": "45 14 * * 1-5",
    "ok": true
+  },
+  {
+   "at": "2026-12-24 19:52 UTC",
+   "workflow": "cloudflare-deploy.yml",
+   "slot": "2026-12-24 18:07 UTC",
+   "cron": "7 */2 * * *",
+   "ok": true
   }
  ],
- "updated": "2026-12-24 16:52 UTC"
+ "updated": "2026-12-24 19:52 UTC"
 }
