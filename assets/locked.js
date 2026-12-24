@@ -25,8 +25,22 @@
       .then(function (buf) { return JSON.parse(new TextDecoder().decode(buf)); });
   }
 
+  var PRIV = (me.getAttribute('data-private') || '').split(/\s+/).filter(Boolean);   // data files published only encrypted
+
   function show(d, pw, keep) {
     window.BW_PW = pw;                                   // the page's own code uses it to open its data files
+    if (PRIV.length) {                                   // the page asks for data/x.json: fetch x.enc.json and decrypt it here
+      var orig = window.fetch.bind(window);
+      window.fetch = function (u, o) {
+        var m = String(u && u.url || u).match(/data\/([a-z0-9_]+)\.json(\?|$)/);
+        if (!m || PRIV.indexOf(m[1]) < 0) return orig(u, o);
+        return orig('../data/' + m[1] + '.enc.json', { cache: 'no-cache' }).then(function (r) {
+          if (!r.ok) return r;
+          return r.json().then(function (e) { return decrypt(e, pw); })
+            .then(function (x) { return new Response(JSON.stringify(x), { status: 200, headers: { 'Content-Type': 'application/json' } }); });
+        });
+      };
+    }
     document.title = d.title || 'Private';
     if (d.head) document.head.insertAdjacentHTML('beforeend', d.head);
     var st = document.createElement('style'); st.textContent = d.style || ''; document.head.appendChild(st);

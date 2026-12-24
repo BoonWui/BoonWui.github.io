@@ -27,7 +27,7 @@ jobs:
           python-version: "3.12"
       - run: pip install requests pandas openpyxl
       - run: python scripts/update_market_signals.py
-      # The Palm Oil Connections track record (data/connections_backtest.json) is built in the private repo
+      # The Palm Oil Connections track record (data/connections_backtest.enc.json, encrypted) is built in the private repo
       # palm-notes-private, because it reads the driver weights from the locked page.
       - name: Alerts (new surveyor figures, new MPOB month, FCPO Model turning)
         run: python scripts/alerts.py || echo "::warning::alerts failed"
@@ -35,9 +35,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
       - name: Commit if anything changed
         run: |
-          if [ -z "$(git status --porcelain data/market_signals.json data/connections_backtest.json data/alerts_state.json)" ]; then echo "No change."; exit 0; fi
+          if [ -z "$(git status --porcelain data/market_signals.json data/alerts_state.json)" ]; then echo "No change."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/market_signals.json data/connections_backtest.json data/alerts_state.json
+          git add data/market_signals.json data/alerts_state.json
           git commit -m "Update palm market signals"
           for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; sleep 15; done
