@@ -1,20 +1,6 @@
 {
  "restarts": [
   {
-   "at": "2026-12-23 07:52 UTC",
-   "workflow": "cloudflare-deploy.yml",
-   "slot": "2026-12-23 06:07 UTC",
-   "cron": "7 */2 * * *",
-   "ok": true
-  },
-  {
-   "at": "2026-12-23 08:52 UTC",
-   "workflow": "update-sea-daily.yml",
-   "slot": "2026-12-23 07:30 UTC",
-   "cron": "30 7,13 * * 1-6",
-   "ok": true
-  },
-  {
    "at": "2026-12-23 09:52 UTC",
    "workflow": "cloudflare-deploy.yml",
    "slot": "2026-12-23 08:07 UTC",
@@ -419,7 +405,21 @@
    "slot": "2026-12-24 21:40 UTC",
    "cron": "40 21 * * 1-5",
    "ok": true
+  },
+  {
+   "at": "2026-12-24 23:52 UTC",
+   "workflow": "update-agents.yml",
+   "slot": "2026-12-24 22:30 UTC",
+   "cron": "30 22 * * 1-5",
+   "ok": true
+  },
+  {
+   "at": "2026-12-24 23:52 UTC",
+   "workflow": "update-sp500.yml",
+   "slot": "2026-12-24 22:30 UTC",
+   "cron": "30 22 * * 1-5",
+   "ok": true
   }
  ],
- "updated": "2026-12-24 23:17 UTC"
+ "updated": "2026-12-24 23:52 UTC"
 }
