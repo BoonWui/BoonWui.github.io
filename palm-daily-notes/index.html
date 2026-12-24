@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Private</title>
+<meta name="description" content="Private page.">
+<link rel="canonical" href="https://boonwui.github.io/palm-daily-notes/">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#17202c">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<script src="../assets/site.js"></script>
+<style>
+  .lockwrap { max-width: 1240px; margin: 0 auto; padding: 24px 16px; display: grid; gap: 16px; font-family: 'Instrument Sans', system-ui, sans-serif; }
+  .lockwrap h1 { margin: 0; font-size: 40px; }
+  .lockcard { border: 1px solid #dde1e7; border-radius: 12px; padding: 16px 18px; background: #fff; }
+  .pwf { display: grid; gap: 10px; max-width: 420px; } .pwf h2 { margin: 0; font-size: 20px; } .pwf p { margin: 0; }
+  .pwf input[type=password] { font: 15px 'JetBrains Mono', monospace; padding: 9px 11px; border: 1px solid #dde1e7; border-radius: 8px; }
+  .pwf button { justify-self: start; font: 600 14px 'JetBrains Mono', monospace; padding: 8px 16px; border-radius: 8px; border: 1px solid #334155; background: #334155; color: #fff; cursor: pointer; }
+  .pwf label { font-size: 13px; color: #7a8293; } .pwf .pwerr { color: #c0392b; font-weight: 600; } .pwf .pwnote { font-size: 13px; color: #7a8293; }
+  .pwf input:disabled, .pwf button:disabled { opacity: .5; cursor: not-allowed; }
+  .lockbtn { position: fixed; right: 16px; bottom: 64px; z-index: 50; font: 600 12px 'JetBrains Mono', monospace; padding: 6px 10px; border-radius: 8px; border: 1px solid #dde1e7; background: #fff; color: #4a5263; cursor: pointer; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lockcard { background: #1a1e26; border-color: #2a303b; color: #e8ebf0; } }
+  body.locked .disclaimer, body.locked #bw-disclaimer { display: none !important; }
+</style>
+</head>
+<body class="locked">
+<div class="lockwrap" id="lockwrap"><h1>Private</h1><div class="lockcard" id="lock">Loading…</div></div>
+<script src="../assets/locked.js" data-page="notes" data-key="palmNotesPw"></script>
+</body>
+</html>

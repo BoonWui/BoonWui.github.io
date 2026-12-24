@@ -18,58 +18,15 @@
   .pwf { display: grid; gap: 10px; max-width: 420px; } .pwf h2 { margin: 0; font-size: 20px; } .pwf p { margin: 0; }
   .pwf input[type=password] { font: 15px 'JetBrains Mono', monospace; padding: 9px 11px; border: 1px solid #dde1e7; border-radius: 8px; }
   .pwf button { justify-self: start; font: 600 14px 'JetBrains Mono', monospace; padding: 8px 16px; border-radius: 8px; border: 1px solid #334155; background: #334155; color: #fff; cursor: pointer; }
-  .pwf label { font-size: 13px; color: #7a8293; } .pwf .pwerr { color: #c0392b; font-weight: 600; }
+  .pwf label { font-size: 13px; color: #7a8293; } .pwf .pwerr { color: #c0392b; font-weight: 600; } .pwf .pwnote { font-size: 13px; color: #7a8293; }
+  .pwf input:disabled, .pwf button:disabled { opacity: .5; cursor: not-allowed; }
   .lockbtn { position: fixed; right: 16px; bottom: 64px; z-index: 50; font: 600 12px 'JetBrains Mono', monospace; padding: 6px 10px; border-radius: 8px; border: 1px solid #dde1e7; background: #fff; color: #4a5263; cursor: pointer; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lockcard { background: #1a1e26; border-color: #2a303b; color: #e8ebf0; } }
   body.locked .disclaimer, body.locked #bw-disclaimer { display: none !important; }
 </style>
 </head>
 <body class="locked">
-<div class="lockwrap" id="lockwrap"><h1>Private</h1><div class="lockcard" id="lock"></div></div>
-<script>
-(function () {
-  'use strict';
-  // Private: the page itself is AES-256-GCM encrypted; the key comes from the password (PBKDF2-SHA256), decrypted here in the browser.
-  var KEY = 'palmConnPw', LIST = 'bwPrivatePages', HERE = location.pathname.replace(/^\//, '');
-  var $ = function (id) { return document.getElementById(id); };
-  function listMe(t, on) { try { var L = JSON.parse(localStorage.getItem(LIST) || '[]').filter(function (p) { return p[0] !== HERE; }); if (on) L.push([HERE, t, 'Private dashboard (only on this device)']); if (L.length) localStorage.setItem(LIST, JSON.stringify(L)); else localStorage.removeItem(LIST); } catch (x) {} }
-  function b64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
-  function unlock(enc, pw) {
-    var te = new TextEncoder();
-    return crypto.subtle.importKey('raw', te.encode(pw), 'PBKDF2', false, ['deriveKey'])
-      .then(function (k) { return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(enc.salt), iterations: enc.iter, hash: 'SHA-256' }, k, { name: 'AES-GCM', length: 256 }, false, ['decrypt']); })
-      .then(function (key) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(enc.iv) }, key, b64(enc.ct)); })
-      .then(function (buf) { return JSON.parse(new TextDecoder().decode(buf)); });
-  }
-  function go(d, keep) {
-    document.title = d.title;
-    var st = document.createElement('style'); st.textContent = d.style; document.head.appendChild(st);
-    var spot = $('lockwrap'), holder = document.createElement('div'); holder.innerHTML = d.body;
-    while (holder.firstChild) spot.parentNode.insertBefore(holder.firstChild, spot);   // the page goes where the lock form was
-    spot.remove(); document.body.classList.remove('locked');
-    var sc = document.createElement('script'); sc.textContent = d.script; document.body.appendChild(sc);
-    if (keep) { var b = document.createElement('button'); b.type = 'button'; b.className = 'lockbtn'; b.textContent = 'Lock and forget on this device'; b.onclick = function () { try { localStorage.removeItem(KEY); } catch (x) {} listMe(null, false); location.reload(); }; document.body.appendChild(b); }
-  }
-  function lockForm(enc, msg) {
-    $('lock').innerHTML = '<form id="pwForm" class="pwf"><h2>Private page</h2><p>Enter the password to open this page.</p>' +
-      '<input id="pw" type="password" autocomplete="current-password" aria-label="Password" placeholder="Password" required> <button type="submit">Open</button>' +
-      '<label><input id="pwKeep" type="checkbox"> Remember on this device</label>' + (msg ? '<p class="pwerr">' + msg + '</p>' : '') + '</form>';
-    $('pw').focus();
-    $('pwForm').addEventListener('submit', function (e) {
-      e.preventDefault(); var pw = $('pw').value, keep = $('pwKeep').checked; $('lock').querySelector('button').disabled = true;
-      unlock(enc, pw).then(function (d) { try { if (keep) localStorage.setItem(KEY, pw); } catch (x) {} if (keep) listMe(d.title, true); go(d, keep); })
-        .catch(function () { lockForm(enc, 'Wrong password.'); });
-    });
-  }
-  fetch('../data/palm_connections.enc.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function (enc) {
-      var saved = null; try { saved = localStorage.getItem(KEY); } catch (x) {}
-      if (!saved) return lockForm(enc);
-      unlock(enc, saved).then(function (d) { listMe(d.title, true); go(d, true); })
-        .catch(function () { try { localStorage.removeItem(KEY); } catch (x) {} listMe(null, false); lockForm(enc, 'The saved password no longer works.'); });
-    })
-    .catch(function (e) { $('lock').textContent = 'This page is not available right now (' + e.message + ').'; });
-})();
-</script>
+<div class="lockwrap" id="lockwrap"><h1>Private</h1><div class="lockcard" id="lock">Loading…</div></div>
+<script src="../assets/locked.js" data-page="connections" data-key="palmConnPw"></script>
 </body>
 </html>
