@@ -2,27 +2,6 @@
  "restarts": [
   {
    "at": "2026-12-22 23:52 UTC",
-   "workflow": "update-sp500.yml",
-   "slot": "2026-12-22 22:30 UTC",
-   "cron": "30 22 * * 1-5",
-   "ok": true
-  },
-  {
-   "at": "2026-12-22 23:52 UTC",
-   "workflow": "update-stock-bot.yml",
-   "slot": "2026-12-22 21:45 UTC",
-   "cron": "45 21 * * 1-5",
-   "ok": true
-  },
-  {
-   "at": "2026-12-22 23:52 UTC",
-   "workflow": "update-stock-odds.yml",
-   "slot": "2026-12-22 21:40 UTC",
-   "cron": "40 21 * * 1-5",
-   "ok": true
-  },
-  {
-   "at": "2026-12-22 23:52 UTC",
    "workflow": "update-us-trend.yml",
    "slot": "2026-12-22 21:45 UTC",
    "cron": "45 21 * * 1-5",
@@ -419,7 +398,28 @@
    "slot": "2026-12-24 10:30 UTC",
    "cron": "30 10,13 * * 1-5",
    "ok": true
+  },
+  {
+   "at": "2026-12-24 12:52 UTC",
+   "workflow": "update-agents.yml",
+   "slot": "2026-12-24 11:30 UTC",
+   "cron": "30 11 * * 1-5",
+   "ok": true
+  },
+  {
+   "at": "2026-12-24 12:52 UTC",
+   "workflow": "update-bmd-fcpo.yml",
+   "slot": "2026-12-24 10:50 UTC",
+   "cron": "50 10,14 * * 1-5",
+   "ok": true
+  },
+  {
+   "at": "2026-12-24 12:52 UTC",
+   "workflow": "update-market-signals.yml",
+   "slot": "2026-12-24 10:40 UTC",
+   "cron": "40 10 * * 1-5",
+   "ok": true
   }
  ],
- "updated": "2026-12-24 11:52 UTC"
+ "updated": "2026-12-24 12:52 UTC"
 }
