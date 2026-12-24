@@ -1,20 +1,6 @@
 {
  "restarts": [
   {
-   "at": "2026-12-23 05:52 UTC",
-   "workflow": "update-market-news.yml",
-   "slot": "2026-12-23 04:30 UTC",
-   "cron": "30 4 * * *",
-   "ok": true
-  },
-  {
-   "at": "2026-12-23 05:52 UTC",
-   "workflow": "update-us-trend.yml",
-   "slot": "2026-12-23 04:30 UTC",
-   "cron": "30 4 * * 2-6",
-   "ok": true
-  },
-  {
    "at": "2026-12-23 07:52 UTC",
    "workflow": "cloudflare-deploy.yml",
    "slot": "2026-12-23 06:07 UTC",
@@ -419,7 +405,21 @@
    "slot": "2026-12-24 21:30 UTC",
    "cron": "30 21 * * 1-5",
    "ok": true
+  },
+  {
+   "at": "2026-12-24 23:17 UTC",
+   "workflow": "update-stock-bot.yml",
+   "slot": "2026-12-24 21:45 UTC",
+   "cron": "45 21 * * 1-5",
+   "ok": true
+  },
+  {
+   "at": "2026-12-24 23:17 UTC",
+   "workflow": "update-stock-odds.yml",
+   "slot": "2026-12-24 21:40 UTC",
+   "cron": "40 21 * * 1-5",
+   "ok": true
   }
  ],
- "updated": "2026-12-24 22:52 UTC"
+ "updated": "2026-12-24 23:17 UTC"
 }
