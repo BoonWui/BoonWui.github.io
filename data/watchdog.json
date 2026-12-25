@@ -2,13 +2,6 @@
  "restarts": [
   {
    "at": "2026-12-23 14:52 UTC",
-   "workflow": "update-stock-odds.yml",
-   "slot": "2026-12-23 12:50 UTC",
-   "cron": "50 12 * * 1-5",
-   "ok": true
-  },
-  {
-   "at": "2026-12-23 14:52 UTC",
    "workflow": "update-us-live.yml",
    "slot": "2026-12-23 13:25 UTC",
    "cron": "25 13 * * 1-5",
@@ -419,7 +412,14 @@
    "slot": "2026-12-25 06:07 UTC",
    "cron": "7 */2 * * *",
    "ok": true
+  },
+  {
+   "at": "2026-12-25 08:52 UTC",
+   "workflow": "update-sea-daily.yml",
+   "slot": "2026-12-25 07:30 UTC",
+   "cron": "30 7,13 * * 1-6",
+   "ok": true
   }
  ],
- "updated": "2026-12-25 07:52 UTC"
+ "updated": "2026-12-25 08:52 UTC"
 }
