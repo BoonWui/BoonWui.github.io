@@ -1,20 +1,6 @@
 {
  "restarts": [
   {
-   "at": "2026-12-23 23:52 UTC",
-   "workflow": "update-agents.yml",
-   "slot": "2026-12-23 22:30 UTC",
-   "cron": "30 22 * * 1-5",
-   "ok": true
-  },
-  {
-   "at": "2026-12-23 23:52 UTC",
-   "workflow": "update-sp500.yml",
-   "slot": "2026-12-23 22:30 UTC",
-   "cron": "30 22 * * 1-5",
-   "ok": true
-  },
-  {
    "at": "2026-12-24 00:52 UTC",
    "workflow": "update-commodity-data.yml",
    "slot": "2026-12-23 23:15 UTC",
@@ -419,7 +405,21 @@
    "slot": "2026-12-25 14:07 UTC",
    "cron": "7 */2 * * *",
    "ok": true
+  },
+  {
+   "at": "2026-12-25 16:52 UTC",
+   "workflow": "update-bmd-fcpo.yml",
+   "slot": "2026-12-25 14:50 UTC",
+   "cron": "50 10,14 * * 1-5",
+   "ok": true
+  },
+  {
+   "at": "2026-12-25 16:52 UTC",
+   "workflow": "update-putwrite.yml",
+   "slot": "2026-12-25 14:45 UTC",
+   "cron": "45 14 * * 1-5",
+   "ok": true
   }
  ],
- "updated": "2026-12-25 15:52 UTC"
+ "updated": "2026-12-25 16:52 UTC"
 }
