@@ -1,20 +1,6 @@
 {
  "restarts": [
   {
-   "at": "2026-12-24 00:52 UTC",
-   "workflow": "update-market-news.yml",
-   "slot": "2026-12-23 23:30 UTC",
-   "cron": "30 23 * * *",
-   "ok": true
-  },
-  {
-   "at": "2026-12-24 00:52 UTC",
-   "workflow": "update-putwrite.yml",
-   "slot": "2026-12-23 22:50 UTC",
-   "cron": "50 22 * * 1-5",
-   "ok": true
-  },
-  {
    "at": "2026-12-24 02:52 UTC",
    "workflow": "health-check.yml",
    "slot": "2026-12-24 01:00 UTC",
@@ -419,7 +405,21 @@
    "slot": "2026-12-25 20:07 UTC",
    "cron": "7 */2 * * *",
    "ok": true
+  },
+  {
+   "at": "2026-12-25 22:52 UTC",
+   "workflow": "update-cftc.yml",
+   "slot": "2026-12-25 21:15 UTC",
+   "cron": "15 21 * * 5",
+   "ok": true
+  },
+  {
+   "at": "2026-12-25 22:52 UTC",
+   "workflow": "update-us-connections.yml",
+   "slot": "2026-12-25 21:30 UTC",
+   "cron": "30 21 * * 1-5",
+   "ok": true
   }
  ],
- "updated": "2026-12-25 21:52 UTC"
+ "updated": "2026-12-25 22:52 UTC"
 }
