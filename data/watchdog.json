@@ -2,20 +2,6 @@
  "restarts": [
   {
    "at": "2026-12-24 02:52 UTC",
-   "workflow": "health-check.yml",
-   "slot": "2026-12-24 01:00 UTC",
-   "cron": "0 1 * * *",
-   "ok": true
-  },
-  {
-   "at": "2026-12-24 02:52 UTC",
-   "workflow": "update-fcpo-live.yml",
-   "slot": "2026-12-24 02:20 UTC",
-   "cron": "20 2 * * 1-5",
-   "ok": true
-  },
-  {
-   "at": "2026-12-24 02:52 UTC",
    "workflow": "update-market-signals.yml",
    "slot": "2026-12-24 00:40 UTC",
    "cron": "40 0 * * *",
@@ -419,7 +405,21 @@
    "slot": "2026-12-25 21:30 UTC",
    "cron": "30 21 * * 1-5",
    "ok": true
+  },
+  {
+   "at": "2026-12-25 23:13 UTC",
+   "workflow": "update-stock-bot.yml",
+   "slot": "2026-12-25 21:45 UTC",
+   "cron": "45 21 * * 1-5",
+   "ok": true
+  },
+  {
+   "at": "2026-12-25 23:13 UTC",
+   "workflow": "update-stock-odds.yml",
+   "slot": "2026-12-25 21:40 UTC",
+   "cron": "40 21 * * 1-5",
+   "ok": true
   }
  ],
- "updated": "2026-12-25 22:52 UTC"
+ "updated": "2026-12-25 23:13 UTC"
 }
