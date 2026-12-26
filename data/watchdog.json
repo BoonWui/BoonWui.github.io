@@ -1,20 +1,6 @@
 {
  "restarts": [
   {
-   "at": "2026-12-24 11:52 UTC",
-   "workflow": "update-dce-positions.yml",
-   "slot": "2026-12-24 10:30 UTC",
-   "cron": "30 10,13 * * 1-5",
-   "ok": true
-  },
-  {
-   "at": "2026-12-24 12:52 UTC",
-   "workflow": "update-agents.yml",
-   "slot": "2026-12-24 11:30 UTC",
-   "cron": "30 11 * * 1-5",
-   "ok": true
-  },
-  {
    "at": "2026-12-24 12:52 UTC",
    "workflow": "update-bmd-fcpo.yml",
    "slot": "2026-12-24 10:50 UTC",
@@ -419,7 +405,21 @@
    "slot": "2026-12-26 00:07 UTC",
    "cron": "7 */2 * * *",
    "ok": true
+  },
+  {
+   "at": "2026-12-26 02:52 UTC",
+   "workflow": "health-check.yml",
+   "slot": "2026-12-26 01:00 UTC",
+   "cron": "0 1 * * *",
+   "ok": true
+  },
+  {
+   "at": "2026-12-26 02:52 UTC",
+   "workflow": "update-market-signals.yml",
+   "slot": "2026-12-26 00:40 UTC",
+   "cron": "40 0 * * *",
+   "ok": true
   }
  ],
- "updated": "2026-12-26 01:52 UTC"
+ "updated": "2026-12-26 02:52 UTC"
 }
